@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>AI governance</h1>
-<p class="lead">How AI is used across every Program: which models, which prompts at which version, how they are tested before and after change, how incidents are handled, and where data goes (RFP Attachment A 9 to 11; Technical Proposal 2.3).</p>
+<p class="lead">How AI is used across every Program: which models, which prompts at which version, how they are tested before and after change, how incidents are handled, and where data goes.</p>
 <h2>Models and services</h2>
 <table><thead><tr><th>Model or service</th><th>Provider</th><th>Used for</th><th>Mode</th><th>Data sent</th><th>Retention</th><th>Status</th></tr></thead><tbody>
 {% for m in models %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.provider }}</td><td>{{ m.use }}</td><td><span class="pill {{ 'ok' if m.mode.startswith('live') else 'warn' }}">{{ m.mode }}</span></td><td>{{ m.data }}</td><td>{{ m.retention }}</td><td>{{ m.status }}<div class="muted">{{ m.approved_by }}</div></td></tr>{% endfor %}</tbody></table>

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in | UMGC Skills Content Engine</title>
+<title>Sign in | {{ config.PRODUCT_NAME }}</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/app.css"></head>
 <body><main id="main" class="login">
-<div class="brand"><span class="mark" aria-hidden="true" style="color:#fff">M</span><span>Skills Content Engine<small>UMGC RFP 92303 | Magic AI POD</small></span></div>
+<div class="brand"><span class="mark" aria-hidden="true" style="color:#fff">M</span><span>{{ config.PRODUCT_NAME }}<small>by {{ config.COMPANY_NAME }}</small></span></div>
 {% if flash %}<div class="flash" role="status">{{ flash }}</div>{% endif %}
 {% if err %}<div class="error" role="alert">{{ err }}</div>{% endif %}
-{% if first and not bootstrap %}
+{% if allow_first_run %}
 <h1>Create the administrator</h1>
-<p class="muted">No accounts exist yet. The first account is the Administrator, who then creates accounts for the Magic team, SMEs and UMGC reviewers.</p>
+<p class="muted">No accounts exist yet. The first account is the Administrator, who then creates accounts for the Magic team, SMEs and client reviewers.</p>
 <form method="post" action="/first-run">
   <div class="field"><label for="n">Your name</label><input id="n" name="name" class="w100" required autocomplete="name"></div>
   <div class="field"><label for="u">Username</label><input id="u" name="username" class="w100" required autocomplete="username"></div>

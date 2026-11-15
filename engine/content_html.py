@@ -8,6 +8,7 @@ Performance task document shape:
   <h3>Task</h3><p>prompt</p>  <h3>Steps</h3><ol><li>..</li></ol>  <h3>Rubric</h3><ul><li>criterion | level | level</li></ul>
 Knowledge checks and practice exams are edited as a grid (one row per item), not as a document.
 """
+
 from __future__ import annotations
 
 import html
@@ -46,8 +47,7 @@ def perf_to_html(c: dict) -> str:
     if c.get("objectives_text"):
         out.append(f"<p>{esc(c['objectives_text'])}</p>")
     out.append("<h3>Steps</h3><ol>" + "".join(f"<li><p>{esc(s)}</p></li>" for s in c.get("steps", []) or []) + "</ol>")
-    out.append("<h3>Rubric</h3><ul>" + "".join(
-        f"<li><p>{esc(r.get('criterion'))} | {esc(' | '.join(r.get('levels', [])))}</p></li>" for r in c.get("rubric", []) or []) + "</ul>")
+    out.append("<h3>Rubric</h3><ul>" + "".join(f"<li><p>{esc(r.get('criterion'))} | {esc(' | '.join(r.get('levels', [])))}</p></li>" for r in c.get("rubric", []) or []) + "</ul>")
     if c.get("auto_grade"):
         out.append(f"<h3>Grading</h3><p>{esc(c['auto_grade'])}</p>")
     return "".join(out)
@@ -55,9 +55,12 @@ def perf_to_html(c: dict) -> str:
 
 def _placeholder(alt: str) -> str:
     import base64
+
     t = re.sub(r"[<&>\"]", "", alt)[:60]
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200"><rect width="640" height="200" fill="#EFE8FF"/>'
-           f'<text x="20" y="105" font-family="Poppins,sans-serif" font-size="18" fill="#3E0AB7">Media: {t}</text></svg>')
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200"><rect width="640" height="200" fill="#EFE8FF"/>'
+        f'<text x="20" y="105" font-family="Poppins,sans-serif" font-size="18" fill="#3E0AB7">Media: {t}</text></svg>'
+    )
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
@@ -123,8 +126,7 @@ def html_to_module(h: str, base: dict | None = None) -> dict:
             continue
         if kind == "h3":
             low = text.lower()
-            mode = "practice" if low.startswith("practice") else ("summary" if low.startswith("summary") else
-                                                                  ("reading" if low.startswith(("offline", "reading")) else "screen"))
+            mode = "practice" if low.startswith("practice") else ("summary" if low.startswith("summary") else ("reading" if low.startswith(("offline", "reading")) else "screen"))
             if mode == "screen":
                 if cur is None:
                     cur = {"heading": text, "blocks": [], "media": None}
@@ -157,7 +159,7 @@ def html_to_module(h: str, base: dict | None = None) -> dict:
 def html_to_perf(h: str, base: dict | None = None) -> dict:
     base = dict(base or {})
     section, prompt, steps, rubric, grading, extra = "task", [], [], [], "", []
-    for kind, text, attrs in _blocks(h):
+    for kind, text, _attrs in _blocks(h):
         if kind in ("h2", "h3"):
             low = text.lower()
             section = "steps" if "step" in low else "rubric" if "rubric" in low else "grading" if "grad" in low else "task"
@@ -169,12 +171,19 @@ def html_to_perf(h: str, base: dict | None = None) -> dict:
         elif section == "rubric":
             parts = [x.strip() for x in text.split("|")]
             sid = re.search(r"\b(S\d+\.\d+)\b", parts[0])
-            rubric.append({"criterion": parts[0], "levels": parts[1:] or ["Not demonstrated", "Developing", "Meets", "Exceeds"],
-                           "skill_id": sid.group(1) if sid else ""})
+            rubric.append({"criterion": parts[0], "levels": parts[1:] or ["Not demonstrated", "Developing", "Meets", "Exceeds"], "skill_id": sid.group(1) if sid else ""})
         else:
             grading = (grading + " " + text).strip()
-    base.update({"prompt": " ".join(prompt), "objectives_text": " ".join(extra) or base.get("objectives_text", ""), "steps": steps,
-                 "rubric": rubric, "auto_grade": grading or base.get("auto_grade", ""), "kind": "performance"})
+    base.update(
+        {
+            "prompt": " ".join(prompt),
+            "objectives_text": " ".join(extra) or base.get("objectives_text", ""),
+            "steps": steps,
+            "rubric": rubric,
+            "auto_grade": grading or base.get("auto_grade", ""),
+            "kind": "performance",
+        }
+    )
     return base
 
 
@@ -184,8 +193,14 @@ ITEM_COLS = ["item_id", "skill_id", "objective_id", "stem", "A", "B", "C", "D", 
 def items_to_rows(c: dict) -> list[dict]:
     rows = []
     for it in c.get("items", []) or []:
-        r = {"_id": it.get("item_id"), "item_id": it.get("item_id"), "skill_id": it.get("skill_id", ""), "objective_id": it.get("objective_id", ""),
-             "stem": it.get("stem", ""), "key": it.get("key", "A")}
+        r = {
+            "_id": it.get("item_id"),
+            "item_id": it.get("item_id"),
+            "skill_id": it.get("skill_id", ""),
+            "objective_id": it.get("objective_id", ""),
+            "stem": it.get("stem", ""),
+            "key": it.get("key") or next((o["id"] for o in it.get("options", []) if o.get("correct")), "A"),
+        }
         why = []
         for o in it.get("options", []):
             r[o["id"]] = o.get("text", "")
@@ -208,8 +223,16 @@ def rows_to_items(rows: list[dict], base: dict | None, ref_id: str) -> dict:
             if m:
                 why[m.group(1)] = m.group(2).strip()
         key = str(r.get("key") or "A").strip().upper()[:1] or "A"
-        opts = [{"id": L, "text": str(r.get(L, "")).strip(), "correct": L == key, "rationale": why.get(L, "")} for L in "ABCD" if str(r.get(L, "")).strip()]
-        items.append({"item_id": r.get("item_id") or f"{ref_id}-I{i + 1:02d}", "stem": str(r["stem"]).strip(), "options": opts, "key": key,
-                      "skill_id": str(r.get("skill_id", "")).strip(), "objective_id": str(r.get("objective_id", "")).strip()})
+        opts = [{"id": L, "text": str(r.get(L, "")).strip(), "correct": key == L, "rationale": why.get(L, "")} for L in "ABCD" if str(r.get(L, "")).strip()]
+        items.append(
+            {
+                "item_id": r.get("item_id") or f"{ref_id}-I{i + 1:02d}",
+                "stem": str(r["stem"]).strip(),
+                "options": opts,
+                "key": key,
+                "skill_id": str(r.get("skill_id", "")).strip(),
+                "objective_id": str(r.get("objective_id", "")).strip(),
+            }
+        )
     base.update({"items": items, "kind": "items"})
     return base

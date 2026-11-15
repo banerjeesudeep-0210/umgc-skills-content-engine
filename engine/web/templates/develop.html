@@ -4,7 +4,7 @@
 {% block head %}{% if jobs_open and tab == 'board' %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
 {% block body %}
 {% if tab == 'outline' %}
-{% if not has_bp %}<div class="card tint">The Module outline is drafted once UMGC approves the Blueprint at Gate 2.</div>
+{% if not has_bp %}<div class="card tint">The Module outline is drafted once the client approves the Blueprint at Gate 2.</div>
 {% elif not outline %}<div class="card tint">The design worker is drafting the Module outline from the approved Blueprint. This page refreshes.</div><meta http-equiv="refresh" content="5">
 {% else %}
 {% set rows = outline.rows %}{% set mis = rows|rejectattr('alignment','equalto','aligned')|list %}
@@ -60,7 +60,7 @@
   <label for="fc" class="sr-only">Course</label><select id="fc" name="course"><option value="">All Courses</option>{% for cid, cn in courses %}<option value="{{ cid }}" {{ 'selected' if cid == course }}>{{ cid }} {{ cn[:40] }}</option>{% endfor %}</select>
   <label for="fs" class="sr-only">State</label><select id="fs" name="state"><option value="">Any state</option>{% for s_ in ['queued','drafted','checked','g1','g2','g3','g4','g5','author','validated'] %}<option {{ 'selected' if s_ == state }}>{{ s_ }}</option>{% endfor %}</select>
   <button class="sec small">Filter</button><a class="btn ghost right" href="/p/{{ p.id }}/develop/tracker.csv">Export tracker for Smartsheet (CSV)</a></form>
-{% if not assets %}<div class="card tint">{% if state or course %}No assets match.{% else %}Assets are planned when UMGC approves the Blueprint at Gate 2. Workers then draft them: the prototype Module first, then Sprint 1 and Sprint 2.{% endif %}</div>
+{% if not assets %}<div class="card tint">{% if state or course %}No assets match.{% else %}Assets are planned when the client approves the Blueprint at Gate 2. Workers then draft them: the prototype Module first, then Sprint 1 and Sprint 2.{% endif %}</div>
 {% else %}
 <div class="tablewrap" style="max-height:none"><table><thead><tr><th>Asset</th><th>Type</th><th>Course</th><th>Sprint</th><th>Rev</th><th>State</th><th>Owners</th><th>Working draft</th><th>Comments</th><th></th></tr></thead><tbody>
 {% for a in assets %}{% set o = a.owners or {} %}{% set nc = comments|selectattr('asset','equalto',a.asset_id)|selectattr('status','equalto','open')|list|length %}
@@ -72,9 +72,9 @@
 {% endif %}
 
 {% elif tab == 'reviews' %}
-<h2>UMGC review windows</h2>
-<p class="muted">Prototype Module (reference standard), then Sprint 1 and Sprint 2 content, 5 business days each. UMGC reviewers comment in the documents; the UMGC approver decides here.</p>
-<div class="grid3">{% for g in ug if ':' not in g.gate_key %}{{ gatebox(g, p, '/p/' ~ p.id ~ '/develop?tab=reviews', can('gate.umgc')) }}{% else %}<p class="muted">Review windows open as each batch clears the five validation gates.</p>{% endfor %}</div>
+<h2>Client review windows</h2>
+<p class="muted">Prototype Module (reference standard), then Sprint 1 and Sprint 2 content, 5 business days each. Client reviewers comment in the documents; the client approver decides here.</p>
+<div class="grid3">{% for g in ug if ':' not in g.gate_key %}{{ gatebox(g, p, '/p/' ~ p.id ~ '/develop?tab=reviews', can('gate.client')) }}{% else %}<p class="muted">Review windows open as each batch clears the five validation gates.</p>{% endfor %}</div>
 <h2>Validation gates on every asset</h2>
 <div class="row">{% for n, v in VALIDATION_GATES.items() %}{% set lbl = v[0] %}{% set cnt = vg|selectattr('evidence.gate','equalto',n)|list|length %}<a class="btn small {{ '' if gate == n else 'sec' }}" href="?tab=reviews&gate={{ n }}">Gate {{ n }} {{ lbl }} ({{ cnt }})</a>{% endfor %}<a class="btn small ghost" href="?tab=reviews">All</a></div>
 {% set rows = vg|selectattr('evidence.gate','equalto',gate)|list if gate else vg %}
@@ -96,7 +96,7 @@
 {% else %}<tr><td colspan="5" class="muted">No comments yet.</td></tr>{% endfor %}</tbody></table>
 
 {% elif tab == 'guides' %}
-<div class="row"><p class="lead">Instructor and Learner Guides (deliverable 6.2.4), generated from the approved Blueprint and specification. Download as Word to edit and submit in the deliverables register.</p><a class="btn right" href="/p/{{ p.id }}/doc/guides.docx">Download Word</a></div>
+<div class="row"><p class="lead">Instructor and Learner Guides, generated from the approved Blueprint and specification. Download as Word to edit and submit in the deliverables register.</p><a class="btn right" href="/p/{{ p.id }}/doc/guides.docx">Download Word</a></div>
 {{ render(guide) }}
 {% endif %}
 {% endblock %}

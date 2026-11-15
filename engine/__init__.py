@@ -1,2 +1,3 @@
-"""UMGC Skills Content Engine: the eight-stage AI-enabled content workflow from Magic EdTech's response to UMGC RFP 92303."""
+"""Skills Content Studio by Magic EdTech: an eight-stage, skills-first, AI-enabled content production workflow."""
+
 __version__ = "1.0.0"

@@ -1,7 +1,7 @@
 {
- "name": "sce-collab",
+ "name": "studio-collab",
  "private": true,
- "description": "Live co-editing bundle for the Skills Content Engine. Rebuild: npm install && npm run build",
+ "description": "Live co-editing bundle (TipTap + Yjs) for Skills Content Studio. Rebuild: npm ci && npm run build",
  "scripts": {
   "build": "esbuild collab.js --bundle --minify --format=iife --target=es2019 --outfile=../collab.js"
  },

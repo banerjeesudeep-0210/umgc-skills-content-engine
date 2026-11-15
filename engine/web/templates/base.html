@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% if p %}{{ p.name }} | {% endif %}UMGC Skills Content Engine{% endblock %}</title>
+<title>{% block title %}{% if p %}{{ p.name }} | {% endif %}{{ config.PRODUCT_NAME }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
@@ -13,7 +13,7 @@
 <a class="skip" href="#main">Skip to main content</a>
 <div class="shell">
 <aside class="side" aria-label="Navigation">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true">M</span><span>Skills Content Engine<small>UMGC RFP 92303 | Magic AI POD</small></span></a>
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">M</span><span>{{ config.PRODUCT_NAME }}<small>by {{ config.COMPANY_NAME }}</small></span></a>
   <nav aria-label="Workspace" class="nav">
     <div class="navhead">Workspace</div>
     <a href="/" {% if section == 'programs' %}aria-current="page"{% endif %}>Programs</a>
@@ -30,7 +30,7 @@
       {% set cur = n and (stage_idx + 1 == n or (n == 4 and stage_idx == 4)) and not (p.release_version and n <= 5) %}
       <a href="/p/{{ p.id }}{{ path }}" {% if section == key %}aria-current="page"{% endif %} class="{{ 'done' if done }} {{ 'cur' if cur }}">
         <span class="step" aria-hidden="true">{{ n if n else '' }}</span><span class="lbl">{{ label }}</span>
-        {% if key == 'overview' and pending_umgc %}<span class="badge" aria-label="{{ pending_umgc }} UMGC decisions waiting">{{ pending_umgc }}</span>{% endif %}
+        {% if key == 'overview' and pending_client %}<span class="badge" aria-label="{{ pending_client }} client decisions waiting">{{ pending_client }}</span>{% endif %}
         {% if key == 'develop' and pending_val %}<span class="badge" aria-label="{{ pending_val }} validation decisions waiting">{{ pending_val }}</span>{% endif %}
         {% if key == 'improve' and tickets_open %}<span class="badge" aria-label="{{ tickets_open }} tickets waiting">{{ tickets_open }}</span>{% endif %}
       </a>

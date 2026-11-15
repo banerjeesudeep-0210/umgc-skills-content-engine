@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the whole engine on this computer: web dashboard plus every worker pool, with a local SQLite database.
+# Runs Skills Content Studio on this computer: web app plus every worker pool, with a local SQLite database.
 cd "$(dirname "$0")"
 PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
 $PY -m pip install -q -r requirements.txt || $PY -m pip install -q --user -r requirements.txt

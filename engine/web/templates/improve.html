@@ -2,7 +2,7 @@
 {% from "_doc.html" import render %}
 {% block body %}
 {% if tab == 'tickets' %}
-<p class="lead">Three triggers: periodic (quarterly Lightcast refresh), event-triggered (a person reports a change) and data-informed (thresholds on live data). AI drafts the proposal; people decide. Routine changes run under standing approval; material changes need a UMGC approver (Technical Proposal 2.2.3.2).</p>
+<p class="lead">Three triggers: periodic (quarterly Lightcast refresh), event-triggered (a person reports a change) and data-informed (thresholds on live data). AI drafts the proposal; people decide. Routine changes run under standing approval; material changes need a client approver.</p>
 <table><thead><tr><th>Ticket</th><th>Trigger</th><th>Signal</th><th>Target</th><th>Proposed response</th><th>Class</th><th>Status</th><th>Decision</th></tr></thead><tbody>
 {% for t in tickets|reverse %}<tr><td>{{ t.ticket_id }}<div class="muted">rel {{ t.release }}</div></td><td>{{ t.trigger }}</td><td><b>{{ t.signal }}</b><div class="muted">{{ t.detail }}</div></td>
 <td>{% if t.target_asset %}<a href="/p/{{ p.id }}/asset/{{ t.target_asset }}">{{ t.target_asset }}</a>{% else %}Program{% endif %}</td><td style="min-width:220px">{{ t.ai_proposed_response }}</td><td>{{ t.change_class }}</td>
@@ -10,7 +10,7 @@
 <td>{% if t.status == 'proposed' and (can('ticket.routine') or can('ticket.material')) %}<form method="post" action="/p/{{ p.id }}/ticket" style="min-width:220px"><input type="hidden" name="ticket_id" value="{{ t.ticket_id }}">
 <label class="sr-only" for="cc-{{ t.ticket_id }}">Change class</label><select id="cc-{{ t.ticket_id }}" name="change_class"><option {{ 'selected' if t.change_class=='routine' }}>routine</option><option {{ 'selected' if t.change_class=='material' }}>material</option></select>
 <label class="sr-only" for="tn-{{ t.ticket_id }}">Note</label><input id="tn-{{ t.ticket_id }}" name="note" placeholder="Note" class="w100" style="margin:4px 0"><button class="small" name="decision" value="approve">Approve</button> <button class="small sec" name="decision" value="reject">Reject</button></form>
-{% if not can('ticket.material') %}<div class="muted">Material changes need a UMGC approver.</div>{% endif %}
+{% if not can('ticket.material') %}<div class="muted">Material changes need a client approver.</div>{% endif %}
 {% elif t.decision %}<span class="muted">{{ t.decision.by }} ({{ t.decision.role }}), {{ t.decision.at }}</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="8" class="muted">No tickets yet.</td></tr>{% endfor %}</tbody></table>
 {% if can('event.raise') %}<details class="mt"><summary>Raise an event-triggered ticket</summary><form method="post" action="/p/{{ p.id }}/event" class="card mt">
@@ -27,12 +27,12 @@
 <h2>Refresh jobs</h2><table><thead><tr><th>Job</th><th>Status</th><th>Queued</th><th>Finished</th></tr></thead><tbody>{% for j in refresh_jobs %}<tr><td>{{ j.dedupe_key }}</td><td>{{ j.status }}</td><td>{{ j.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ j.finished_at.strftime('%Y-%m-%d %H:%M') if j.finished_at else '' }}</td></tr>{% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}</tbody></table>
 
 {% elif tab == 'recurring' %}
-<p class="lead">Recurring support deliverables (Attachment C 6.6): generated from live records each month, then submitted and accepted in the deliverables register within 5 business days of month end.</p>
-<div class="grid3">{% for k, t, d in [('monthly','Monthly Performance Report (6.6.1)','Outcomes, content effectiveness, tutor, AI quality sample, actions'),('sla','Monthly Service Level Report (6.6.2)','Availability, response and resolution against Attachment B'),('cip','Continuous Improvement Plan (6.6.3)','Tickets by trigger and status, and the plan for the quarter')] %}
+<p class="lead">Recurring support deliverables: generated from live records each month, then submitted and accepted in the deliverables register within 5 business days of month end.</p>
+<div class="grid3">{% for k, t, d in [('monthly','Monthly Performance Report','Outcomes, content effectiveness, tutor, AI quality sample, actions'),('sla','Monthly Service Level Report','Availability, response and resolution against Attachment B'),('cip','Continuous Improvement Plan','Tickets by trigger and status, and the plan for the quarter')] %}
 <div class="card"><h3>{{ t }}</h3><p class="muted">{{ d }}</p><div class="row"><a class="btn small" href="/p/{{ p.id }}/doc/{{ k }}">View</a><a class="btn small sec" href="/p/{{ p.id }}/doc/{{ k }}.docx">Word</a></div></div>{% endfor %}</div>
 
 {% elif tab == 'releases' %}
-<p class="lead">Maintenance releases (6.6.4): each approved ticket's revision passes the same five validation gates, then ships as a numbered release without relaunching the Program.</p>
+<p class="lead">Maintenance releases: each approved ticket's revision passes the same five validation gates, then ships as a numbered release without relaunching the Program.</p>
 <table><thead><tr><th>Release</th><th>Status</th><th>Class</th><th>Changed assets</th><th>Tickets</th><th>Built</th><th></th></tr></thead><tbody>
 {% for ver, status, r in rels|reverse %}<tr><td>{{ ver }}</td><td><span class="pill {{ 'ok' if status=='live' else '' }}">{{ status }}</span></td><td>{{ r.change_class }}</td><td>{{ r.changed_assets|join(', ') or 'all (initial)' }}</td><td>{{ r.tickets|join(', ') or '-' }}</td><td class="muted">{{ r.created_at }}</td><td><a class="small" href="/p/{{ p.id }}/download/package/{{ ver }}">Package</a></td></tr>
 {% else %}<tr><td colspan="7" class="muted">No releases yet.</td></tr>{% endfor %}</tbody></table>

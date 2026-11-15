@@ -42,9 +42,9 @@
   {% if can_reopen %}
   <form method="post" action="/p/{{ p.id }}/skills/reopen"><input type="hidden" name="what" value="{{ what }}">
     <label class="sr-only" for="reopen-note">Reason for reopening</label>
-    <input id="reopen-note" name="note" placeholder="Why it must change (recorded; {{ 'it is approved' if what == 'outline' else 'UMGC decides' }} again)" required>
+    <input id="reopen-note" name="note" placeholder="Why it must change (recorded; {{ 'it is approved' if what == 'outline' else 'Client decides' }} again)" required>
     <button class="sec">Reopen for edits</button></form>
-  {% else %}<span class="muted" style="color:#fff">{{ 'An Instructional Designer or Learning Experience Architect' if what == 'outline' else 'A Learning Experience Architect or UMGC approver' }} can reopen it.</span>{% endif %}
+  {% else %}<span class="muted" style="color:#fff">{{ 'An Instructional Designer or Learning Experience Architect' if what == 'outline' else 'A Learning Experience Architect or client approver' }} can reopen it.</span>{% endif %}
 </div>
 {% endif %}
 {% endmacro %}

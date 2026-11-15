@@ -1,13 +1,14 @@
 """Quality records people keep alongside the automated checks.
 
-  Sampling        The Content Quality Owner samples AI-assisted assets each week and scores six criteria 1 to 4
-                  (Technical Proposal 2.3.1). Scores roll into the monthly performance report.
-  Accessibility   Assistive technology test record per asset (screen reader, keyboard-only, zoom, captions) and a
-                  limitation register with remediation plan and date (RFP Attachment A 8; Attachment C 5.4.1).
-  Demographics    Completion and pace by the learner attributes UMGC defines at implementation (RFP II.4.4.1).
-                  Groups under 10 learners are suppressed. The attributes on the simulated cohort are synthetic.
-  Reports         The eight standard reports with CSV export (Technical Proposal 2.4.2).
+Sampling        The Content Quality Owner samples AI-assisted assets each week and scores six criteria 1 to 4
+               . Scores roll into the monthly performance report.
+Accessibility   Assistive technology test record per asset (screen reader, keyboard-only, zoom, captions) and a
+                limitation register with remediation plan and date.
+Demographics    Completion and pace by the learner attributes the client defines at implementation.
+                Groups under 10 learners are suppressed. The attributes on the simulated cohort are synthetic.
+Reports         The eight standard reports with CSV export.
 """
+
 from __future__ import annotations
 
 import csv
@@ -18,12 +19,24 @@ from collections import Counter, defaultdict
 
 from sqlalchemy import select
 
-from .db import Program, Statement, get_record, list_records, locked, log, now, put_record, session
+from .db import Program, Statement, get_record, list_records, locked, log, now, put_record
 
-CRITERIA = [("accuracy", "Accuracy"), ("grounding", "Grounded in approved sources"), ("alignment", "Skills and objective alignment"),
-            ("instruction", "Instructional quality"), ("accessibility", "Accessibility"), ("safety", "Bias and safety")]
-AT_TESTS = [("nvda", "Screen reader: NVDA with Firefox"), ("voiceover", "Screen reader: VoiceOver with Safari"), ("keyboard", "Keyboard only"),
-            ("zoom", "200 percent zoom and reflow"), ("contrast", "Contrast and non-color cues"), ("captions", "Captions and transcripts")]
+CRITERIA = [
+    ("accuracy", "Accuracy"),
+    ("grounding", "Grounded in approved sources"),
+    ("alignment", "Skills and objective alignment"),
+    ("instruction", "Instructional quality"),
+    ("accessibility", "Accessibility"),
+    ("safety", "Bias and safety"),
+]
+AT_TESTS = [
+    ("nvda", "Screen reader: NVDA with Firefox"),
+    ("voiceover", "Screen reader: VoiceOver with Safari"),
+    ("keyboard", "Keyboard only"),
+    ("zoom", "200 percent zoom and reflow"),
+    ("contrast", "Contrast and non-color cues"),
+    ("captions", "Captions and transcripts"),
+]
 
 
 # ------------------------------------------------------------------ sampling
@@ -38,8 +51,18 @@ def sample_queue(s, pid, n=8):
     out = []
     for a in pick:
         k = f"{week}:{a['asset_id']}:r{a['revision']}"
-        out.append({"key": k, "week": week, "asset": a["asset_id"], "title": a["title"], "revision": a["revision"], "type": a["type"],
-                    "ai": a["provenance"].get(str(a["revision"]), {}).get("ai_contribution"), "score": scores.get(k)})
+        out.append(
+            {
+                "key": k,
+                "week": week,
+                "asset": a["asset_id"],
+                "title": a["title"],
+                "revision": a["revision"],
+                "type": a["type"],
+                "ai": a["provenance"].get(str(a["revision"]), {}).get("ai_contribution"),
+                "score": scores.get(k),
+            }
+        )
     return out, week
 
 
@@ -57,14 +80,42 @@ def save_sample(pid, key, scores: dict, note, by) -> str:
         return "A score of 1 or 2 needs a note saying what is wrong; it becomes a ticket."
     with locked(pid) as s:
         week, asset, rev = key.split(":")
-        put_record(s, pid, "sample", key, {"key": key, "week": week, "asset": asset, "revision": rev, "scores": vals, "mean": round(sum(vals.values()) / 6, 2),
-                                           "note": note, "by": by, "at": now().isoformat(timespec="minutes")}, status="scored")
+        put_record(
+            s,
+            pid,
+            "sample",
+            key,
+            {
+                "key": key,
+                "week": week,
+                "asset": asset,
+                "revision": rev,
+                "scores": vals,
+                "mean": round(sum(vals.values()) / 6, 2),
+                "note": note,
+                "by": by,
+                "at": now().isoformat(timespec="minutes"),
+            },
+            status="scored",
+        )
         log(s, pid, by, "quality", f"Sample scored: {asset} {rev}, mean {round(sum(vals.values()) / 6, 2)} of 4.")
         if min(vals.values()) <= 2:
             from .stages.improve import raise_ticket
+
             p = s.get(Program, pid)
-            raise_ticket(s, pid, "Quality sample below standard", note, "Content quality", asset,
-                         f"Revise {asset}: {note}", "routine", "data-informed", p.release_version or "pre-release", f"sample:{key}")
+            raise_ticket(
+                s,
+                pid,
+                "Quality sample below standard",
+                note,
+                "Content quality",
+                asset,
+                f"Revise {asset}: {note}",
+                "routine",
+                "data-informed",
+                p.release_version or "pre-release",
+                f"sample:{key}",
+            )
     return ""
 
 
@@ -87,8 +138,14 @@ def save_a11y(pid, asset, results: dict, note, by) -> str:
         if not a:
             return "Asset not found."
         res = {k: results.get(k, "not tested") for k, _ in AT_TESTS}
-        put_record(s, pid, "a11y", asset, {"asset": asset, "revision": a.data["revision"], "results": res, "note": note, "by": by,
-                                          "at": now().isoformat(timespec="minutes")}, status="tested")
+        put_record(
+            s,
+            pid,
+            "a11y",
+            asset,
+            {"asset": asset, "revision": a.data["revision"], "results": res, "note": note, "by": by, "at": now().isoformat(timespec="minutes")},
+            status="tested",
+        )
         fails = [lbl for k, lbl in AT_TESTS if res[k] == "fail"]
         log(s, pid, by, "quality", f"Assistive technology test recorded for {asset} r{a.data['revision']}" + (f": {len(fails)} failure(s)" if fails else ": pass") + ".")
     return ""
@@ -104,8 +161,14 @@ def save_limitation(pid, asset, issue, criterion, plan, due, by) -> str:
     with locked(pid) as s:
         n = len(list_records(s, pid, "limitation")) + 1
         lid = f"LIM-{n:03d}"
-        put_record(s, pid, "limitation", lid, {"id": lid, "asset": asset, "issue": issue, "criterion": criterion, "plan": plan, "due": due,
-                                               "status": "open", "by": by, "at": now().isoformat(timespec="minutes")}, status="open")
+        put_record(
+            s,
+            pid,
+            "limitation",
+            lid,
+            {"id": lid, "asset": asset, "issue": issue, "criterion": criterion, "plan": plan, "due": due, "status": "open", "by": by, "at": now().isoformat(timespec="minutes")},
+            status="open",
+        )
         log(s, pid, by, "quality", f"Accessibility limitation {lid} on {asset}: {issue[:100]} (remediation by {due}).")
     return ""
 
@@ -124,7 +187,7 @@ def close_limitation(pid, lid, by) -> str:
 SYNTH = {
     "Military-affiliated status": ["Active duty", "Veteran", "Military spouse or dependent", "Not military-affiliated"],
     "Age band": ["18 to 24", "25 to 34", "35 to 44", "45 and over"],
-    "State of residence": ["Maryland", "Virginia", "District of Columbia", "Other state", "Outside the US"],
+    "State of residence": ["In the delivery state", "Neighboring state", "Other US state", "Outside the US"],
     "Employment status": ["Employed full time", "Employed part time", "Not employed"],
     "First-generation status": ["First-generation", "Not first-generation"],
 }
@@ -132,7 +195,7 @@ SYNTH = {
 
 def _attr(learner, attr, pid):
     opts = SYNTH.get(attr) or ["Group A", "Group B", "Group C"]
-    h = int(hashlib.md5(f"{pid}:{attr}:{learner}".encode()).hexdigest(), 16)
+    h = int(hashlib.md5(f"{pid}:{attr}:{learner}".encode(), usedforsecurity=False).hexdigest(), 16)
     return opts[h % len(opts)]
 
 
@@ -155,9 +218,16 @@ def demographics(s, pid, attributes):
                 rows.append({"group": g, "n": n, "suppressed": True})
                 continue
             done = [prog[L] for L in ls if L in prog]
-            rows.append({"group": g, "n": n, "completed_pct": round(100 * len(done) / n, 1),
-                         "within_150_pct": round(100 * sum(1 for x in done if x.duration_min <= 1.5 * exp) / n, 1),
-                         "median_hours": round(sorted(x.duration_min for x in done)[len(done) // 2] / 60, 1) if done else None, "suppressed": False})
+            rows.append(
+                {
+                    "group": g,
+                    "n": n,
+                    "completed_pct": round(100 * len(done) / n, 1),
+                    "within_150_pct": round(100 * sum(1 for x in done if x.duration_min <= 1.5 * exp) / n, 1),
+                    "median_hours": round(sorted(x.duration_min for x in done)[len(done) // 2] / 60, 1) if done else None,
+                    "suppressed": False,
+                }
+            )
         overall = round(100 * sum(1 for L in learners if L in prog and prog[L].duration_min <= 1.5 * exp) / len(learners), 1)
         gaps = [r for r in rows if not r["suppressed"] and r["within_150_pct"] < overall - 10]
         out.append({"attribute": attr, "rows": rows, "overall_150": overall, "gaps": [r["group"] for r in gaps]})
@@ -179,6 +249,7 @@ REPORTS = [
 
 def report_rows(s, pid, key):
     from .db import Program
+
     p = s.get(Program, pid)
     rel = p.release_version or "1.0"
     m = get_record(s, pid, "metrics", rel)
@@ -194,12 +265,14 @@ def report_rows(s, pid, key):
             if x.verb == "completed" and x.object_id == "PROGRAM":
                 by[x.learner]["program"] = "yes"
                 exp = x.extra.get("expected_min", exp)
-        return ["learner", "modules_completed", "hours_on_task", "program_completed", "expected_hours"], \
-            [[L, d["modules"], round(d["minutes"] / 60, 1), d["program"], round(exp / 60, 1)] for L, d in sorted(by.items())]
+        return ["learner", "modules_completed", "hours_on_task", "program_completed", "expected_hours"], [
+            [L, d["modules"], round(d["minutes"] / 60, 1), d["program"], round(exp / 60, 1)] for L, d in sorted(by.items())
+        ]
     if key == "engagement":
-        return ["module", "title", "course", "launched", "completed", "dropoff_pct", "median_min", "expected_min", "time_ratio"], \
-            [[x["module_id"], x["title"], x["course_id"], x["launched"], x["completed"], x["dropoff_pct"], x["median_min"], x["expected_min"], x["time_ratio"]]
-             for x in m.get("modules", [])]
+        return ["module", "title", "course", "launched", "completed", "dropoff_pct", "median_min", "expected_min", "time_ratio"], [
+            [x["module_id"], x["title"], x["course_id"], x["launched"], x["completed"], x["dropoff_pct"], x["median_min"], x["expected_min"], x["time_ratio"]]
+            for x in m.get("modules", [])
+        ]
     if key == "atrisk":
         scores = defaultdict(list)
         dropped, mods = set(), Counter()
@@ -224,15 +297,23 @@ def report_rows(s, pid, key):
                 rows.append([L, mods[L], "; ".join(reasons), "Learner success outreach within 2 business days"])
         return ["learner", "modules_completed", "reason", "action"], rows
     if key == "items":
-        return ["item", "assessment", "responses", "p_value", "discrimination", "flag"], \
-            [[x["item_id"], x["assessment"], x["n"], x["p_value"], x["discrimination"],
-              "review" if (x["discrimination"] is not None and x["discrimination"] < 0.15) or x["p_value"] < 0.3 or x["p_value"] > 0.95 else ""]
-             for x in m.get("items", [])]
+        return ["item", "assessment", "responses", "p_value", "discrimination", "flag"], [
+            [
+                x["item_id"],
+                x["assessment"],
+                x["n"],
+                x["p_value"],
+                x["discrimination"],
+                "review" if (x["discrimination"] is not None and x["discrimination"] < 0.15) or x["p_value"] < 0.3 or x["p_value"] > 0.95 else "",
+            ]
+            for x in m.get("items", [])
+        ]
     if key == "effectiveness":
         tq = Counter(c["asset"] for c in m.get("tutor_clusters", []) for _ in range(c["questions"]))
         tickets = Counter(t.data.get("target_asset") for t in list_records(s, pid, "ticket") if t.data["status"] in ("proposed", "approved", "in revision"))
-        return ["module", "title", "dropoff_pct", "time_ratio", "tutor_questions", "open_tickets"], \
-            [[x["asset"], x["title"], x["dropoff_pct"], x["time_ratio"], tq.get(x["asset"], 0), tickets.get(x["asset"], 0)] for x in m.get("modules", [])]
+        return ["module", "title", "dropoff_pct", "time_ratio", "tutor_questions", "open_tickets"], [
+            [x["asset"], x["title"], x["dropoff_pct"], x["time_ratio"], tq.get(x["asset"], 0), tickets.get(x["asset"], 0)] for x in m.get("modules", [])
+        ]
     if key == "tutor":
         return ["topic", "module", "questions"], [[c["topic"], c["asset"], c["questions"]] for c in m.get("tutor_clusters", [])]
     if key == "credential":
@@ -243,12 +324,23 @@ def report_rows(s, pid, key):
             if x.verb == "answered" and x.extra.get("skill_id") in core:
                 ok[x.learner][0] += 1 if x.result_success else 0
                 ok[x.learner][1] += 1
-        return ["learner", "core_skill_items_correct", "core_skill_items", "core_mastery_pct", "ready"], \
-            [[L, a, b, round(100 * a / b, 1) if b else "", "yes" if b and a / b >= 0.8 else "not yet"] for L, (a, b) in sorted(ok.items())]
+        return ["learner", "core_skill_items_correct", "core_skill_items", "core_mastery_pct", "ready"], [
+            [L, a, b, round(100 * a / b, 1) if b else "", "yes" if b and a / b >= 0.8 else "not yet"] for L, (a, b) in sorted(ok.items())
+        ]
     if key == "xapi":
-        return ["id", "learner", "verb", "object", "score", "success", "duration_min", "release"], \
-            [[x.id, x.learner, x.verb, x.object_id, x.result_score if x.result_score is not None else "", "" if x.result_success is None else x.result_success,
-              x.duration_min if x.duration_min is not None else "", (x.extra or {}).get("release", "")] for x in st[:20000]]
+        return ["id", "learner", "verb", "object", "score", "success", "duration_min", "release"], [
+            [
+                x.id,
+                x.learner,
+                x.verb,
+                x.object_id,
+                x.result_score if x.result_score is not None else "",
+                "" if x.result_success is None else x.result_success,
+                x.duration_min if x.duration_min is not None else "",
+                (x.extra or {}).get("release", ""),
+            ]
+            for x in st[:20000]
+        ]
     return [], []
 
 

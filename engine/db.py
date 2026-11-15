@@ -1,32 +1,37 @@
 """Database: one schema that runs on SQLite (laptop) and Postgres (Render).
 
 Tables
-  programs     one row per Program (Task Order)
+  programs     one row per Program (Statement of Work)
   records      every artifact the workflow produces, keyed by (program, kind, key): skills map, blueprint,
                assets (Modules and assessments), QA report, releases, tickets, metrics ...
   jobs         the work queue the workers pull from
-  gates        human decisions: UMGC approval gates and the five Magic validation gates per asset
+  gates        human decisions: Client approval gates and the five Magic validation gates per asset
   events       audit trail shown on every Program page
   api_calls    every Lightcast and Claude call (the API_Calls sheet in the workbook)
   statements   xAPI statements from the learner layer
   workers      worker heartbeats, so the dashboard shows which pools are alive
 """
+
 from __future__ import annotations
 
 import datetime as dt
+import logging
+import threading as _th
 from contextlib import contextmanager
 
-from sqlalchemy import (JSON, LargeBinary, Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text,
-                        UniqueConstraint, create_engine, event, select)
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, create_engine, event, select
+from sqlalchemy import text as _text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from . import config
+
+_log = logging.getLogger(__name__)
 
 Base = declarative_base()
 
 
 def now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    return dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
 
 class Program(Base):
@@ -68,6 +73,7 @@ class Job(Base):
     worker = Column(String(80), default="")
     error = Column(Text, default="")
     created_at = Column(DateTime, default=now)
+    available_at = Column(DateTime, index=True)  # retry backoff: not claimed before this time
     started_at = Column(DateTime)
     finished_at = Column(DateTime)
 
@@ -78,7 +84,7 @@ class Gate(Base):
     id = Column(Integer, primary_key=True)
     program_id = Column(Integer, ForeignKey("programs.id"), index=True)
     gate_key = Column(String(160))
-    kind = Column(String(20))          # umgc or validation
+    kind = Column(String(20))  # client or validation
     label = Column(String(200))
     owner_role = Column(String(120))
     status = Column(String(20), default="pending")  # pending, approved, returned
@@ -138,8 +144,20 @@ class User(Base):
     active = Column(Boolean, default=True)
     expertise = Column(Text, default="")
     must_change = Column(Boolean, default=False)
+    session_version = Column(Integer, nullable=False, default=0, server_default="0")  # bump to sign the user out everywhere
     created_at = Column(DateTime, default=now)
     last_login = Column(DateTime)
+
+
+class ProgramMember(Base):
+    """Which client accounts can see which Programs. Magic roles see every Program."""
+
+    __tablename__ = "program_members"
+    __table_args__ = (UniqueConstraint("program_id", "user_id"),)
+    id = Column(Integer, primary_key=True)
+    program_id = Column(Integer, ForeignKey("programs.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    added_at = Column(DateTime, default=now)
 
 
 class Setting(Base):
@@ -172,6 +190,7 @@ if config.IS_SQLITE:
 engine = create_engine(config.DATABASE_URL, **_kwargs)
 
 if config.IS_SQLITE:
+
     @event.listens_for(engine, "connect")
     def _sqlite_pragmas(conn, _):
         cur = conn.cursor()
@@ -179,18 +198,29 @@ if config.IS_SQLITE:
         cur.execute("PRAGMA busy_timeout=30000")
         cur.close()
 
+
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False, future=True)
 
 
-def init_db():
-    """Create tables once. On Postgres several services start together, so creation runs under an advisory lock."""
-    if config.IS_SQLITE:
-        Base.metadata.create_all(engine)
-        return
-    from sqlalchemy import text
-    with engine.begin() as conn:
-        conn.execute(text("SELECT pg_advisory_xact_lock(92303001)"))
-        Base.metadata.create_all(conn)
+def init_db(bind=None):
+    """Bring the schema to the latest migration. Safe to call from every service at startup: on Postgres the run is
+    serialized with an advisory lock, and a database created by an earlier build (tables but no migration history)
+    is stamped at the baseline first."""
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import inspect, text
+
+    cfg = Config()
+    cfg.set_main_option("script_location", str(config.ROOT / "migrations"))
+    eng = bind or engine
+    with eng.begin() as conn:
+        if eng.dialect.name == "postgresql":
+            conn.execute(text("SELECT pg_advisory_xact_lock(7300101)"))
+        tables = set(inspect(conn).get_table_names())
+        cfg.attributes["connection"] = conn
+        if "programs" in tables and "alembic_version" not in tables:
+            command.stamp(cfg, "0001")
+        command.upgrade(cfg, "head")
 
 
 @contextmanager
@@ -206,10 +236,6 @@ def session():
         s.close()
 
 
-import threading as _th
-
-from sqlalchemy import text as _text
-
 _prog_lock = _th.RLock()
 
 
@@ -219,9 +245,8 @@ def locked(program_id: int):
     (assets, tickets) never loses an update when several workers and reviewers act at once.
     Postgres: transaction-scoped advisory lock. SQLite (single process): a process-wide lock."""
     if config.IS_SQLITE:
-        with _prog_lock:
-            with session() as s:
-                yield s
+        with _prog_lock, session() as s:
+            yield s
     else:
         with session() as s:
             s.execute(_text("SELECT pg_advisory_xact_lock(:k)"), {"k": 920300000 + int(program_id)})
@@ -230,8 +255,7 @@ def locked(program_id: int):
 
 # ---------------------------------------------------------------- record helpers
 def get_record(s, program_id: int, kind: str, key: str = "main"):
-    return s.execute(select(Record).where(Record.program_id == program_id, Record.kind == kind,
-                                          Record.key == key)).scalar_one_or_none()
+    return s.execute(select(Record).where(Record.program_id == program_id, Record.kind == kind, Record.key == key)).scalar_one_or_none()
 
 
 def put_record(s, program_id: int, kind: str, key: str, data: dict, status: str = "", bump: bool = False):
@@ -250,8 +274,7 @@ def put_record(s, program_id: int, kind: str, key: str, data: dict, status: str 
 
 
 def list_records(s, program_id: int, kind: str):
-    return list(s.execute(select(Record).where(Record.program_id == program_id, Record.kind == kind)
-                          .order_by(Record.id)).scalars())
+    return list(s.execute(select(Record).where(Record.program_id == program_id, Record.kind == kind).order_by(Record.id)).scalars())
 
 
 def log(s, program_id: int, actor: str, stage: str, message: str):
@@ -261,7 +284,6 @@ def log(s, program_id: int, actor: str, stage: str, message: str):
 def log_api(program_id, service, mode, method, path, purpose, status="200", ms=0):
     try:
         with session() as s:
-            s.add(ApiCall(program_id=program_id, service=service, mode=mode, method=method, path=path[:300],
-                          purpose=purpose[:200], status=str(status), ms=ms))
+            s.add(ApiCall(program_id=program_id, service=service, mode=mode, method=method, path=path[:300], purpose=purpose[:200], status=str(status), ms=ms))
     except Exception:
-        pass
+        _log.warning("could not record API call", exc_info=True)

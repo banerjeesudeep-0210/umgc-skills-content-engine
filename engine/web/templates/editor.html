@@ -41,7 +41,7 @@
   <form method="post" action="/p/{{ p.id }}/edit/{{ a.asset_id }}/submit" id="submitform" class="card tint mt">
     <h3>Submit this revision</h3>
     <p class="muted">Submitting turns the shared draft into revision r{{ a.revision + 1 }}. Automated checks run, then the five validation gates. Everyone who edited is recorded on the provenance record.</p>
-    {% if live %}<div class="row"><label for="cc">Change class</label><select id="cc" name="change_class"><option value="routine">routine (standing approval)</option><option value="material">material (UMGC approves)</option></select>
+    {% if live %}<div class="row"><label for="cc">Change class</label><select id="cc" name="change_class"><option value="routine">routine (standing approval)</option><option value="material">material (Client approves)</option></select>
     <label for="cn" class="sr-only">Change note</label><input id="cn" name="change_note" placeholder="What changed and why" style="min-width:300px"></div>
     <p class="muted">The Program is live, so the revision becomes a change ticket.</p>{% endif %}
     <div class="row"><button>Submit revision</button>

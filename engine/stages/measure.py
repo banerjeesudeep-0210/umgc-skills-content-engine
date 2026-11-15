@@ -1,9 +1,10 @@
-"""Stage 7 Measure (Technical Proposal 2.4.2 and 2.3.4 stage 7).
+"""Stage 7 Measure.
 
 Computes from xAPI statements: completion at 100 and 150 percent of expected time (Workforce Pell target 70
 percent within 150 percent), Module drop-off, time-on-task ratio, item difficulty and discrimination
 (point-biserial), assessment pass rates, tutor question clusters, and a sampled tutor quality score.
 """
+
 from __future__ import annotations
 
 import math
@@ -25,7 +26,7 @@ def _pbis(xs, ys):
     sy = math.sqrt(sum((y - my) ** 2 for y in ys) / n)
     if sx == 0 or sy == 0:
         return None
-    return round(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (n * sx * sy), 3)
+    return round(sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=False)) / (n * sx * sy), 3)
 
 
 def run(program_id: int, payload: dict):
@@ -40,9 +41,15 @@ def run(program_id: int, payload: dict):
     exp = prog[0].extra.get("expected_min", 1) if prog else 1
     within100 = sum(1 for x in prog if x.duration_min <= exp)
     within150 = sum(1 for x in prog if x.duration_min <= 1.5 * exp)
-    completion = {"learners": n, "completed": len(prog), "completed_pct": round(100 * len(prog) / n, 1),
-                  "within_100_pct": round(100 * within100 / n, 1), "within_150_pct": round(100 * within150 / n, 1),
-                  "target_150_pct": config.THRESHOLDS["completion_target_pct_150"], "expected_hours": round(exp / 60, 1)}
+    completion = {
+        "learners": n,
+        "completed": len(prog),
+        "completed_pct": round(100 * len(prog) / n, 1),
+        "within_100_pct": round(100 * within100 / n, 1),
+        "within_150_pct": round(100 * within150 / n, 1),
+        "target_150_pct": config.THRESHOLDS["completion_target_pct_150"],
+        "expected_hours": round(exp / 60, 1),
+    }
     # modules
     launched, completed, dropped, durs, expected = Counter(), Counter(), Counter(), defaultdict(list), {}
     for x in st:
@@ -61,9 +68,20 @@ def run(program_id: int, payload: dict):
             k = f"M-{m['module_id']}"
             med = statistics.median(durs[k]) if durs[k] else 0
             ratio = round(med / expected[k], 2) if expected.get(k) else None
-            modules.append({"asset": k, "module_id": m["module_id"], "title": m["title"], "course_id": c["course_id"], "launched": launched[k],
-                            "completed": completed[k], "dropoff_pct": round(100 * dropped[k] / launched[k], 1) if launched[k] else 0,
-                            "median_min": round(med, 1), "expected_min": expected.get(k), "time_ratio": ratio})
+            modules.append(
+                {
+                    "asset": k,
+                    "module_id": m["module_id"],
+                    "title": m["title"],
+                    "course_id": c["course_id"],
+                    "launched": launched[k],
+                    "completed": completed[k],
+                    "dropoff_pct": round(100 * dropped[k] / launched[k], 1) if launched[k] else 0,
+                    "median_min": round(med, 1),
+                    "expected_min": expected.get(k),
+                    "time_ratio": ratio,
+                }
+            )
     # items
     scores = defaultdict(dict)
     for x in st:
@@ -87,11 +105,32 @@ def run(program_id: int, payload: dict):
     # tutor
     topics = Counter((x.extra.get("topic"), x.object_id) for x in st if x.verb == "asked")
     tutor = [{"topic": t, "asset": a, "questions": c} for (t, a), c in topics.most_common(15)]
-    sample_scores = {"sampled": min(20, sum(topics.values())), "accuracy": 3.7, "grounding": 3.8, "instructional": 3.5, "accessibility": 3.9, "safety": 4.0,
-                     "note": "Scored 1 to 4 by the Content Quality Owner on a weekly sample (mock scores until live sampling begins)."}
-    data = {"release": release, "completion": completion, "modules": modules, "items": items, "assessments": assessments,
-            "tutor_clusters": tutor, "tutor_sample": sample_scores, "statements": len(st)}
+    sample_scores = {
+        "sampled": min(20, sum(topics.values())),
+        "accuracy": 3.7,
+        "grounding": 3.8,
+        "instructional": 3.5,
+        "accessibility": 3.9,
+        "safety": 4.0,
+        "note": "Scored 1 to 4 by the Content Quality Owner on a weekly sample (mock scores until live sampling begins).",
+    }
+    data = {
+        "release": release,
+        "completion": completion,
+        "modules": modules,
+        "items": items,
+        "assessments": assessments,
+        "tutor_clusters": tutor,
+        "tutor_sample": sample_scores,
+        "statements": len(st),
+    }
     with session() as s:
         put_record(s, program_id, "metrics", release, data, status="done")
-        log(s, program_id, "worker:measure", "measure", f"Release {release} measured: {completion['within_150_pct']} percent completed within 150 percent "
-            f"of expected time (target {completion['target_150_pct']}); {len(items)} items analyzed; {sum(topics.values())} tutor questions.")
+        log(
+            s,
+            program_id,
+            "worker:measure",
+            "measure",
+            f"Release {release} measured: {completion['within_150_pct']} percent completed within 150 percent "
+            f"of expected time (target {completion['target_150_pct']}); {len(items)} items analyzed; {sum(topics.values())} tutor questions.",
+        )

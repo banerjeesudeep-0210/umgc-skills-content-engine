@@ -5,31 +5,36 @@ broadcasts it to everyone in the room, relays presence (who is here, where their
 room state to the database a few seconds after the last change, so a room survives restarts.
 Edit rights are checked per connection: a user without edit permission receives updates but cannot send them.
 """
+
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 
 from pycrdt import Doc, YMessageType, YSyncMessageType, create_sync_message, create_update_message, handle_sync_message
+from starlette.websockets import WebSocketDisconnect
 
 from .db import CollabRoom, session
+
+_log = logging.getLogger(__name__)
 
 
 class Room:
     def __init__(self, name: str):
         self.name = name
         self.doc = Doc()
-        self.clients: dict = {}          # websocket -> can_edit
+        self.clients: dict = {}  # websocket -> can_edit
         self.dirty = False
         self.last_change = 0.0
-        self.loop = asyncio.get_event_loop()
+        self.loop = asyncio.get_running_loop()
         with session() as s:
             r = s.get(CollabRoom, name)
             if r is not None and r.state:
                 try:
                     self.doc.apply_update(r.state)
                 except Exception:
-                    pass
+                    _log.warning("collab: non-fatal error", exc_info=True)
         self.sub = self.doc.observe(self._on_update)
 
     def _on_update(self, event):
@@ -59,7 +64,7 @@ async def _send(ws, data: bytes):
     try:
         await ws.send_bytes(data)
     except Exception:
-        pass
+        _log.debug("collab: send to a closed socket", exc_info=True)
 
 
 async def _saver():
@@ -72,7 +77,7 @@ async def _saver():
                 if not room.clients and not room.dirty and time.time() - room.last_change > 300:
                     ROOMS.pop(name, None)
             except Exception:
-                pass
+                _log.warning("collab: non-fatal error", exc_info=True)
 
 
 def has_state(name: str) -> bool:
@@ -102,7 +107,7 @@ async def serve(ws, name: str, can_edit: bool):
     global _saver_started
     if not _saver_started:
         _saver_started = True
-        asyncio.get_event_loop().create_task(_saver())
+        asyncio.get_running_loop().create_task(_saver())
     room = ROOMS.get(name) or ROOMS.setdefault(name, Room(name))
     room.clients[ws] = can_edit
     try:
@@ -123,11 +128,13 @@ async def serve(ws, name: str, can_edit: bool):
                 for other in list(room.clients):
                     if other is not ws:
                         await _send(other, msg)
+    except WebSocketDisconnect:
+        pass  # the browser closed the tab or lost its connection
     except Exception:
-        pass
+        _log.warning("collab: connection error in room %s", name, exc_info=True)
     finally:
         room.clients.pop(ws, None)
         try:
             room.save()
         except Exception:
-            pass
+            _log.warning("collab: non-fatal error", exc_info=True)

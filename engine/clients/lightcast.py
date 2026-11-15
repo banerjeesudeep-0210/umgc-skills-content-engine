@@ -7,7 +7,7 @@ Open Skills (free tier, scope emsi_open)
   POST /skills/versions/latest/extract                extract skills with confidence
   POST /skills/versions/latest/extract/trace          extract with the text spans that matched
 
-Licensed products (UMGC's or Magic's license; LIGHTCAST_LICENSED_PRODUCTS=true and LIGHTCAST_LICENSED_SCOPE)
+Licensed products (the client's or Magic's license; LIGHTCAST_LICENSED_PRODUCTS=true and LIGHTCAST_LICENSED_SCOPE)
   POST /titles/versions/latest/normalize              job title to Lightcast Occupation Taxonomy (LOT)
   POST /jpa/rankings/{facet}                          Job Postings Analytics demand by skill
   POST /jpa/totals                                    total postings for the filter
@@ -16,6 +16,7 @@ Licensed products (UMGC's or Magic's license; LIGHTCAST_LICENSED_PRODUCTS=true a
 Endpoint paths follow the Lightcast API reference and are confirmed when keys are issued.
 Mock IDs and mock demand numbers always start with MOCK so nothing mock can pass for real data.
 """
+
 from __future__ import annotations
 
 import difflib
@@ -45,6 +46,7 @@ class LiveLightcast:
 
     def __init__(self, program_id: int | None = None):
         import requests
+
         self.requests = requests
         self.program_id = program_id
         self._tokens: dict[str, tuple[str, float]] = {}
@@ -54,9 +56,11 @@ class LiveLightcast:
         tok = self._tokens.get(scope)
         if tok and time.time() < tok[1] - 60:
             return tok[0]
-        r = self.requests.post(AUTH_URL, data={"client_id": config.LIGHTCAST_CLIENT_ID,
-                                               "client_secret": config.LIGHTCAST_CLIENT_SECRET,
-                                               "grant_type": "client_credentials", "scope": scope}, timeout=30)
+        r = self.requests.post(
+            AUTH_URL,
+            data={"client_id": config.LIGHTCAST_CLIENT_ID, "client_secret": config.LIGHTCAST_CLIENT_SECRET, "grant_type": "client_credentials", "scope": scope},
+            timeout=30,
+        )
         if r.status_code != 200:
             raise LightcastError(f"Lightcast authentication failed for scope {scope} ({r.status_code}): {r.text[:200]}")
         d = r.json()
@@ -70,11 +74,14 @@ class LiveLightcast:
             time.sleep(wait)
         t0 = time.time()
         for attempt in range(4):
-            r = self.requests.request(method, BASE + path, params=params, json=body, timeout=60,
-                                      headers={"Authorization": f"Bearer {self._token(scope)}"})
+            try:
+                r = self.requests.request(method, BASE + path, params=params, json=body, timeout=60, headers={"Authorization": f"Bearer {self._token(scope)}"})
+            except self.requests.RequestException:  # network error: back off and retry
+                time.sleep(2**attempt)
+                continue
             self._last = time.time()
             if r.status_code == 429 or r.status_code >= 500:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
                 continue
             if r.status_code == 401:
                 self._tokens.pop(scope, None)
@@ -92,8 +99,7 @@ class LiveLightcast:
         return {"version": d.get("version") or d.get("id") or str(d)[:40], "skillCount": d.get("skillCount")}
 
     def search(self, q, limit=8):
-        d = self._req("GET", "/skills/versions/latest/skills", f"resolve '{q}'",
-                      params={"q": q, "limit": limit, "fields": "id,name,type,category,subcategory,infoUrl"})
+        d = self._req("GET", "/skills/versions/latest/skills", f"resolve '{q}'", params={"q": q, "limit": limit, "fields": "id,name,type,category,subcategory,infoUrl"})
         return d.get("data", [])
 
     def get_skill(self, sid):
@@ -101,37 +107,40 @@ class LiveLightcast:
         return d.get("data", d)
 
     def extract_trace(self, text, threshold=0.6, purpose="extract/trace"):
-        d = self._req("POST", "/skills/versions/latest/extract/trace", purpose, params={"language": "en"},
-                      body={"text": text[:12000], "confidenceThreshold": threshold})
+        d = self._req("POST", "/skills/versions/latest/extract/trace", purpose, params={"language": "en"}, body={"text": text[:12000], "confidenceThreshold": threshold})
         return d.get("data", d)
 
     # Licensed
     def normalize_title(self, title):
         if not config.LIGHTCAST_LICENSED:
             return None
-        d = self._req("POST", "/titles/versions/latest/normalize", "title to LOT occupation",
-                      scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "titles"), body={"term": title})
+        d = self._req("POST", "/titles/versions/latest/normalize", "title to LOT occupation", scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "titles"), body={"term": title})
         return d.get("data", d)
 
-    def jpa_skill_demand(self, skill_names, occupation_name, geography="MD"):
+    def jpa_skill_demand(self, skill_names, occupation_name, geography=None):
         if not config.LIGHTCAST_LICENSED:
             return None
-        body = {"filter": {"when": {"start": "last 12 months"}, "state": [geography] if geography else None,
-                           "lot_specialized_occupation_name": [occupation_name], "min_years_experience": {"lower_bound": 0, "upper_bound": 2}},
-                "rank": {"by": "unique_postings", "limit": 500, "extra_metrics": ["significance"]}}
-        d = self._req("POST", "/jpa/rankings/skills_name", "JPA demand by skill",
-                      scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "postings:us"), body=body)
+        body = {
+            "filter": {
+                "when": {"start": "last 12 months"},
+                "state": [geography] if geography else None,
+                "lot_specialized_occupation_name": [occupation_name],
+                "min_years_experience": {"lower_bound": 0, "upper_bound": 2},
+            },
+            "rank": {"by": "unique_postings", "limit": 500, "extra_metrics": ["significance"]},
+        }
+        d = self._req("POST", "/jpa/rankings/skills_name", "JPA demand by skill", scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "postings:us"), body=body)
         buckets = (d.get("data", {}).get("ranking", {}) or {}).get("buckets", [])
         by = {b.get("name", "").lower(): b for b in buckets}
-        tot = self._req("POST", "/jpa/totals", "JPA total postings", scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "postings:us"),
-                        body={"filter": body["filter"], "metrics": ["unique_postings"]})
+        tot = self._req(
+            "POST", "/jpa/totals", "JPA total postings", scope=os.getenv("LIGHTCAST_LICENSED_SCOPE", "postings:us"), body={"filter": body["filter"], "metrics": ["unique_postings"]}
+        )
         total = (tot.get("data", {}).get("totals", {}) or {}).get("unique_postings") or 0
         out = {}
         for n in skill_names:
             b = by.get(n.lower())
             up = int(b.get("unique_postings", 0)) if b else 0
-            out[n] = {"unique_postings": up, "postings_share_pct": round(100 * up / total, 2) if total else None,
-                      "significance": b.get("significance") if b else None}
+            out[n] = {"unique_postings": up, "postings_share_pct": round(100 * up / total, 2) if total else None, "significance": b.get("significance") if b else None}
         return {"total_postings": total, "skills": out}
 
 
@@ -147,9 +156,14 @@ class MockLightcast:
                 self._pats.append((re.compile(r"(?<![A-Za-z0-9])" + re.escape(n) + r"(?![A-Za-z0-9])", re.I), sk))
 
     def _obj(self, sk):
-        return {"id": sk["id"], "name": sk["name"], "type": {"name": sk.get("type", "Specialized Skill")},
-                "category": {"name": sk.get("category", "")}, "subcategory": {"name": sk.get("subcategory", "")},
-                "infoUrl": f"https://lightcast.io/open-skills/skills/{sk['id']}"}
+        return {
+            "id": sk["id"],
+            "name": sk["name"],
+            "type": {"name": sk.get("type", "Specialized Skill")},
+            "category": {"name": sk.get("category", "")},
+            "subcategory": {"name": sk.get("subcategory", "")},
+            "infoUrl": f"https://lightcast.io/open-skills/skills/{sk['id']}",
+        }
 
     def _log(self, method, path, purpose):
         log_api(self.program_id, "lightcast", "mock", method, path, purpose)
@@ -183,27 +197,25 @@ class MockLightcast:
         found, trace = {}, []
         for pat, sk in self._pats:
             for m in pat.finditer(text):
-                trace.append({"classificationData": {"skills": [{"id": sk["id"], "name": sk["name"]}]},
-                              "surfaceForm": {"sourceStart": m.start(), "sourceEnd": m.end(), "value": m.group(0)}})
+                trace.append(
+                    {"classificationData": {"skills": [{"id": sk["id"], "name": sk["name"]}]}, "surfaceForm": {"sourceStart": m.start(), "sourceEnd": m.end(), "value": m.group(0)}}
+                )
                 found.setdefault(sk["id"], {"skill": self._obj(sk), "n": 0})["n"] += 1
-        skills = [{"confidence": round(min(0.99, 0.6 + 0.1 * v["n"]), 3), "skill": v["skill"]}
-                  for v in found.values() if min(0.99, 0.6 + 0.1 * v["n"]) >= threshold]
+        skills = [{"confidence": round(min(0.99, 0.6 + 0.1 * v["n"]), 3), "skill": v["skill"]} for v in found.values() if min(0.99, 0.6 + 0.1 * v["n"]) >= threshold]
         return {"skills": skills, "trace": trace}
 
     def normalize_title(self, title):
         self._log("POST", "/titles/versions/latest/normalize", "title to LOT occupation")
-        return {"lot_occupation_id": "MOCK-LOT-" + hashlib.md5(title.encode()).hexdigest()[:6].upper(),
-                "lot_occupation_name": title, "mock": True}
+        return {"lot_occupation_id": "MOCK-LOT-" + hashlib.md5(title.encode(), usedforsecurity=False).hexdigest()[:6].upper(), "lot_occupation_name": title, "mock": True}
 
-    def jpa_skill_demand(self, skill_names, occupation_name, geography="MD"):
+    def jpa_skill_demand(self, skill_names, occupation_name, geography=None):
         self._log("POST", "/jpa/rankings/skills_name", "JPA demand by skill")
         self._log("POST", "/jpa/totals", "JPA total postings")
-        total = 4800 if geography == "MD" else 96000
+        total = 4800 if geography else 96000
         out = {}
         for n in skill_names:
             share = round(4 + 58 * _hash01(n + occupation_name), 2)
-            out[n] = {"unique_postings": int(total * share / 100), "postings_share_pct": share,
-                      "significance": round(1 + 9 * _hash01("sig" + n), 2)}
+            out[n] = {"unique_postings": int(total * share / 100), "postings_share_pct": share, "significance": round(1 + 9 * _hash01("sig" + n), 2)}
         return {"total_postings": total, "skills": out, "mock": True}
 
 

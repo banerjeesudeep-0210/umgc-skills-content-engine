@@ -1,14 +1,20 @@
-"""Task Order and Program specification (RFP Attachment C 1 to 4), milestones (Attachment C 7), and the deliverables
-register with acceptance (Attachment C 6 and 8; Appendix C-1 Section 5; UMGC Q&A: two review rounds, 5-business-day
-turnaround)."""
+"""Statement of Work and Program specification, milestones, and the deliverables
+register with acceptance (configurable review window, default 5 business days, up to two review rounds)."""
+
 from __future__ import annotations
 
 import datetime as dt
 
-from .db import Program, get_record, list_records, locked, log, put_record, session
+from .db import Program, get_record, list_records, locked, log, put_record
 
-ASSET_MIX = {"video_minutes_per_program": "60 to 90", "scenarios_per_course": "2 to 3", "labs_per_course": "1 where the subject allows",
-             "practice_items_per_course": "40 to 60", "applied_exercise_per_course": "1", "capstone": "1 per Program"}
+ASSET_MIX = {
+    "video_minutes_per_program": "60 to 90",
+    "scenarios_per_course": "2 to 3",
+    "labs_per_course": "1 where the subject allows",
+    "practice_items_per_course": "40 to 60",
+    "applied_exercise_per_course": "1",
+    "capstone": "1 per Program",
+}
 DEFAULT_ATTRIBUTES = ["Military-affiliated status", "Age band", "State of residence", "Employment status", "First-generation status"]
 
 
@@ -19,18 +25,44 @@ def default_spec(brief: dict) -> dict:
     weekly = brief.get("weekly_hours") or (22.5 if sample else 10)
     start = brief.get("start_date") or (dt.date.today() + dt.timedelta(days=(7 - dt.date.today().weekday()) % 7 or 7)).isoformat()
     return {
-        "task_order": {"number": brief.get("task_order", "92303-1"), "program_name": brief.get("name", ""), "issued": dt.date.today().isoformat(),
-                       "start_date": start, "review_window_days": 5, "acceptance_days": 10, "approval_authority": "[UMGC content approval authority, named in the Task Order]",
-                       "sme_model": "Magic-provided SMEs", "recurring_months": 12, "background": brief.get("background", "")},
-        "program": {"subject_area": brief.get("subject_area") or ("Cybersecurity" if sample else ""), "occupation": occ.get("title", ""),
-                    "lot_occupation": occ.get("lot_occupation_name", ""), "lot_specialized": occ.get("lot_specialized_occupation_name", ""),
-                    "credential": brief.get("credential", ""), "audience": brief.get("audience") or "Working adult learners, including military-affiliated learners",
-                    "modality": "Online, asynchronous, self-paced (RFP II.5.8)", "duration_weeks": int(weeks), "weekly_hours": float(weekly),
-                    "courses": int(brief.get("courses") or weeks), "pass_mark": 80, "attempts": 3, "capstone": True,
-                    "required_modules": brief.get("required_modules", ""), "assessment_requirements": brief.get("assessment_requirements", ""),
-                    "asset_mix": dict(ASSET_MIX)},
+        "task_order": {
+            "number": brief.get("task_order", "SOW-0001"),
+            "program_name": brief.get("name", ""),
+            "issued": dt.date.today().isoformat(),
+            "start_date": start,
+            "review_window_days": 5,
+            "acceptance_days": 10,
+            "approval_authority": "[Client content approval authority, named in the Statement of Work]",
+            "sme_model": "Magic-provided SMEs",
+            "recurring_months": 12,
+            "background": brief.get("background", ""),
+        },
+        "program": {
+            "subject_area": brief.get("subject_area") or ("Cybersecurity" if sample else ""),
+            "occupation": occ.get("title", ""),
+            "lot_occupation": occ.get("lot_occupation_name", ""),
+            "lot_specialized": occ.get("lot_specialized_occupation_name", ""),
+            "credential": brief.get("credential", ""),
+            "audience": brief.get("audience") or "Working adult learners, including military-affiliated learners",
+            "region_state": brief.get("region_state", ""),
+            "modality": "Online, asynchronous, self-paced",
+            "duration_weeks": int(weeks),
+            "weekly_hours": float(weekly),
+            "courses": int(brief.get("courses") or weeks),
+            "pass_mark": 80,
+            "attempts": 3,
+            "capstone": True,
+            "required_modules": brief.get("required_modules", ""),
+            "assessment_requirements": brief.get("assessment_requirements", ""),
+            "asset_mix": dict(ASSET_MIX),
+        },
         "attributes": list(DEFAULT_ATTRIBUTES),
     }
+
+
+def region_label(code: str) -> str:
+    """Lightcast Job Postings Analytics geography: a US state code, or national when empty."""
+    return f"State {code.upper()}" if code else "National (US)"
 
 
 def get_spec(s, pid: int) -> dict:
@@ -51,14 +83,22 @@ def total_hours(spec) -> float:
 def completion_definition(spec) -> str:
     pr = spec["program"]
     cap = " and submit the capstone" if pr.get("capstone") else ""
-    return (f"Finish all required Modules, pass the summative assessment at {pr['pass_mark']} percent or higher within {pr['attempts']} attempts{cap}. "
-            f"Expected time is {total_hours(spec)} learner hours over {pr['duration_weeks']} weeks at {pr['weekly_hours']} hours a week; completion is "
-            f"measured at 100 and 150 percent of that time.")
+    return (
+        f"Finish all required Modules, pass the summative assessment at {pr['pass_mark']} percent or higher within {pr['attempts']} attempts{cap}. "
+        f"Expected time is {total_hours(spec)} learner hours over {pr['duration_weeks']} weeks at {pr['weekly_hours']} hours a week; completion is "
+        f"measured at 100 and 150 percent of that time."
+    )
 
 
-# ------------------------------------------------------------------ milestones (Attachment C 7; TP 2.2.1.1 12-week factory)
-MILESTONES = [("M1", "Project Kickoff", 1), ("M1b", "Design Blueprint Approved", 2), ("M2", "Initial Content Submitted", 5),
-              ("M3", "Platform Configuration Complete", 8), ("M4", "Testing Complete", 10), ("M5", "Program Launch", 12)]
+# ------------------------------------------------------------------ milestones
+MILESTONES = [
+    ("M1", "Project Kickoff", 1),
+    ("M1b", "Design Blueprint Approved", 2),
+    ("M2", "Initial Content Submitted", 5),
+    ("M3", "Platform Configuration Complete", 8),
+    ("M4", "Testing Complete", 10),
+    ("M5", "Program Launch", 12),
+]
 
 
 def add_business_days(d: dt.date, n: int) -> dt.date:
@@ -80,46 +120,63 @@ def milestones(spec, overrides: dict | None = None) -> list[dict]:
     return out
 
 
-# ------------------------------------------------------------------ deliverables register (Attachment C 6 and 8)
+# ------------------------------------------------------------------ deliverables register
 ACCEPT = {
-    "planning": ["Addresses all requirements in the Task Order", "Includes all required sections and supporting documentation",
-                 "No material errors, omissions or inconsistencies", "Includes a requirements traceability matrix", "Submitted in required formats"],
-    "content": ["Meets approved learning objectives", "Aligns to workforce competencies", "Meets accessibility requirements",
-                "Includes all required components", "Passes quality review"],
+    "planning": [
+        "Addresses all requirements in the Statement of Work",
+        "Includes all required sections and supporting documentation",
+        "No material errors, omissions or inconsistencies",
+        "Includes a requirements traceability matrix",
+        "Submitted in required formats",
+    ],
+    "content": [
+        "Meets approved learning objectives",
+        "Aligns to workforce competencies",
+        "Meets accessibility requirements",
+        "Includes all required components",
+        "Passes quality review",
+    ],
     "technology": ["Meets functional requirements", "Contains no critical defects", "Includes required documentation"],
-    "testing": ["All required testing completed", "Test results documented", "Defects, including accessibility limitations, remediated or accepted by UMGC",
-                "Quality assurance requirements satisfied", "Validation demonstrates readiness for deployment"],
+    "testing": [
+        "All required testing completed",
+        "Test results documented",
+        "Defects, including accessibility limitations, remediated or accepted by client",
+        "Quality assurance requirements satisfied",
+        "Validation demonstrates readiness for deployment",
+    ],
     "launch": ["Production Program deployed", "Training delivered", "Launch readiness confirmed"],
     "recurring": ["Delivered within 5 business days of month end", "Covers all agreed measures", "Actions proposed and owned"],
 }
 DELIVERABLES = [
     # code, name, phase, acceptance group, milestone, how it is accepted, evidence page, generated document key
-    ("6.1.1", "Project Management Plan", "Discovery and Planning", "planning", "M1", "register", "setup", "pmp"),
-    ("6.1.2", "Program Design Blueprint", "Discovery and Planning", "planning", "M1b", "gate:umgc.blueprint", "design", None),
-    ("6.1.3", "Implementation Schedule", "Discovery and Planning", "planning", "M1", "register", "setup", "schedule"),
-    ("6.2.1", "Learning Content Modules", "Content Design and Development", "content", "M2", "gate:umgc.sprint2", "develop", None),
-    ("6.2.2", "Assessments", "Content Design and Development", "content", "M2", "gate:umgc.sprint2", "develop", None),
-    ("6.2.3", "Interactive Learning Assets", "Content Design and Development", "content", "M2", "gate:umgc.sprint2", "develop", None),
-    ("6.2.4", "Instructor and Learner Guides", "Content Design and Development", "content", "M3", "register", "develop", "guides"),
-    ("6.3.1", "Configured Learning Environment", "Platform Configuration", "technology", "M3", "register", "learner", "environment"),
-    ("6.3.2", "Analytics Dashboard", "Platform Configuration", "technology", "M3", "register", "insights", None),
-    ("6.3.3", "Integration Documentation", "Platform Configuration", "technology", "M3", "register", "learner", "integration"),
-    ("6.4.1", "Test Plan", "Testing and Quality Assurance", "testing", "M4", "register", "quality", "testplan"),
-    ("6.4.2", "Quality Assurance Report", "Testing and Quality Assurance", "testing", "M4", "gate:umgc.qa", "quality", None),
-    ("6.4.3", "Defect Resolution Log", "Testing and Quality Assurance", "testing", "M4", "gate:umgc.qa", "quality", None),
-    ("6.5.1", "Production Program", "Deployment and Launch", "launch", "M5", "gate:umgc.launch", "release", None),
-    ("6.5.2", "Training Materials", "Deployment and Launch", "launch", "M5", "register", "release", "training"),
-    ("6.5.3", "Launch Readiness Report", "Deployment and Launch", "launch", "M5", "gate:umgc.launch", "release", "readiness"),
-    ("6.6.1", "Monthly Performance Reports", "Recurring Support", "recurring", None, "register", "improve", "monthly"),
-    ("6.6.2", "Monthly Service Level Reports", "Recurring Support", "recurring", None, "register", "improve", "sla"),
-    ("6.6.3", "Continuous Improvement Plans", "Recurring Support", "recurring", None, "register", "improve", "cip"),
-    ("6.6.4", "Maintenance Releases", "Recurring Support", "recurring", None, "gate:release", "release", None),
+    ("D1.1", "Project Management Plan", "Discovery and Planning", "planning", "M1", "register", "setup", "pmp"),
+    ("D1.2", "Program Design Blueprint", "Discovery and Planning", "planning", "M1b", "gate:client.blueprint", "design", None),
+    ("D1.3", "Implementation Schedule", "Discovery and Planning", "planning", "M1", "register", "setup", "schedule"),
+    ("D2.1", "Learning Content Modules", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("D2.2", "Assessments", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("D2.3", "Interactive Learning Assets", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("D2.4", "Instructor and Learner Guides", "Content Design and Development", "content", "M3", "register", "develop", "guides"),
+    ("D3.1", "Configured Learning Environment", "Platform Configuration", "technology", "M3", "register", "learner", "environment"),
+    ("D3.2", "Analytics Dashboard", "Platform Configuration", "technology", "M3", "register", "insights", None),
+    ("D3.3", "Integration Documentation", "Platform Configuration", "technology", "M3", "register", "learner", "integration"),
+    ("D4.1", "Test Plan", "Testing and Quality Assurance", "testing", "M4", "register", "quality", "testplan"),
+    ("D4.2", "Quality Assurance Report", "Testing and Quality Assurance", "testing", "M4", "gate:client.qa", "quality", None),
+    ("D4.3", "Defect Resolution Log", "Testing and Quality Assurance", "testing", "M4", "gate:client.qa", "quality", None),
+    ("D5.1", "Production Program", "Deployment and Launch", "launch", "M5", "gate:client.launch", "release", None),
+    ("D5.2", "Training Materials", "Deployment and Launch", "launch", "M5", "register", "release", "training"),
+    ("D5.3", "Launch Readiness Report", "Deployment and Launch", "launch", "M5", "gate:client.launch", "release", "readiness"),
+    ("D6.1", "Monthly Performance Reports", "Recurring Support", "recurring", None, "register", "improve", "monthly"),
+    ("D6.2", "Monthly Service Level Reports", "Recurring Support", "recurring", None, "register", "improve", "sla"),
+    ("D6.3", "Continuous Improvement Plans", "Recurring Support", "recurring", None, "register", "improve", "cip"),
+    ("D6.4", "Maintenance Releases", "Recurring Support", "recurring", None, "gate:release", "release", None),
 ]
 
 
 def deliverables(s, pid: int) -> list[dict]:
     from sqlalchemy import select
+
     from .db import Gate
+
     spec = get_spec(s, pid)
     ms = {m["code"]: m for m in milestones(spec, (get_record(s, pid, "schedule") or _N).data.get("overrides"))}
     gates = {g.gate_key: g for g in s.execute(select(Gate).where(Gate.program_id == pid)).scalars()}
@@ -137,9 +194,9 @@ def deliverables(s, pid: int) -> list[dict]:
                 accepted = bool(rels)
             else:
                 g = gates.get(gk)
-                status = ("accepted" if g and g.status == "approved" else "in UMGC review" if g and g.status == "pending" else "in progress")
+                status = "accepted" if g and g.status == "approved" else "in client review" if g and g.status == "pending" else "in progress"
                 accepted = bool(g and g.status == "approved")
-            mode = "Accepted through the UMGC gate"
+            mode = "Accepted through the client gate"
         else:
             if not last:
                 status, accepted = "not submitted", False
@@ -148,11 +205,25 @@ def deliverables(s, pid: int) -> list[dict]:
             elif last.get("decision") == "returned":
                 status, accepted = f"returned in round {last['round']}", False
             else:
-                status, accepted = f"in UMGC review (round {last['round']}, due {last['due']})", False
+                status, accepted = f"in client review (round {last['round']}, due {last['due']})", False
             mode = "Submitted and accepted in this register"
-        out.append({"code": code, "name": name, "phase": phase, "criteria": ACCEPT[grp], "milestone": ms.get(mcode, {}).get("name") if mcode else "Monthly",
-                    "due": ms.get(mcode, {}).get("due") if mcode else "Within 5 business days of month end", "how": how, "mode": mode, "page": page,
-                    "doc": doc, "status": status, "accepted": accepted, "rounds": rounds})
+        out.append(
+            {
+                "code": code,
+                "name": name,
+                "phase": phase,
+                "criteria": ACCEPT[grp],
+                "milestone": ms.get(mcode, {}).get("name") if mcode else "Monthly",
+                "due": ms.get(mcode, {}).get("due") if mcode else "Within 5 business days of month end",
+                "how": how,
+                "mode": mode,
+                "page": page,
+                "doc": doc,
+                "status": status,
+                "accepted": accepted,
+                "rounds": rounds,
+            }
+        )
     return out
 
 
@@ -167,7 +238,7 @@ def submit_deliverable(pid: int, code: str, by: str, note: str = "") -> str:
         d = dict(r.data) if r else {"code": code, "rounds": []}
         rounds = list(d.get("rounds", []))
         if rounds and not rounds[-1].get("decision"):
-            return "This deliverable is already in UMGC review."
+            return "This deliverable is already in client review."
         if rounds and rounds[-1].get("decision") == "accepted":
             return "This deliverable is already accepted."
         today = dt.date.today()
@@ -175,7 +246,7 @@ def submit_deliverable(pid: int, code: str, by: str, note: str = "") -> str:
         rounds.append({"round": len(rounds) + 1, "submitted_at": today.isoformat(), "submitted_by": by, "note": note, "due": due.isoformat(), "decision": None})
         d["rounds"] = rounds
         put_record(s, pid, "deliverable", code, d, status="submitted")
-        log(s, pid, by, "delivery", f"Deliverable {code} submitted to UMGC (round {len(rounds)}); review due {due.isoformat()}.")
+        log(s, pid, by, "delivery", f"Deliverable {code} submitted to the client (round {len(rounds)}); review due {due.isoformat()}.")
     return ""
 
 

@@ -5,26 +5,26 @@
 {% if tab == 'sources' %}
 <p class="lead">The source pack: everything Lightcast extracts skills from and everything AI drafting may draw on. A Magic SME or the Learning Experience Architect approves each uploaded source before AI uses it. Pack version <b>{{ pack_version }}</b>.</p>
 <table><thead><tr><th>Source</th><th>Title</th><th>Type</th><th>Added by</th><th>Size</th><th>Lightcast skills</th><th>Status</th></tr></thead><tbody>
-{% for x in brief_srcs %}<tr><td>{{ x.id }}</td><td>{{ x.title }}</td><td>{{ x.type }}</td><td class="muted">Task Order brief</td><td class="num">{{ x.text|length }}</td><td class="muted">in the skills map extraction log</td><td><span class="pill ok">approved (brief)</span></td></tr>{% endfor %}
+{% for x in brief_srcs %}<tr><td>{{ x.id }}</td><td>{{ x.title }}</td><td>{{ x.type }}</td><td class="muted">Statement of Work brief</td><td class="num">{{ x.text|length }}</td><td class="muted">in the skills map extraction log</td><td><span class="pill ok">approved (brief)</span></td></tr>{% endfor %}
 {% for x in srcs %}<tr><td><a href="/p/{{ p.id }}/sources/{{ x.source_id }}">{{ x.source_id }}</a></td><td>{{ x.title }}</td><td>{{ x.source_type }}</td><td>{{ x.uploaded_by }}</td><td class="num">{{ x.chars }}</td><td class="num">{{ x.skills|length }}</td>
 <td><span class="pill {{ 'ok' if x.status=='approved' else ('bad' if x.status=='excluded' else 'warn') }}">{{ x.status }}</span></td></tr>{% endfor %}
-{% if not brief_srcs and not srcs %}<tr><td colspan="7" class="muted">No sources yet. Upload the credential exam objectives, UMGC program outcomes and job postings.</td></tr>{% endif %}
+{% if not brief_srcs and not srcs %}<tr><td colspan="7" class="muted">No sources yet. Upload the credential exam objectives, client program outcomes and job postings.</td></tr>{% endif %}
 </tbody></table>
 {% if can('source.upload') %}
 <div class="grid2 mt">
 <form method="post" action="/p/{{ p.id }}/sources/upload" enctype="multipart/form-data" class="card">
   <h3>Upload files</h3><p class="muted">PDF, Word, PowerPoint, Excel, text, HTML or Markdown.</p>
   <div class="field"><label for="uf">Files</label><input id="uf" type="file" name="files" multiple required></div>
-  <div class="grid3"><div class="field"><label for="ut">Type</label><select id="ut" name="source_type"><option>UMGC material</option><option>Credential exam objectives</option><option>Job postings</option><option>SME reference</option><option>Employer input</option><option>Open educational resource</option></select></div>
-  <div class="field"><label for="uo">Owner</label><select id="uo" name="owner"><option>UMGC</option><option>Magic</option><option>Third party</option></select></div>
-  <div class="field"><label for="ul">License or permission</label><input id="ul" name="license_note" placeholder="e.g. UMGC-owned; CC BY 4.0"></div></div>
+  <div class="grid3"><div class="field"><label for="ut">Type</label><select id="ut" name="source_type"><option>Client material</option><option>Credential exam objectives</option><option>Job postings</option><option>SME reference</option><option>Employer input</option><option>Open educational resource</option></select></div>
+  <div class="field"><label for="uo">Owner</label><select id="uo" name="owner"><option>Client</option><option>Magic</option><option>Third party</option></select></div>
+  <div class="field"><label for="ul">License or permission</label><input id="ul" name="license_note" placeholder="e.g. client-owned; CC BY 4.0"></div></div>
   <button>Upload and ingest</button></form>
 <form method="post" action="/p/{{ p.id }}/sources/paste" class="card">
   <h3>Paste text</h3>
   <div class="field"><label for="pt">Title</label><input id="pt" name="title" class="w100" required></div>
   <div class="field"><label for="px">Text</label><textarea id="px" name="text" rows="6" required></textarea></div>
-  <div class="grid3"><div class="field"><label for="ptt">Type</label><select id="ptt" name="source_type"><option>SME reference</option><option>UMGC material</option><option>Job postings</option><option>Employer input</option></select></div>
-  <div class="field"><label for="po">Owner</label><select id="po" name="owner"><option>Magic</option><option>UMGC</option><option>Third party</option></select></div>
+  <div class="grid3"><div class="field"><label for="ptt">Type</label><select id="ptt" name="source_type"><option>SME reference</option><option>Client material</option><option>Job postings</option><option>Employer input</option></select></div>
+  <div class="field"><label for="po">Owner</label><select id="po" name="owner"><option>Magic</option><option>Client</option><option>Third party</option></select></div>
   <div class="field"><label for="pl">License</label><input id="pl" name="license_note"></div></div>
   <button>Add source</button></form>
 </div>{% endif %}
@@ -41,7 +41,7 @@
   <div><div class="v">{{ sm.demand_mode }}</div><div class="l">Job Postings Analytics</div></div>
 </div>
 {{ lockbar(lock, 'skills', p, can('skills.reopen')) }}
-<p class="muted">Work in the grid as you would in a shared spreadsheet: change a statement, tier or competency, add or remove a skill. Typing a new Lightcast skill name re-resolves it to a Lightcast ID and pulls its demand; priority recomputes. {% if lock.gate_status == 'pending' %}<b>Gate 1 is open with UMGC</b>; edits made now are what UMGC sees.{% endif %}</p>
+<p class="muted">Work in the grid as you would in a shared spreadsheet: change a statement, tier or competency, add or remove a skill. Typing a new Lightcast skill name re-resolves it to a Lightcast ID and pulls its demand; priority recomputes. {% if lock.gate_status == 'pending' %}<b>Gate 1 is open with the client</b>; edits made now are what the client sees.{% endif %}</p>
 {{ gridm(grid, 'Skills map grid', 'Add skill') }}
 <details class="mt"><summary>How skills map to Lightcast, and how each is scored</summary>
 <div class="grid2 mt">
@@ -49,13 +49,13 @@
 <tr><td>Occupation</td><td>Titles API normalize to LOT occupation ID; LOT specialized occupation</td></tr>
 <tr><td>Extraction</td><td>Skills API <code>/extract/trace</code>: skill ID, name, confidence, surface form and character span in each source</td></tr>
 <tr><td>Resolution</td><td>Skills API search: <code>id</code>, <code>name</code>, <code>type.name</code>, <code>category.name</code>, <code>subcategory.name</code>, <code>infoUrl</code></td></tr>
-<tr><td>Demand</td><td>Job Postings Analytics rankings by skill: unique postings (Maryland and US), share of postings, significance</td></tr>
+<tr><td>Demand</td><td>Job Postings Analytics rankings by skill: unique postings (region and US), share of postings, significance</td></tr>
 <tr><td>Version</td><td>Taxonomy version and retrieval date stamped on every skill</td></tr></tbody></table></div>
 <div class="card tint"><h3>Priority score</h3><p>40 percent demand (share of postings, normalized 0 to 5) + 30 percent SME criticality + 20 percent credential weight (mentions in the exam objectives) + 10 percent entry-level fit. Core 3.5 and up, Supporting 2.5 to 3.4, Awareness below 2.5. Without licensed demand the other three are reweighted.</p><p class="muted">{{ sm.catalog_origin }}</p></div>
 </div>
-<div class="tablewrap mt"><table><thead><tr><th>ID</th><th>Lightcast skill</th><th>ID</th><th>Type / subcategory</th><th>MD postings</th><th>Share</th><th>Cred. weight</th><th>Priority</th><th>Score says</th><th>Alternatives</th><th>Source span</th><th>Taught / assessed</th></tr></thead><tbody>
+<div class="tablewrap mt"><table><thead><tr><th>ID</th><th>Lightcast skill</th><th>ID</th><th>Type / subcategory</th><th>Postings ({{ sm.region_label or "region" }})</th><th>Share</th><th>Cred. weight</th><th>Priority</th><th>Score says</th><th>Alternatives</th><th>Source span</th><th>Taught / assessed</th></tr></thead><tbody>
 {% for k in sm.skills %}{% set t = tm.get(k.skill_id, {}) %}<tr><td><a href="/p/{{ p.id }}/trace?skill={{ k.skill_id }}">{{ k.skill_id }}</a></td><td>{{ k.lightcast_skill_name or k.name }}</td><td class="muted">{{ k.lightcast_skill_id }}</td><td class="muted">{{ k.skill_type }}<br>{{ k.subcategory }}</td>
-<td class="num">{{ k.unique_postings_md if k.unique_postings_md is not none else 'pending' }}</td><td class="num">{{ k.postings_share_pct if k.postings_share_pct is not none else '' }}</td><td class="num">{{ k.credential_weight }}</td><td class="num"><b>{{ k.priority_score }}</b></td><td>{{ k.tier_from_score }}</td>
+<td class="num">{{ k.unique_postings_region if k.unique_postings_region is not none else 'pending' }}</td><td class="num">{{ k.postings_share_pct if k.postings_share_pct is not none else '' }}</td><td class="num">{{ k.credential_weight }}</td><td class="num"><b>{{ k.priority_score }}</b></td><td>{{ k.tier_from_score }}</td>
 <td class="muted">{{ (k.alternatives or [])|join('; ') }}</td><td class="muted">{% for sp in (k.source_spans or [])[:2] %}{{ sp.source_id }} [{{ sp.start }}:{{ sp.end }}] "{{ sp.surface_form }}"<br>{% else %}{{ k.sme_status }}{% endfor %}</td>
 <td class="muted">{{ t.get('taught_in', [])|join(', ') }}{% if t %}<br>assessed {{ t.times_assessed }}x{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 </details>
@@ -73,14 +73,14 @@
   {% if sm.employers %}<div class="card tint"><b>Validated by</b><ul>{% for e in sm.employers %}<li>{{ e }}</li>{% endfor %}</ul>{% if sm.employer_notes %}<p class="muted">{{ sm.employer_notes }}</p>{% endif %}{% if eg %}<p class="muted">Recorded by {{ eg.decided_by }}</p>{% endif %}</div>
   {% elif can('employers.record') %}
   <form method="post" action="/p/{{ p.id }}/employers" class="card">
-    <p class="muted">Three employers (Maryland-based where available) confirm the skills and levels reflect the job.</p>
+    <p class="muted">Three employers (in the delivery region where available) confirm the skills and levels reflect the job.</p>
     {% for i in [1,2,3] %}<div class="grid2"><div class="field"><label for="e{{i}}">Employer {{ i }}</label><input id="e{{i}}" name="e{{i}}" class="w100" required></div><div class="field"><label for="e{{i}}w">Reviewer (name, title)</label><input id="e{{i}}w" name="e{{i}}_who" class="w100"></div></div>{% endfor %}
     <div class="field"><label for="en">What they changed or confirmed</label><textarea id="en" name="notes" rows="2"></textarea></div>
     <button>Record employer validation</button></form>
   {% else %}<p class="muted">The Learning Experience Architect records employer validation.</p>{% endif %}
-  <h2>Gate 1: UMGC approves the skills map</h2>
-  {{ gatebox(gates.get('umgc.skills_map'), p, '/p/' ~ p.id ~ '/skills?tab=validation', can('gate.umgc')) }}
-  <p class="muted mt">UMGC reviews the <a href="/p/{{ p.id }}/skills?tab=map">skills map</a> and <a href="/p/{{ p.id }}/skills?tab=competencies">competencies</a> here; reviewers can comment on the record. Approval locks the map; a recorded reopen sends it back to Gate 1.</p>
+  <h2>Gate 1: Client approves the skills map</h2>
+  {{ gatebox(gates.get('client.skills_map'), p, '/p/' ~ p.id ~ '/skills?tab=validation', can('gate.client')) }}
+  <p class="muted mt">Client reviews the <a href="/p/{{ p.id }}/skills?tab=map">skills map</a> and <a href="/p/{{ p.id }}/skills?tab=competencies">competencies</a> here; reviewers can comment on the record. Approval locks the map; a recorded reopen sends it back to Gate 1.</p>
 </div>
 <div>
   <h2>Extraction from the source pack</h2>
@@ -88,7 +88,7 @@
   {% for x in sm.extraction_log %}<tr><td>{{ x.source_id }}</td><td>{{ x.title }}</td><td class="num">{{ x.chars }}</td><td class="num">{{ x.skills_found }}</td><td class="num">{{ x.mentions }}</td></tr>{% endfor %}</tbody></table>
   <h2>Occupation</h2>
   <div class="kv"><div>Title</div><div>{{ sm.occupation.title }}</div><div>LOT occupation</div><div>{{ sm.occupation.lot_occupation_name }} <span class="muted">{{ sm.occupation.lot_occupation_id }}</span></div>
-  <div>Specialized</div><div>{{ sm.occupation.lot_specialized_occupation_name or 'not set' }}</div><div>Postings, 12 months</div><div>Maryland {{ sm.demand_total_md or 'pending license' }} | US {{ sm.demand_total_us or 'pending license' }}</div></div>
+  <div>Specialized</div><div>{{ sm.occupation.lot_specialized_occupation_name or 'not set' }}</div><div>Postings, 12 months</div><div>{{ sm.region_label or "Region" }}: {{ sm.demand_total_region or "pending license" }} | US {{ sm.demand_total_us or "pending license" }}</div></div>
   {% if sm.candidates_not_in_catalog %}<h2>In the sources but not in the map</h2><p>{% for c in sm.candidates_not_in_catalog %}<span class="pill soft">{{ c.name }} ({{ c.mentions }})</span> {% endfor %}</p><p class="muted">Add any of these in the Skills map grid by typing its name.</p>{% endif %}
 </div>
 </div>

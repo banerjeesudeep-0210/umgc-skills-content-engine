@@ -1,0 +1,9 @@
+.git
+.github
+.env
+engine.db*
+**/__pycache__
+.pytest_cache
+.ruff_cache
+engine/web/static/src/node_modules
+tests

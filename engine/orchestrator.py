@@ -1,8 +1,9 @@
-"""The workflow: eight stages, UMGC approval gates, five validation gates per asset (Technical Proposal 2.3.4).
+"""The workflow: eight stages, client approval gates, five validation gates per asset.
 
 advance() is idempotent. It inspects a Program's records and gates, opens whatever gate is due and enqueues
 whatever job is due. Workers call it after every job; the dashboard calls it after every human decision.
 """
+
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -13,20 +14,30 @@ from .queue import enqueue
 from .stages.build import plan_assets
 
 STAGES = [
-    ("define", "1. Define skills"), ("design", "2. Design Blueprint"), ("build", "3. Build"), ("qa", "4. Assure quality"),
-    ("deliver", "5. Deliver"), ("learn", "6. Learn"), ("measure", "7. Measure"), ("improve", "8. Improve"),
+    ("define", "1. Define skills"),
+    ("design", "2. Design Blueprint"),
+    ("build", "3. Build"),
+    ("qa", "4. Assure quality"),
+    ("deliver", "5. Deliver"),
+    ("learn", "6. Learn"),
+    ("measure", "7. Measure"),
+    ("improve", "8. Improve"),
 ]
 
-UMGC_GATES = {
-    "magic.employers": ("Employer validation of the skills map (three employers, Maryland-based where available)", "Learning Experience Architect", "magic"),
-    "umgc.skills_map": ("Gate 1: UMGC approves the skills map and competencies", "UMGC Program Lead", "umgc"),
-    "umgc.blueprint": ("Gate 2: UMGC approves the Program Design Blueprint (review window 1, 5 business days)", "UMGC Program Lead", "umgc"),
-    "magic.outline": ("Module outline approved: objectives, verbs, skills, reading and practice mapped for every Module", "Instructional Designer or Learning Experience Architect", "outline"),
-    "umgc.prototype": ("Prototype Module review (Week 4): becomes the reference standard", "UMGC Program Lead", "umgc"),
-    "umgc.sprint1": ("Review window 2: Sprint 1 content (5 business days)", "UMGC content approval authority", "umgc"),
-    "umgc.sprint2": ("Review window 3: Sprint 2 content (5 business days)", "UMGC content approval authority", "umgc"),
-    "umgc.qa": ("Review window 4: Quality Assurance Report (5 business days)", "UMGC Program Lead with accessibility office", "umgc"),
-    "umgc.launch": ("Launch readiness sign-off", "UMGC Program Sponsor", "umgc"),
+GATES = {
+    "magic.employers": ("Employer validation of the skills map (three employers, in the delivery region where available)", "Learning Experience Architect", "magic"),
+    "client.skills_map": ("Gate 1: Client approves the skills map and competencies", "Client Program Lead", "client"),
+    "client.blueprint": ("Gate 2: Client approves the Program Design Blueprint (review window 1, 5 business days)", "Client Program Lead", "client"),
+    "magic.outline": (
+        "Module outline approved: objectives, verbs, skills, reading and practice mapped for every Module",
+        "Instructional Designer or Learning Experience Architect",
+        "outline",
+    ),
+    "client.prototype": ("Prototype Module review (Week 4): becomes the reference standard", "Client Program Lead", "client"),
+    "client.sprint1": ("Review window 2: Sprint 1 content (5 business days)", "Client content approval authority", "client"),
+    "client.sprint2": ("Review window 3: Sprint 2 content (5 business days)", "Client content approval authority", "client"),
+    "client.qa": ("Review window 4: Quality Assurance Report (5 business days)", "Client Program Lead with accessibility office", "client"),
+    "client.launch": ("Launch readiness sign-off", "Client Program Sponsor", "client"),
 }
 
 VALIDATION_GATES = {
@@ -48,8 +59,15 @@ def reopen(a: dict, note: str, source: str, by: str) -> dict:
     pv = a.get("provenance", {}).get(str(rev), {})
     if pv.get("ai_contribution") in HUMAN:
         a["state"] = "author"
-        a["draft"] = {"content": a["revisions"][str(rev)], "base_revision": rev, "edited_by": pv.get("drafted_by", "").split(" (")[0],
-                      "role": "", "edited_at": now().isoformat(timespec="seconds"), "returned_note": f"{source}: {note}", "history": []}
+        a["draft"] = {
+            "content": a["revisions"][str(rev)],
+            "base_revision": rev,
+            "edited_by": pv.get("drafted_by", "").split(" (")[0],
+            "role": "",
+            "edited_at": now().isoformat(timespec="seconds"),
+            "returned_note": f"{source}: {note}",
+            "history": [],
+        }
         a["feedback"] = list(a.get("feedback", [])) + [{"revision": rev, "note": note, "source": source, "at": now().isoformat(), "to": "author"}]
     else:
         a["revision"] = rev + 1
@@ -75,8 +93,8 @@ def ensure_gate(s, program_id, gate_key, label, owner, kind, evidence=None) -> G
     return g
 
 
-def umgc_gate(s, program_id, key, evidence=None):
-    label, owner, kind = UMGC_GATES[key]
+def client_gate(s, program_id, key, evidence=None):
+    label, owner, kind = GATES[key]
     return ensure_gate(s, program_id, key, label, owner, kind, evidence)
 
 
@@ -142,19 +160,19 @@ def _advance(s, p):
         _set_stage(s, p, "define")
         enqueue(s, pid, "skills", "skills.define", "skills.define:1")
         return
-    if not _approved(umgc_gate(s, pid, "magic.employers")):
+    if not _approved(client_gate(s, pid, "magic.employers")):
         _set_stage(s, p, "define", "awaiting human")
         return
-    if not _approved(umgc_gate(s, pid, "umgc.skills_map")):
-        _set_stage(s, p, "define", "awaiting UMGC")
+    if not _approved(client_gate(s, pid, "client.skills_map")):
+        _set_stage(s, p, "define", "awaiting client")
         return
     bp = get_record(s, pid, "blueprint")
     if not bp:
         _set_stage(s, p, "design")
         enqueue(s, pid, "design", "design.blueprint", "design.blueprint:1")
         return
-    if not _approved(umgc_gate(s, pid, "umgc.blueprint")):
-        _set_stage(s, p, "design", "awaiting UMGC")
+    if not _approved(client_gate(s, pid, "client.blueprint")):
+        _set_stage(s, p, "design", "awaiting client")
         return
 
     # Build starts from the Module outline: objectives mapped to skills and verbs, screens, reading, practice
@@ -165,7 +183,7 @@ def _advance(s, p):
         if not planned:
             _set_stage(s, p, "build", "drafting outline")
             return
-    elif not _approved(umgc_gate(s, pid, "magic.outline")) and not planned:  # always opened; blocks only before any asset exists
+    elif not _approved(client_gate(s, pid, "magic.outline")) and not planned:  # always opened; blocks only before any asset exists
         _set_stage(s, p, "build", "awaiting outline approval")
         return
 
@@ -176,8 +194,8 @@ def _advance(s, p):
     proto = [r for r in assets if r.data.get("prototype")]
     if proto and not drive_asset(s, pid, proto[0]):
         return
-    if proto and not _approved(umgc_gate(s, pid, "umgc.prototype")):
-        _set_stage(s, p, "build", "awaiting UMGC")
+    if proto and not _approved(client_gate(s, pid, "client.prototype")):
+        _set_stage(s, p, "build", "awaiting client")
         return
     for sprint in (1, 2):
         batch = [r for r in assets if r.data.get("sprint") == sprint and not r.data.get("prototype")]
@@ -187,8 +205,8 @@ def _advance(s, p):
             any_author = any(r.data.get("state") == "author" for r in batch)
             _set_stage(s, p, "build", "awaiting author" if any_author and not any_human else ("awaiting validation" if any_human else "running"))
             return
-        if not _approved(umgc_gate(s, pid, f"umgc.sprint{sprint}")):
-            _set_stage(s, p, "build", "awaiting UMGC")
+        if not _approved(client_gate(s, pid, f"client.sprint{sprint}")):
+            _set_stage(s, p, "build", "awaiting client")
             return
 
     qa = get_record(s, pid, "qa_report")
@@ -196,8 +214,8 @@ def _advance(s, p):
         _set_stage(s, p, "qa")
         enqueue(s, pid, "qa", "qa.program", "qa.program:1")
         return
-    if not _approved(umgc_gate(s, pid, "umgc.qa")):
-        _set_stage(s, p, "qa", "awaiting UMGC")
+    if not _approved(client_gate(s, pid, "client.qa")):
+        _set_stage(s, p, "qa", "awaiting client")
         return
 
     rels = sorted(list_records(s, pid, "release"), key=lambda r: [int(x) for x in r.key.split(".")])
@@ -205,12 +223,12 @@ def _advance(s, p):
         _set_stage(s, p, "deliver")
         enqueue(s, pid, "deliver", "deliver.release", "deliver.release:1.0", {"version": "1.0"})
         return
-    if not _approved(umgc_gate(s, pid, "umgc.launch")):
-        _set_stage(s, p, "deliver", "awaiting UMGC")
+    if not _approved(client_gate(s, pid, "client.launch")):
+        _set_stage(s, p, "deliver", "awaiting client")
         return
-    if rels[0].status == "built":  # first release goes live on the UMGC launch sign-off; later ones in the ticket branch below
+    if rels[0].status == "built":  # first release goes live on the client launch sign-off; later ones in the ticket branch below
         rels[0].status = "live"
-        log(s, pid, "orchestrator", "deliver", f"Release {rels[0].key} is live (UMGC launch approval).")
+        log(s, pid, "orchestrator", "deliver", f"Release {rels[0].key} is live (Client launch approval).")
     live = [r for r in rels if r.status == "live"]
     cur = live[-1].key if live else rels[-1].key
     p.release_version = cur
@@ -238,13 +256,15 @@ def _advance(s, p):
                 ar = get_record(s, pid, "asset", d["target_asset"])
                 if ar and d.get("draft_content"):  # an author's revision from the authoring zone: no redraft, straight to checks
                     from .studio import apply_draft
+
                     apply_draft(s, pid, ar.key, d["draft_content"], d.get("draft_by", ""), d.get("draft_role", ""), d.get("draft_base"), f"ticket {d['ticket_id']}")
                 elif ar:
                     a = dict(ar.data)
                     a["revision"] += 1
                     a["state"] = "queued"
-                    a["feedback"] = list(a.get("feedback", [])) + [{"revision": a["revision"], "note": d["ai_proposed_response"],
-                                                                   "source": f"ticket {d['ticket_id']}", "at": now().isoformat()}]
+                    a["feedback"] = list(a.get("feedback", [])) + [
+                        {"revision": a["revision"], "note": d["ai_proposed_response"], "source": f"ticket {d['ticket_id']}", "at": now().isoformat()}
+                    ]
                     put_record(s, pid, "asset", ar.key, a, status="queued")
             d = dict(d)
             d["status"] = "in revision" if d.get("target_asset") else "closed"
@@ -262,8 +282,7 @@ def _advance(s, p):
         nxt = f"{major}.{int(minor) + 1}"
         if not get_record(s, pid, "release", nxt):
             cls = "material" if any(t.data["change_class"] == "material" for t in inrev) else "routine"
-            enqueue(s, pid, "deliver", "deliver.release", f"deliver.release:{nxt}",
-                    {"version": nxt, "tickets": [t.key for t in inrev], "change_class": cls})
+            enqueue(s, pid, "deliver", "deliver.release", f"deliver.release:{nxt}", {"version": nxt, "tickets": [t.key for t in inrev], "change_class": cls})
             _set_stage(s, p, "deliver")
             return
         nr = get_record(s, pid, "release", nxt)
@@ -277,8 +296,15 @@ def _advance(s, p):
                     o.status = "superseded"
             nr.status = "live"
             p.release_version = nxt
-            log(s, pid, "orchestrator", "deliver", f"Release {nxt} is live ({nr.data.get('change_class')} change"
-                + (", UMGC approval recorded on the ticket" if nr.data.get("change_class") == "material" else ", standing approval") + ").")
+            log(
+                s,
+                pid,
+                "orchestrator",
+                "deliver",
+                f"Release {nxt} is live ({nr.data.get('change_class')} change"
+                + (", client approval recorded on the ticket" if nr.data.get("change_class") == "material" else ", standing approval")
+                + ").",
+            )
             s.flush()
             _advance(s, p)
             return
@@ -293,6 +319,7 @@ def role_allowed(gate_kind, gate_no, role):
     if not role:
         return True
     from .rbac import can, gate_perm
+
     return can(role, gate_perm(gate_kind, gate_no))
 
 
@@ -323,8 +350,14 @@ def decide_gate(program_id: int, gate_key: str, decision: str, by: str, note: st
             prov = dict(a["provenance"])
             pv = dict(prov.get(str(rev), {}))
             pv["gates"] = dict(pv.get("gates", {}))
-            pv["gates"][f"g{n}"] = {"gate": VALIDATION_GATES[n][0], "decision": g.status, "by": by, "role": role or g.owner_role, "note": note,
-                                    "at": now().isoformat(timespec="seconds")}
+            pv["gates"][f"g{n}"] = {
+                "gate": VALIDATION_GATES[n][0],
+                "decision": g.status,
+                "by": by,
+                "role": role or g.owner_role,
+                "note": note,
+                "at": now().isoformat(timespec="seconds"),
+            }
             prov[str(rev)] = pv
             a["provenance"] = prov
             a["gate_log"] = list(a.get("gate_log", [])) + [{"revision": rev, "gate": n, "decision": g.status, "by": by, "note": note}]
@@ -339,36 +372,37 @@ def decide_gate(program_id: int, gate_key: str, decision: str, by: str, note: st
             g.status, g.decided_by, g.note, g.decided_at = ("approved" if decision == "approve" else "returned"), by, note, now()
             log(s, program_id, by, g.kind, f"{g.label}: {g.status}" + (f" ({note})" if note else ""))
             if decision != "approve":
-                _handle_umgc_return(s, program_id, gate_key, note)
+                _handle_client_return(s, program_id, gate_key, note)
     advance(program_id)
     return ""
 
 
-def _handle_umgc_return(s, pid, gate_key, note):
-    """A returned UMGC gate reopens the work behind it and a fresh gate opens when the work is redone."""
+def _handle_client_return(s, pid, gate_key, note):
+    """A returned client gate reopens the work behind it and a fresh gate opens when the work is redone."""
     g = s.execute(select(Gate).where(Gate.program_id == pid, Gate.gate_key == gate_key)).scalar_one()
     g.gate_key = f"{gate_key}:returned:{int(now().timestamp())}"
-    if gate_key in ("umgc.skills_map", "magic.employers"):
+    if gate_key in ("client.skills_map", "magic.employers"):
         r = get_record(s, pid, "skills_map")
         r.status = "returned"
-    elif gate_key == "umgc.blueprint":
+    elif gate_key == "client.blueprint":
         r = get_record(s, pid, "blueprint")
         d = dict(r.data)
-        d["umgc_feedback"] = list(d.get("umgc_feedback", [])) + [note]
+        d["client_feedback"] = list(d.get("client_feedback", [])) + [note]
         r.data = d
-    elif gate_key.startswith("umgc.sprint") or gate_key == "umgc.prototype":
-        sprint = {"umgc.sprint1": 1, "umgc.sprint2": 2}.get(gate_key)
+    elif gate_key.startswith("client.sprint") or gate_key == "client.prototype":
+        sprint = {"client.sprint1": 1, "client.sprint2": 2}.get(gate_key)
         for r in list_records(s, pid, "asset"):
-            if (sprint and r.data.get("sprint") == sprint and not r.data.get("prototype")) or (gate_key == "umgc.prototype" and r.data.get("prototype")):
-                a = reopen(dict(r.data), note or "UMGC review feedback", gate_key, "UMGC")
+            if (sprint and r.data.get("sprint") == sprint and not r.data.get("prototype")) or (gate_key == "client.prototype" and r.data.get("prototype")):
+                a = reopen(dict(r.data), note or "Client review feedback", gate_key, "Client")
                 put_record(s, pid, "asset", r.key, a, status=a["state"])
-    elif gate_key == "umgc.qa":
+    elif gate_key == "client.qa":
         rerun(s, pid, "qa_report", "qa.program:1")
 
 
 def rerun(s, pid, kind, dedupe):
     """Throw away a stage output and its job so advance() regenerates it."""
     from .db import Job
+
     r = get_record(s, pid, kind)
     if r:
         s.delete(r)
@@ -402,13 +436,13 @@ def decide_ticket(program_id: int, ticket_id: str, decision: str, by: str, role:
         if not by.strip():
             return "Enter the decision maker's name"
         from .rbac import can
-        if role not in ("", "UMGC", "Magic"):
+
+        if role not in ("", "Client", "Magic"):
             need = "ticket.material" if change_class == "material" else "ticket.routine"
             if not can(role, need) and not (need == "ticket.routine" and can(role, "ticket.material")):
-                return ("Material changes need a UMGC approver (Technical Proposal 2.2.3.2)." if change_class == "material"
-                        else "Your role cannot approve change tickets.")
-        elif decision == "approve" and change_class == "material" and role != "UMGC":
-            return "Material changes need UMGC approval first (Technical Proposal 2.2.3.2). Record the UMGC approver."
+                return "Material changes need a client approver." if change_class == "material" else "Your role cannot approve change tickets."
+        elif decision == "approve" and change_class == "material" and role != "Client":
+            return "Material changes need client approval first. Record the client approver."
         d["status"] = "approved" if decision == "approve" else "rejected"
         d["change_class"] = change_class
         if note:

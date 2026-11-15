@@ -10,6 +10,7 @@ The weekly map rolls the outline up by week (one Course per week by default): on
 practice and assessment time against the weekly learner hours in the Program specification, with the build state and
 authors of every piece.
 """
+
 from __future__ import annotations
 
 import re
@@ -17,12 +18,12 @@ import re
 from .db import get_record, list_records, locked, log, now, put_record, session
 
 BLOOM = {
-    "Remember": "define identify list name recall recognize state label match locate record".split(),
-    "Understand": "explain describe summarize classify compare interpret discuss distinguish paraphrase illustrate outline".split(),
-    "Apply": "apply configure calculate demonstrate use implement perform execute install operate solve run set deploy".split(),
-    "Analyze": "analyze examine investigate differentiate triage correlate inspect diagnose troubleshoot categorize detect trace".split(),
-    "Evaluate": "evaluate assess justify prioritize recommend select critique judge validate verify defend".split(),
-    "Create": "create design develop write build produce plan construct draft compose formulate".split(),
+    "Remember": ["define", "identify", "list", "name", "recall", "recognize", "state", "label", "match", "locate", "record"],
+    "Understand": ["explain", "describe", "summarize", "classify", "compare", "interpret", "discuss", "distinguish", "paraphrase", "illustrate", "outline"],
+    "Apply": ["apply", "configure", "calculate", "demonstrate", "use", "implement", "perform", "execute", "install", "operate", "solve", "run", "set", "deploy"],
+    "Analyze": ["analyze", "examine", "investigate", "differentiate", "triage", "correlate", "inspect", "diagnose", "troubleshoot", "categorize", "detect", "trace"],
+    "Evaluate": ["evaluate", "assess", "justify", "prioritize", "recommend", "select", "critique", "judge", "validate", "verify", "defend"],
+    "Create": ["create", "design", "develop", "write", "build", "produce", "plan", "construct", "draft", "compose", "formulate"],
 }
 ORDER = ["Remember", "Understand", "Apply", "Analyze", "Evaluate", "Create"]
 VERB_LEVEL = {v: lvl for lvl, vs in BLOOM.items() for v in vs}
@@ -91,6 +92,7 @@ def draft(pid: int) -> dict:
     """Draft the outline from the approved Blueprint, skills map, specification and approved source pack."""
     from .sources import source_pack
     from .spec import get_spec
+
     with session() as s:
         bp = get_record(s, pid, "blueprint").data
         sm = get_record(s, pid, "skills_map").data
@@ -135,14 +137,24 @@ def draft(pid: int) -> dict:
             screens += ["Worked example", "Check your understanding", "Summary"]
             practice = [f"{k['skill_id']}: {k.get('statement', '')}" for k in sks] or ["Apply the Module's objectives to a short scenario"]
             feeds = [a["assessment_id"] for a in course_asm if set(a.get("measured", []) + a.get("practiced", [])) & set(m.get("skill_ids", []))]
-            row = {"_id": m["module_id"], "week": wk, "course_id": c["course_id"], "module_id": m["module_id"], "title": m["title"],
-                   "objective_ids": ", ".join(m.get("objective_ids", [])), "skill_ids": ", ".join(m.get("skill_ids", [])),
-                   "screens": "\n".join(screens), "reading": "\n".join(reading), "reading_min": round(read_total / n),
-                   "practice": "\n".join(practice), "practice_min": round(prac_total / n), "online_min": max(0, round(online_total / n)),
-                   "assessments": ", ".join(feeds)}
+            row = {
+                "_id": m["module_id"],
+                "week": wk,
+                "course_id": c["course_id"],
+                "module_id": m["module_id"],
+                "title": m["title"],
+                "objective_ids": ", ".join(m.get("objective_ids", [])),
+                "skill_ids": ", ".join(m.get("skill_ids", [])),
+                "screens": "\n".join(screens),
+                "reading": "\n".join(reading),
+                "reading_min": round(read_total / n),
+                "practice": "\n".join(practice),
+                "practice_min": round(prac_total / n),
+                "online_min": max(0, round(online_total / n)),
+                "assessments": ", ".join(feeds),
+            }
             rows.append(_derive(row, objs, skills))
-    data = {"rows": rows, "drafted_at": now().isoformat(timespec="seconds"), "weekly_hours": spec["program"]["weekly_hours"],
-            "weeks": spec["program"]["duration_weeks"]}
+    data = {"rows": rows, "drafted_at": now().isoformat(timespec="seconds"), "weekly_hours": spec["program"]["weekly_hours"], "weeks": spec["program"]["duration_weeks"]}
     with locked(pid) as s:
         put_record(s, pid, "outline", "main", data, status="draft")
         log(s, pid, "worker:design", "build", f"Module outline drafted: {len(rows)} Modules over {len(bp['courses'])} weeks, objectives mapped to Lightcast skills and verbs.")
@@ -155,6 +167,7 @@ def run(program_id: int, payload: dict):
 
 def save(pid: int, rows: list[dict], by: str) -> dict:
     from .edits import lock_state, snapshot, throttled
+
     with locked(pid) as s:
         if lock_state(s, pid, "outline")["locked"]:
             return {"error": "The outline is approved. Reopen it to edit."}
@@ -194,6 +207,7 @@ def save(pid: int, rows: list[dict], by: str) -> dict:
 def weekly_map(s, pid):
     """Everything in each week: outline plan plus the built assets, their state and who put them together."""
     from .spec import get_spec
+
     o = get_record(s, pid, "outline")
     bp = get_record(s, pid, "blueprint")
     if not (o and bp):
@@ -204,13 +218,31 @@ def weekly_map(s, pid):
     weeks = {}
     asm_min = ASSESS_MIN
     for row in o.data["rows"]:
-        w = weeks.setdefault(int(float(row.get("week") or 1)), {"week": int(float(row.get("week") or 1)), "modules": [], "reading": [], "practice": [],
-                                                               "assessments": [], "online": 0, "reading_min": 0, "practice_min": 0, "assess_min": 0})
+        w = weeks.setdefault(
+            int(float(row.get("week") or 1)),
+            {
+                "week": int(float(row.get("week") or 1)),
+                "modules": [],
+                "reading": [],
+                "practice": [],
+                "assessments": [],
+                "online": 0,
+                "reading_min": 0,
+                "practice_min": 0,
+                "assess_min": 0,
+            },
+        )
         a = assets.get(f"M-{row['module_id']}")
         pv = (a or {}).get("provenance", {}).get(str((a or {}).get("revision", 1)), {})
-        w["modules"].append({**row, "state": (a or {}).get("state", "not planned"), "revision": (a or {}).get("revision"),
-                             "authors": ", ".join(pv.get("co_editors") or [x for x in [pv.get("drafted_by", "")] if x]) or "not drafted",
-                             "ai": pv.get("ai_contribution", "")})
+        w["modules"].append(
+            {
+                **row,
+                "state": (a or {}).get("state", "not planned"),
+                "revision": (a or {}).get("revision"),
+                "authors": ", ".join(pv.get("co_editors") or [x for x in [pv.get("drafted_by", "")] if x]) or "not drafted",
+                "ai": pv.get("ai_contribution", ""),
+            }
+        )
         w["online"] += float(row.get("online_min") or 0)
         w["reading_min"] += float(row.get("reading_min") or 0)
         w["practice_min"] += float(row.get("practice_min") or 0)

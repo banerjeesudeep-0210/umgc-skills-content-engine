@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>New Program</h1>
-<p class="lead">Enter what the Task Order specifies (RFP Attachment C 4). Duration and weekly hours size the Blueprint: by default one Course per week. Everything here can be changed later in Setup.</p>
+<p class="lead">Enter what the Statement of Work specifies. Duration and weekly hours size the Blueprint: by default one Course per week. Everything here can be changed later in Setup.</p>
 <form method="post" action="/programs/new">
 <div class="grid2">
-<fieldset><legend>Task Order</legend>
+<fieldset><legend>Statement of Work</legend>
   <div class="field"><label for="name">Program name</label><input id="name" name="name" class="w100" required placeholder="e.g. Cybersecurity Operations Foundations"></div>
-  <div class="field"><label for="to">Task Order number</label><input id="to" name="task_order" class="w100" placeholder="e.g. 92303-2"></div>
+  <div class="field"><label for="to">Statement of Work number</label><input id="to" name="task_order" class="w100" placeholder="e.g. SOW-0002"></div>
   <div class="field"><label for="sa">Subject area</label><input id="sa" name="subject_area" class="w100" placeholder="e.g. Cybersecurity"></div>
   <div class="field"><label for="sd">Start date (kickoff)</label><input id="sd" type="date" name="start_date"><div class="help">Milestones are scheduled from this date (Weeks 1, 2, 5, 8, 10, 12).</div></div>
   <div class="field"><label for="au">Target audience</label><input id="au" name="audience" class="w100" value="Working adult learners, including military-affiliated learners"></div>
@@ -18,7 +18,7 @@
     <div class="field"><label for="cs">Courses</label><input id="cs" type="number" name="courses" min="1" max="30" value="8"><div class="help">Defaults to one per week.</div></div>
   </div>
   <p class="muted" id="hours">Total: 180 learner hours.</p>
-  <div class="field"><label for="rm">Required Modules (if the Task Order names any)</label><textarea id="rm" name="required_modules" rows="2"></textarea></div>
+  <div class="field"><label for="rm">Required Modules (if the Statement of Work names any)</label><textarea id="rm" name="required_modules" rows="2"></textarea></div>
   <div class="field"><label for="ar">Assessment requirements</label><textarea id="ar" name="assessment_requirements" rows="2" placeholder="e.g. practice exam aligned to the credential; one capstone"></textarea></div>
 </fieldset>
 </div>
@@ -27,12 +27,13 @@
     <div class="field"><label for="oc">Target occupation (job title)</label><input id="oc" name="occupation" class="w100" required value="{{ sample.occupation.title }}"></div>
     <div class="field"><label for="lot">Lightcast LOT occupation</label><input id="lot" name="lot" class="w100" value="{{ sample.occupation.lot_occupation_name }}"><div class="help">Normalized through the Lightcast Titles API.</div></div>
     <div class="field"><label for="sp">LOT specialized occupation</label><input id="sp" name="specialized" class="w100" value="{{ sample.occupation.lot_specialized_occupation_name }}"></div>
+    <div class="field"><label for="rg">Demand region (US state code)</label><input id="rg" name="region_state" maxlength="2" placeholder="Blank = national"><div class="help">Lightcast job postings are filtered to this state; national figures are always shown alongside.</div></div>
     <div class="field"><label for="cr">Industry credential</label><input id="cr" name="credential" class="w100" value="{{ sample.credential }}"></div>
   </div>
 </fieldset>
 <fieldset><legend>Starter sources (optional)</legend>
   <p class="muted">Paste text now or upload files after creating the Program (Skills Studio > Sources). Lightcast extracts skills from every source; SMEs approve sources before AI drafting uses them.</p>
-  <div class="grid3">{% for i, t in [(1, 'Credential exam objectives'), (2, 'UMGC program outcomes'), (3, 'Job posting sample')] %}
+  <div class="grid3">{% for i, t in [(1, 'Credential exam objectives'), (2, 'Client program outcomes'), (3, 'Job posting sample')] %}
     <div class="field"><label for="s{{ i }}t">Title</label><input id="s{{ i }}t" name="src{{ i }}_title" value="{{ t }}" class="w100">
     <label for="s{{ i }}" class="sr-only">{{ t }} text</label><textarea id="s{{ i }}" name="src{{ i }}" rows="6" style="margin-top:6px"></textarea></div>{% endfor %}</div>
 </fieldset>

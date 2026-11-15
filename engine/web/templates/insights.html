@@ -2,7 +2,7 @@
 {% block body %}
 {% if tab == 'dashboard' %}
 {% if not m %}<div class="card tint">Measurement starts when the first release is live and learner data arrives.</div>{% else %}
-<p class="muted">Release {{ m.release }} | {{ m.statements }} xAPI statements | simulated cohort until UMGC learners arrive</p>
+<p class="muted">Release {{ m.release }} | {{ m.statements }} xAPI statements | simulated cohort until the client learners arrive</p>
 <div class="band">
   <div><div class="v">{{ m.completion.within_150_pct }}%</div><div class="l">completed within 150 percent of expected time (target {{ m.completion.target_150_pct }}%)</div></div>
   <div><div class="v">{{ m.completion.within_100_pct }}%</div><div class="l">within 100 percent</div></div>
@@ -18,14 +18,14 @@
 </div>{% endif %}
 
 {% elif tab == 'reports' %}
-<p class="lead">The eight standard reports (Technical Proposal 2.4.2). Each downloads as CSV for UMGC's tools.</p>
+<p class="lead">The eight standard reports. Each downloads as CSV for the client's tools.</p>
 {% for k, title, desc in reports %}{% set head, rows = previews[k] %}
 <div class="panel"><div class="row"><h3 style="margin:0">{{ title }}</h3><span class="muted">{{ desc }}</span><a class="btn small sec right" href="/p/{{ p.id }}/reports/{{ k }}.csv">Download CSV ({{ rows|length }} rows)</a></div>
 {% if rows %}<div class="tablewrap mt" style="max-height:220px"><table><thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows[:8] %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No data yet: fills once a cohort runs on a live release.</p>{% endif %}</div>
 {% endfor %}
 
 {% elif tab == 'demographics' %}
-<p class="lead">Completion by the learner attributes UMGC defines at implementation (RFP II.4.4.1). Groups under 10 learners are suppressed. <b>The attribute values on the simulated cohort are synthetic</b>; live values come from UMGC's systems through the delivery platform.</p>
+<p class="lead">Completion by the learner attributes the client defines at implementation. Groups under 10 learners are suppressed. <b>The attribute values on the simulated cohort are synthetic</b>; live values come from the client's systems through the delivery platform.</p>
 {% if can('demographics.config') %}<form method="post" action="/p/{{ p.id }}/demographics" class="row card tint"><label for="attrs">Attributes</label><input id="attrs" name="attributes" value="{{ spec.attributes|join(', ') }}" style="flex:1"><button class="sec">Save</button></form>{% endif %}
 {% if not demo %}<div class="card tint mt">No learner data yet.</div>{% else %}
 <div class="grid2 mt">{% for d in demo %}<div class="panel"><h3>{{ d.attribute }}</h3>

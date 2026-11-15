@@ -12,7 +12,7 @@
 <h2>{{ k.skill_id }} {{ k.lightcast_skill_name or k.name }}: downward</h2>
 <div class="grid3">
   <div class="card"><div class="muted">Occupation (LOT)</div><b>{{ down.occupation.lot_specialized_occupation_name or down.occupation.lot_occupation_name }}</b><div class="muted">{{ down.occupation.lot_occupation_id }}</div></div>
-  <div class="card tint"><div class="muted">Lightcast skill</div><b>{{ k.lightcast_skill_name }}</b><div class="muted">{{ k.lightcast_skill_id }} | {{ k.skill_type }}</div><div>Maryland postings: {{ k.unique_postings_md if k.unique_postings_md is not none else 'pending license' }}{% if k.postings_share_pct %} ({{ k.postings_share_pct }}%){% endif %}</div><div>Priority {{ k.priority_score }} | {{ k.tier }}</div></div>
+  <div class="card tint"><div class="muted">Lightcast skill</div><b>{{ k.lightcast_skill_name }}</b><div class="muted">{{ k.lightcast_skill_id }} | {{ k.skill_type }}</div><div>Postings ({{ sm.region_label or "region" }}): {{ k.unique_postings_region if k.unique_postings_region is not none else 'pending license' }}{% if k.postings_share_pct %} ({{ k.postings_share_pct }}%){% endif %}</div><div>Priority {{ k.priority_score }} | {{ k.tier }}</div></div>
   <div class="card lav"><div class="muted">Competency</div><b>{{ down.competency.competency_id if down.competency }} {{ down.competency.name if down.competency }}</b><div class="muted">exit {{ k.exit_level }}</div></div>
   <div class="card"><div class="muted">Objectives</div>{% for o in down.objectives %}<div><b>{{ o.objective_id }}</b> {{ o.statement }} <span class="muted">({{ o.bloom_level }})</span></div>{% else %}<span class="muted">none</span>{% endfor %}</div>
   <div class="card tint"><div class="muted">Modules</div>{% for c, m in down.modules %}<div><a href="/p/{{ p.id }}/asset/M-{{ m.module_id }}">{{ m.module_id }}</a> {{ m.title }}</div>{% else %}<span class="muted">none</span>{% endfor %}</div>
@@ -33,15 +33,15 @@
 {% endif %}
 
 {% elif tab == 'workbook' %}
-<p class="lead">The requirements traceability matrix (Attachment C 8.1.1.4) as an Excel workbook: occupation, sources, skills with Lightcast IDs and demand, competencies, objectives, Courses and Modules, assessments, prerequisites, seat time, trace matrix, coverage, credentials, declared against observed skills, release scores, defects, provenance, gates, tickets, releases, team and every API call. No blank cells: anything not yet known says why. A Data_Dictionary sheet explains every sheet.</p>
+<p class="lead">The requirements traceability matrix as an Excel workbook: occupation, sources, skills with Lightcast IDs and demand, competencies, objectives, Courses and Modules, assessments, prerequisites, seat time, trace matrix, coverage, credentials, declared against observed skills, release scores, defects, provenance, gates, tickets, releases, team and every API call. No blank cells: anything not yet known says why. A Data_Dictionary sheet explains every sheet.</p>
 <div class="row"><a class="btn" href="/p/{{ p.id }}/download/workbook">Download the traceability workbook (.xlsx)</a><a class="btn sec" href="/p/{{ p.id }}/download/trace.json">Trace as JSON</a></div>
 
 {% elif tab == 'attd' %}
-<div class="row"><p class="lead">Attachment D credit evaluation packet (RFP II.5.9): syllabi, assessments and grading, SME credentials, seat time, credential sample, effective date, prerequisites and on-the-job hours, generated from the approved records.</p><a class="btn right" href="/p/{{ p.id }}/doc/attd.docx">Download Word</a></div>
+<div class="row"><p class="lead">Credit evaluation packet: syllabi, assessments and grading, SME credentials, seat time, credential sample, effective date, prerequisites and on-the-job hours, generated from the approved records.</p><a class="btn right" href="/p/{{ p.id }}/doc/attd.docx">Download Word</a></div>
 {{ render(attd) }}
 
 {% elif tab == 'exports' %}
-<p class="lead">Everything UMGC owns, in open formats, so content can move (Technical Proposal 2.5.3).</p>
+<p class="lead">Everything the client owns, in open formats, so content can move.</p>
 <table><thead><tr><th>Export</th><th>Contents</th><th></th></tr></thead><tbody>
 <tr><td>Traceability workbook</td><td>All records and links, Excel</td><td><a href="/p/{{ p.id }}/download/workbook">Download</a></td></tr>
 <tr><td>Trace JSON</td><td>Skills, Blueprint and trace matrix, machine-readable</td><td><a href="/p/{{ p.id }}/download/trace.json">Download</a></td></tr>

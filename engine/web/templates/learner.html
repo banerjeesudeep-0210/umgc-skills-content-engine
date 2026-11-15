@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 {% if tab == 'preview' %}
-<p class="lead">What a learner sees, from released and validated Modules. In production the delivery platform shows this inside Brightspace through LTI 1.3; this preview runs the same content and the same tutor.</p>
+<p class="lead">What a learner sees, from released and validated Modules. In production the delivery platform shows this inside the LMS through LTI 1.3; this preview runs the same content and the same tutor.</p>
 {% if not cur %}<div class="card tint">The preview fills as Modules clear the five validation gates.</div>{% else %}
 {% set screens = cur.content.screens or [] %}{% set sc = screens[screen] if screen < screens|length else None %}
 <div class="learner">
@@ -29,12 +29,12 @@
 <h3>Latest questions</h3><table><tbody>{% for st in asked %}<tr><td>{{ st.learner }}</td><td>{{ st.object_id }}</td><td>{{ st.extra.get('topic') }}</td><td><span class="pill soft">{{ st.extra.get('category', '') }}</span></td></tr>{% else %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</tbody></table></div></div>
 
 {% elif tab == 'integration' %}
-<p class="lead">The engine produces what the delivery platform needs (content package, LTI tool configuration, completion definition) and reads what it emits (xAPI). Live LTI launch, SSO, roster sync and grade passback run in the delivery platform.</p>
+<p class="lead">The studio produces what the delivery platform needs (content package, LTI tool configuration, completion definition) and reads what it emits (xAPI). Live LTI launch, SSO, roster sync and grade passback run in the delivery platform.</p>
 <div class="grid2">
 <div><h2>LTI 1.3 tool configuration</h2>{% if lti %}<pre>{{ json.dumps(lti, indent=1) }}</pre>{% else %}<p class="muted">Generated with the first release.</p>{% endif %}
-<p class="row"><a class="btn sec small" href="/p/{{ p.id }}/doc/integration">Integration Documentation (6.3.3)</a><a class="btn sec small" href="/p/{{ p.id }}/doc/environment">Configured Learning Environment (6.3.1)</a></p></div>
+<p class="row"><a class="btn sec small" href="/p/{{ p.id }}/doc/integration">Integration Documentation</a><a class="btn sec small" href="/p/{{ p.id }}/doc/environment">Configured Learning Environment</a></p></div>
 <div><h2>xAPI statements ({{ n_st }})</h2>
-<p class="muted">Until UMGC learners arrive, a simulated cohort exercises each release; the delivery platform's learning record store sends the same verbs in production.</p>
+<p class="muted">Until the client learners arrive, a simulated cohort exercises each release; the delivery platform's learning record store sends the same verbs in production.</p>
 <div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Learner</th><th>Verb</th><th>Object</th><th>Result</th></tr></thead><tbody>{% for st in recent %}<tr><td>{{ st.learner }}</td><td>{{ st.verb }}</td><td>{{ st.object_id }}</td><td class="muted">{% if st.result_score is not none %}{{ st.result_score }}{% endif %}{% if st.result_success is not none %} {{ 'success' if st.result_success else 'fail' }}{% endif %}{% if st.duration_min %} {{ st.duration_min }} min{% endif %}</td></tr>{% else %}<tr><td class="muted" colspan="4">No statements yet.</td></tr>{% endfor %}</tbody></table></div>
 <p><a href="/p/{{ p.id }}/reports/xapi.csv">Export all statements (CSV)</a></p></div></div>
 {% endif %}

@@ -1,5 +1,5 @@
-"""Stage 4 Assure quality (Technical Proposal 2.3.1 automated checks; 2.2.1.1 testing and the 100-point
-Course release standard; Exhibit I coverage rules re-checked on built content).
+"""Stage 4 Assure quality: automated checks, testing, the 100-point Course release standard, and the coverage
+rules re-checked on built content.
 
 Per asset (qa.asset_checks): objective coverage, reading level, terminology, bias and sensitive-content screen,
 accessibility lint, duplication and drift, citation grounding, and a Lightcast extract/trace of the built text
@@ -7,6 +7,7 @@ that compares the skills the asset declares with the skills it evidences.
 Per Program (qa.program): trace roll-up in both directions, coverage rules on built content, release score per
 Course, QA report and defect resolution log.
 """
+
 from __future__ import annotations
 
 import re
@@ -14,12 +15,21 @@ from collections import defaultdict
 
 from .. import config
 from ..clients import lightcast
-from ..db import locked, get_record, list_records, log, put_record, session
+from ..db import get_record, list_records, locked, log, put_record, session
 from .design import coverage_rules
 
-BIAS_TERMS = {"whitelist": "allowlist", "blacklist": "blocklist", "master/slave": "primary/replica", "guys": "everyone",
-              "manpower": "staffing", "sanity check": "quick check", "crazy": "unexpected", "insane": "extreme",
-              "grandfathered": "legacy", "man-hours": "person-hours"}
+BIAS_TERMS = {
+    "whitelist": "allowlist",
+    "blacklist": "blocklist",
+    "master/slave": "primary/replica",
+    "guys": "everyone",
+    "manpower": "staffing",
+    "sanity check": "quick check",
+    "crazy": "unexpected",
+    "insane": "extreme",
+    "grandfathered": "legacy",
+    "man-hours": "person-hours",
+}
 
 
 def asset_text(content: dict) -> str:
@@ -58,7 +68,7 @@ def reading_level(text):
 
 def _shingles(t, n=5):
     w = re.findall(r"[a-z]+", t.lower())
-    return {" ".join(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
+    return {" ".join(w[i : i + n]) for i in range(max(0, len(w) - n + 1))}
 
 
 def run_asset_checks(program_id: int, payload: dict):
@@ -123,8 +133,9 @@ def run_asset_checks(program_id: int, payload: dict):
     # grounding: every block cites a source pack item
     unsupported = 0
     from ..sources import source_pack
+
     with session() as s2:
-        src_ids = {"SRC-EXAM", "SRC-UMGC"} | {x["id"] for x in source_pack(s2, program_id)}
+        src_ids = {"SRC-EXAM", "SRC-OUTCOMES"} | {x["id"] for x in source_pack(s2, program_id)}
     for sc in content.get("screens", []):
         for b in sc.get("blocks", []):
             if not set(b.get("citations", [])) & src_ids:
@@ -158,14 +169,24 @@ def run_asset_checks(program_id: int, payload: dict):
             if sid:
                 observed[sid].append({"surface_form": sf.get("value"), "start": sf.get("sourceStart")})
     declared = set(a["skill_ids"])
-    trace = {"declared_evidenced": sorted(declared & set(observed)), "declared_not_evidenced": sorted(declared - set(observed)),
-             "evidenced_not_declared": sorted(set(observed) - declared),
-             "mentions": {k: len(v) for k, v in observed.items()}, "lightcast_mode": lc.mode}
+    trace = {
+        "declared_evidenced": sorted(declared & set(observed)),
+        "declared_not_evidenced": sorted(declared - set(observed)),
+        "evidenced_not_declared": sorted(set(observed) - declared),
+        "mentions": {k: len(v) for k, v in observed.items()},
+        "lightcast_mode": lc.mode,
+    }
     for sid in trace["declared_not_evidenced"]:
         f("Skills trace", "moderate", f"Declares {sid} ({skills[sid]['name']}) but the text never names it in a form Lightcast recognizes", 2)
 
-    checks = {"revision": a["revision"], "findings": findings, "objective_coverage": cov, "reading_level": rl,
-              "skills_trace": trace, "counts": {sev: sum(1 for x in findings if x["severity"] == sev) for sev in ("critical", "high", "moderate", "low")}}
+    checks = {
+        "revision": a["revision"],
+        "findings": findings,
+        "objective_coverage": cov,
+        "reading_level": rl,
+        "skills_trace": trace,
+        "counts": {sev: sum(1 for x in findings if x["severity"] == sev) for sev in ("critical", "high", "moderate", "low")},
+    }
     with locked(program_id) as s:
         rec = get_record(s, program_id, "asset", key)
         a = dict(rec.data)
@@ -173,16 +194,27 @@ def run_asset_checks(program_id: int, payload: dict):
         a["checks"][rev] = checks
         a["state"] = "checked"
         put_record(s, program_id, "asset", key, a, status="checked")
-        log(s, program_id, payload.get("_worker", "worker:qa"), "build",
-            f"{key} r{rev} automated checks: " + ", ".join(f"{v} {k}" for k, v in checks["counts"].items() if v) + (" none" if not findings else ""))
+        log(
+            s,
+            program_id,
+            payload.get("_worker", "worker:qa"),
+            "build",
+            f"{key} r{rev} automated checks: " + ", ".join(f"{v} {k}" for k, v in checks["counts"].items() if v) + (" none" if not findings else ""),
+        )
 
 
 # ------------------------------------------------------------------ program-level QA
 DIMENSIONS = [
-    ("Workforce competency alignment", 15), ("Instructional design and learner engagement", 15),
-    ("Assessment quality and competency demonstration", 15), ("Learning objectives and program architecture", 10),
-    ("Content accuracy and currency", 10), ("Accessibility and inclusive design", 10), ("Learning delivery and analytics", 10),
-    ("Responsible AI integration", 5), ("Stackability and credit-evaluation readiness", 5), ("Maintainability and operational readiness", 5),
+    ("Workforce competency alignment", 15),
+    ("Instructional design and learner engagement", 15),
+    ("Assessment quality and competency demonstration", 15),
+    ("Learning objectives and program architecture", 10),
+    ("Content accuracy and currency", 10),
+    ("Accessibility and inclusive design", 10),
+    ("Learning delivery and analytics", 10),
+    ("Responsible AI integration", 5),
+    ("Stackability and credit-evaluation readiness", 5),
+    ("Maintainability and operational readiness", 5),
 ]
 
 
@@ -196,7 +228,7 @@ def run_program_qa(program_id: int, payload: dict):
     # downward and upward roll-up
     course_skill = defaultdict(lambda: {"declared": set(), "evidenced": set()})
     assess_links = []
-    for k, a in assets.items():
+    for _k, a in assets.items():
         ch = a["checks"].get(str(a["revision"]), {})
         tr = ch.get("skills_trace", {})
         cs = course_skill[a["course_id"]]
@@ -204,13 +236,18 @@ def run_program_qa(program_id: int, payload: dict):
         cs["evidenced"] |= set(tr.get("mentions", {}).keys())
         if a["asset_type"] == "assessment":
             for sid in a["skill_ids"]:
-                assess_links.append({"assessment_id": a["ref_id"], "skill_id": sid, "skill": skills.get(sid, {}).get("name"),
-                                     "evidenced_in_items": sid in tr.get("mentions", {})})
+                assess_links.append({"assessment_id": a["ref_id"], "skill_id": sid, "skill": skills.get(sid, {}).get("name"), "evidenced_in_items": sid in tr.get("mentions", {})})
     course_map = []
     for cid, v in sorted(course_skill.items()):
-        course_map.append({"course_id": cid, "declared": len(v["declared"]), "declared_and_evidenced": len(v["declared"] & v["evidenced"]),
-                           "declared_no_evidence": sorted(v["declared"] - v["evidenced"]),
-                           "evidenced_not_declared": sorted(v["evidenced"] - v["declared"])})
+        course_map.append(
+            {
+                "course_id": cid,
+                "declared": len(v["declared"]),
+                "declared_and_evidenced": len(v["declared"] & v["evidenced"]),
+                "declared_no_evidence": sorted(v["declared"] - v["evidenced"]),
+                "evidenced_not_declared": sorted(v["evidenced"] - v["declared"]),
+            }
+        )
 
     # defects: all findings, with resolution from gate decisions
     defects = []
@@ -218,8 +255,7 @@ def run_program_qa(program_id: int, payload: dict):
         for rev, ch in a.get("checks", {}).items():
             final = str(a["revision"])
             for fnd in ch.get("findings", []):
-                status = "remediated in revision " + final if rev != final else (
-                    "accepted with documented decision" if fnd["severity"] in ("moderate", "low") else "open")
+                status = "remediated in revision " + final if rev != final else ("accepted with documented decision" if fnd["severity"] in ("moderate", "low") else "open")
                 defects.append({"asset": k, "revision": int(rev), **fnd, "status": status})
     open_critical = [d for d in defects if d["status"] == "open" and d["severity"] in ("critical", "high")]
 
@@ -249,19 +285,49 @@ def run_program_qa(program_id: int, payload: dict):
         dims = [{"dimension": d, "weight": w, "rating": ratings[d], "points": round(ratings[d] / 4 * w, 2)} for d, w in DIMENSIONS]
         total = round(sum(x["points"] for x in dims), 1)
         crit = [d for d in open_critical if d["asset"] in {a["asset_id"] for a in ca}]
-        scores.append({"course_id": c["course_id"], "course": c["name"], "dimensions": dims, "score": total,
-                       "open_critical": len(crit), "release": total >= config.RELEASE_THRESHOLD and not crit})
+        scores.append(
+            {
+                "course_id": c["course_id"],
+                "course": c["name"],
+                "dimensions": dims,
+                "score": total,
+                "open_critical": len(crit),
+                "release": total >= config.RELEASE_THRESHOLD and not crit,
+            }
+        )
 
-    report = {"course_skill_map": course_map, "assessment_links": assess_links, "coverage": cov, "release_scores": scores,
-              "defects": defects, "open_critical": len(open_critical),
-              "summary": {"assets": len(assets), "courses_releasable": sum(1 for x in scores if x["release"]), "courses": len(scores),
-                          "links_evidenced": sum(1 for x in assess_links if x["evidenced_in_items"]), "links": len(assess_links),
-                          "defects_total": len(defects), "remediated": sum(1 for d in defects if d["status"].startswith("remediated"))},
-              "test_plan": ["Content accuracy validation by a second SME", "Instructional QA against the Blueprint",
-                            "Accessibility QA with screen reader and keyboard-only testing", "Learner experience testing in the Brightspace test org"]}
+    report = {
+        "course_skill_map": course_map,
+        "assessment_links": assess_links,
+        "coverage": cov,
+        "release_scores": scores,
+        "defects": defects,
+        "open_critical": len(open_critical),
+        "summary": {
+            "assets": len(assets),
+            "courses_releasable": sum(1 for x in scores if x["release"]),
+            "courses": len(scores),
+            "links_evidenced": sum(1 for x in assess_links if x["evidenced_in_items"]),
+            "links": len(assess_links),
+            "defects_total": len(defects),
+            "remediated": sum(1 for d in defects if d["status"].startswith("remediated")),
+        },
+        "test_plan": [
+            "Content accuracy validation by a second SME",
+            "Instructional QA against the Blueprint",
+            "Accessibility QA with screen reader and keyboard-only testing",
+            "Learner experience testing in the LMS test org",
+        ],
+    }
     with session() as s:
         put_record(s, program_id, "qa_report", "main", report, status="ready")
         sm2 = report["summary"]
-        log(s, program_id, "worker:qa", "qa", f"QA report: {sm2['courses_releasable']}/{sm2['courses']} Courses at or above "
+        log(
+            s,
+            program_id,
+            "worker:qa",
+            "qa",
+            f"QA report: {sm2['courses_releasable']}/{sm2['courses']} Courses at or above "
             f"{config.RELEASE_THRESHOLD} with no open critical defect; {sm2['links_evidenced']}/{sm2['links']} assessment-skill links evidenced; "
-            f"{sm2['remediated']} of {sm2['defects_total']} findings remediated through revision.")
+            f"{sm2['remediated']} of {sm2['defects_total']} findings remediated through revision.",
+        )

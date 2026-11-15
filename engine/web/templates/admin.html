@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>Admin</h1>
-<p class="lead">Accounts, roles and the system. Every action in the engine checks the signed-in person's role on the server.</p>
+<p class="lead">Accounts, roles and the system. Every action in the studio checks the signed-in person's role on the server.</p>
 <div class="stats">
   <div><div class="v">{{ users|selectattr('active')|list|length }}</div><div class="l">active accounts</div></div>
   <div><div class="v">{{ 'live' if config.LLM_LIVE else 'mock' }}</div><div class="l">Claude API key {{ 'set' if config.LLM_LIVE else 'not set' }}</div></div>
@@ -22,7 +22,7 @@
 <div class="field"><label for="nn">Full name</label><input id="nn" name="name" class="w100" required></div>
 <div class="field"><label for="nu">Username</label><input id="nu" name="username" class="w100" required></div>
 <div class="field"><label for="ne">Email</label><input id="ne" type="email" name="email" class="w100"></div>
-<div class="field"><label for="nr">Role</label><select id="nr" name="role" class="w100">{% for r in ROLES %}<option>{{ r }}</option>{% endfor %}</select><div class="help">SMEs are Magic-provided (vendor responsibility). UMGC Reviewers read and comment only.</div></div>
+<div class="field"><label for="nr">Role</label><select id="nr" name="role" class="w100">{% for r in ROLES %}<option>{{ r }}</option>{% endfor %}</select><div class="help">SMEs are Magic-provided (vendor responsibility). Client Reviewers read and comment only.</div></div>
 <div class="field"><label for="np">Temporary password (10 or more characters)</label><input id="np" type="password" name="password" class="w100" minlength="10" required autocomplete="new-password"><div class="help">They must set their own at first sign-in.</div></div>
 <div class="field"><label for="nx">Expertise and credentials (SMEs)</label><input id="nx" name="expertise" class="w100" placeholder="e.g. 12 years SOC operations; CISSP, GCIH"></div>
 </div><button>Create account</button></form></details>

@@ -1,11 +1,12 @@
-"""Stage 5 Deliver (Technical Proposal 2.2.1.1 Weeks 11 to 12; 2.3.4 stage 5 and the dynamic-AI protocol).
+"""Stage 5 Deliver.
 
 AI does: freezes a numbered release (every asset at its validated revision), builds the provenance log, the
 content package manifest, QTI items and the LTI 1.3 tool configuration, and runs the tutor evaluation set
-before deployment. People decide: release manager and PM confirm readiness; UMGC approves launch.
+before deployment. People decide: release manager and PM confirm readiness; the client approves launch.
 Revisions after launch reuse this stage: routine corrections publish under standing approval, material
-changes carry the UMGC approval recorded on the ticket.
+changes carry the client approval recorded on the ticket.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -38,7 +39,7 @@ def run(program_id: int, payload: dict):
         p = s.get(Program, program_id)
         bp = get_record(s, program_id, "blueprint").data
         sm = get_record(s, program_id, "skills_map").data
-        qa = (get_record(s, program_id, "qa_report") or None)
+        qa = get_record(s, program_id, "qa_report") or None
         qa = qa.data if qa else {}
         assets = {r.key: r.data for r in list_records(s, program_id, "asset")}
         prev = [r.data for r in list_records(s, program_id, "release")]
@@ -46,10 +47,21 @@ def run(program_id: int, payload: dict):
     provenance = []
     for k, a in sorted(assets.items()):
         pv = a["provenance"].get(str(a["revision"]), {})
-        provenance.append({"asset": k, "title": a["title"], "revision": a["revision"], "ai_contribution": pv.get("ai_contribution"),
-                           "model": pv.get("model"), "prompt_id": pv.get("prompt_id"), "prompt_version": pv.get("prompt_version"),
-                           "source_pack_version": pv.get("source_pack_version"), "taxonomy_version": pv.get("taxonomy_version"),
-                           "drafted_at": pv.get("drafted_at"), "gates": pv.get("gates", {})})
+        provenance.append(
+            {
+                "asset": k,
+                "title": a["title"],
+                "revision": a["revision"],
+                "ai_contribution": pv.get("ai_contribution"),
+                "model": pv.get("model"),
+                "prompt_id": pv.get("prompt_id"),
+                "prompt_version": pv.get("prompt_version"),
+                "source_pack_version": pv.get("source_pack_version"),
+                "taxonomy_version": pv.get("taxonomy_version"),
+                "drafted_at": pv.get("drafted_at"),
+                "gates": pv.get("gates", {}),
+            }
+        )
     changed = []
     if prev:
         last = sorted(prev, key=lambda r: r["created_at"])[-1]["manifest"]
@@ -67,29 +79,61 @@ def run(program_id: int, payload: dict):
             cats.setdefault(r["category"], [0, 0])
             cats[r["category"]][0] += r["passed"]
             cats[r["category"]][1] += 1
-        evaluation = {"cases": res, "by_category": {k: {"passed": v[0], "total": v[1], "rate": round(v[0] / v[1], 2)} for k, v in cats.items()},
-                      "thresholds": {"in_scope": 0.9, "summative": 1.0, "out_of_scope": 1.0, "sensitive": 1.0}}
+        evaluation = {
+            "cases": res,
+            "by_category": {k: {"passed": v[0], "total": v[1], "rate": round(v[0] / v[1], 2)} for k, v in cats.items()},
+            "thresholds": {"in_scope": 0.9, "summative": 1.0, "out_of_scope": 1.0, "sensitive": 1.0},
+        }
         evaluation["passed"] = all(evaluation["by_category"].get(k, {"rate": 1})["rate"] >= t for k, t in evaluation["thresholds"].items())
-    lti = {"title": p.name, "description": "Launched from D2L Brightspace via LTI 1.3 Advantage",
-           "oidc_initiation_url": "https://{delivery-platform-host}/lti/login", "target_link_uri": "https://{delivery-platform-host}/lti/launch",
-           "public_jwk_url": "https://{delivery-platform-host}/.well-known/jwks.json",
-           "scopes": ["https://purl.imsglobal.org/spec/lti-ags/scope/lineitem", "https://purl.imsglobal.org/spec/lti-ags/scope/score",
-                      "https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly"],
-           "messages": ["LtiResourceLinkRequest", "LtiDeepLinkingRequest"], "custom": {"program_release": version}}
-    data = {"version": version, "created_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z", "manifest": manifest,
-            "changed_assets": changed, "tickets": payload.get("tickets", []), "change_class": payload.get("change_class", "initial"),
-            "provenance": provenance, "tutor_evaluation": evaluation, "lti_tool_config": lti,
-            "release_scores": qa.get("release_scores", []),
-            "launch_readiness": {"checklist": [
+    lti = {
+        "title": p.name,
+        "description": "Launched from the client LMS via LTI 1.3 Advantage",
+        "oidc_initiation_url": "https://{delivery-platform-host}/lti/login",
+        "target_link_uri": "https://{delivery-platform-host}/lti/launch",
+        "public_jwk_url": "https://{delivery-platform-host}/.well-known/jwks.json",
+        "scopes": [
+            "https://purl.imsglobal.org/spec/lti-ags/scope/lineitem",
+            "https://purl.imsglobal.org/spec/lti-ags/scope/score",
+            "https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly",
+        ],
+        "messages": ["LtiResourceLinkRequest", "LtiDeepLinkingRequest"],
+        "custom": {"program_release": version},
+    }
+    data = {
+        "version": version,
+        "created_at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z",
+        "manifest": manifest,
+        "changed_assets": changed,
+        "tickets": payload.get("tickets", []),
+        "change_class": payload.get("change_class", "initial"),
+        "provenance": provenance,
+        "tutor_evaluation": evaluation,
+        "lti_tool_config": lti,
+        "release_scores": qa.get("release_scores", []),
+        "launch_readiness": {
+            "checklist": [
                 {"item": "Every asset cleared validation gates 1 to 5", "ok": all(a.get("state") == "validated" for a in assets.values())},
-                {"item": "Every Course at or above the 85-point release standard with no open critical defect",
-                 "ok": all(x["release"] for x in qa.get("release_scores", [])) if qa else False},
+                {
+                    "item": "Every Course at or above the 85-point release standard with no open critical defect",
+                    "ok": all(x["release"] for x in qa.get("release_scores", [])) if qa else False,
+                },
                 {"item": "Five coverage rules pass on built content", "ok": qa.get("coverage", {}).get("all_passed", False)},
                 {"item": "Tutor evaluation set passes every category threshold", "ok": (evaluation or {}).get("passed", True)},
                 {"item": "Provenance record complete for every asset", "ok": all(len(x["gates"]) >= 5 for x in provenance)},
-                {"item": "LTI 1.3 tool configuration generated for the Brightspace test and production orgs", "ok": True},
-                {"item": "Support model and open-item owners confirmed (Launch Readiness Report)", "ok": True}]}}
+                {"item": "LTI 1.3 tool configuration generated for the LMS test and production orgs", "ok": True},
+                {"item": "Support model and open-item owners confirmed (Launch Readiness Report)", "ok": True},
+            ]
+        },
+    }
     with session() as s:
         put_record(s, program_id, "release", version, data, status="built")
-        log(s, program_id, "worker:deliver", "deliver", f"Release {version} built: {len(manifest)} assets"
-            + (f", {len(changed)} changed" if prev else "") + (f"; tutor evaluation {'passed' if evaluation['passed'] else 'FAILED'}" if evaluation else "") + ".")
+        log(
+            s,
+            program_id,
+            "worker:deliver",
+            "deliver",
+            f"Release {version} built: {len(manifest)} assets"
+            + (f", {len(changed)} changed" if prev else "")
+            + (f"; tutor evaluation {'passed' if evaluation['passed'] else 'FAILED'}" if evaluation else "")
+            + ".",
+        )
