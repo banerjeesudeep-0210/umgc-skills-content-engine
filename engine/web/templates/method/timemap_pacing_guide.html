@@ -1,0 +1,13 @@
+{% from "method/_m.html" import st %}
+{% set pg = mv.pg %}
+<p class="lead">Pacing guide for an untimed, competency-based Course. Learners move on when they prove mastery, so the guide sets a recommended pace, a minimum pace and the 150 percent time marker used in completion reporting. Expected effort follows the credit-hour standard.</p>
+<div class="stats">
+  <div><div class="v">{{ pg.recommended_weeks }}</div><div class="l">recommended weeks at {{ pg.weekly_hours }} hours a week</div></div>
+  <div><div class="v">{{ pg.minimum_pace }}</div><div class="l">minimum competencies a week</div></div>
+  <div><div class="v">{{ pg.marker_weeks }}</div><div class="l">weeks: 150 percent marker</div></div>
+  <div><div class="v">{{ pg.total }}</div><div class="l">hours expected effort ({{ pg.tmin }} to {{ pg.tmax }})</div></div>
+</div>
+<div>{{ st(pg.ok) }} <span class="muted">Expected effort {{ 'within' if pg.ok else 'outside' }} the credit-hour range</span></div>
+<div class="tablewrap mt"><table><thead><tr><th>Competency</th><th>Expected hours</th><th>Cumulative</th><th>Target week</th><th>Mastery assessment</th></tr></thead><tbody>
+{% for r in pg.rows %}<tr><td><span class="muted small">{{ r.id }}</span> {{ r.statement }}</td><td class="num">{{ r.hours }}</td><td class="num">{{ r.cum }}</td><td class="num">{{ r.week }}</td><td>{{ r.assessment.name if r.assessment else 'none' }}</td></tr>{% endfor %}
+</tbody></table></div>

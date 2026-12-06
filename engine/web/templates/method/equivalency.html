@@ -1,0 +1,7 @@
+{% from "method/_m.html" import st %}
+{% set pg = mv.pg %}
+<p class="lead">Equivalency record: expected effort for a typical learner, by competency, against {{ mv.policy.name }} ({{ profile.hours_per_credit_min }} to {{ profile.hours_per_credit_max }} hours per credit). Credits are awarded on mastery; this record documents the credit-hour equivalency and is saved as release evidence.</p>
+<div>{{ st(pg.ok) }} <span class="muted">{{ pg.total }} hours for {{ pg.credits|round(1) }} credits (range {{ pg.tmin }} to {{ pg.tmax }})</span></div>
+<div class="tablewrap mt"><table><thead><tr><th>Competency</th><th>Expected hours</th></tr></thead><tbody>{% for r in pg.rows %}<tr><td>{{ r.id }} {{ r.statement }}</td><td class="num">{{ r.hours }}</td></tr>{% endfor %}<tr><td><b>Total</b></td><td class="num"><b>{{ pg.total }}</b></td></tr></tbody></table></div>
+<div class="card mt">{% if pg.equivalency.rec %}<p>{{ 'Current' if pg.equivalency.current else 'Out of date: the hours changed after approval' }}. Approved by {{ pg.equivalency.rec.by }} ({{ pg.equivalency.rec.role }}) on {{ pg.equivalency.rec.saved_at[:10] }}.</p>{% else %}<p class="muted">Not yet approved.</p>{% endif %}
+{% if can('release.signoff') %}<form method="post" action="/p/{{ p.id }}/method/equivalency?from=equivalency"><label for="eqn">Note</label><input id="eqn" name="note"><button class="mt" {{ 'disabled' if not pg.ok }}>Approve equivalency record</button></form>{% endif %}</div>

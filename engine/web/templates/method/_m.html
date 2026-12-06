@@ -1,0 +1,2 @@
+{% macro st(ok) %}{% if ok is sameas true %}<span class="pill ok">Pass</span>{% elif ok is sameas false %}<span class="pill bad">Gap</span>{% else %}<span class="pill warn">Needs evidence</span>{% endif %}{% endmacro %}
+{% macro by(rec) %}{% if rec and (rec.saved_by or rec.by) %}<span class="muted small">Saved by {{ rec.saved_by or rec.by }} on {{ (rec.saved_at or rec.at or '')[:10] }}</span>{% endif %}{% endmacro %}

@@ -21,11 +21,23 @@ def run(program_id: int, payload: dict):
         brief = dict(p.brief)
         sm = dict(get_record(s, program_id, "skills_map").data)
         spec = get_spec(s, program_id)
+        regen = get_record(s, program_id, "llm_regen", "design.blueprint")
+        if regen:  # a person asked for a fresh draft, so skip the stored answer once
+            s.delete(regen)
     weeks = int(spec["program"]["duration_weeks"])
     weekly = float(spec["program"]["weekly_hours"])
     n_courses = int(spec["program"].get("courses") or weeks)
     ref = brief.get("reference") or {}
     skills = sm["skills"]
+    with session() as s:
+        from .. import methodology
+
+        profile = methodology.for_program(s, program_id)
+    dt_ = profile["design_templates"]
+    credit = spec["program"].get("credit") or {}
+    from_outcomes = dt_.get("blueprint_from") == "outcomes" and bool(credit.get("course_outcomes"))
+    rt = profile.get("retakes") or {}
+    items_per_skill = rt.get("versions", 0) * rt.get("items_per_version", 0) if dt_.get("sequence") == "mastery" else 2
     origin = ""
     if ref.get("courses"):
         bp = {k: ref[k] for k in ("objectives", "courses", "assessments", "prerequisites", "credentials")}
@@ -38,7 +50,14 @@ def run(program_id: int, payload: dict):
                 "You are an instructional designer drafting a Program Design Blueprint.",
                 f"Skills: {[(s['skill_id'], s['name'], s['tier'], s['competency_id']) for s in skills]}\n"
                 f"Competencies: {[(c['competency_id'], c['name']) for c in sm['competencies']]}\n"
-                f"The Program runs {weeks} weeks at {weekly} learner hours a week. Draft exactly {n_courses} Courses ("
+                + (
+                    f"Method: {profile['name']} ({', '.join(profile.get('methods', []))}). Start from these course outcomes (faculty-owned, do not rewrite them): "
+                    f"{credit.get('course_outcomes')}. Plan assessments at each outcome's Bloom level first, then activities; Bloom levels rise across weeks; "
+                    "the capstone reaches the highest outcome level. Every objective and assessment names the outcome it serves.\n"
+                    if from_outcomes
+                    else ""
+                )
+                + f"The Program runs {weeks} weeks at {weekly} learner hours a week. Draft exactly {n_courses} Courses ("
                 f"Program > Course > Module), in teaching order, each about {round(weeks * weekly / n_courses, 1)} learner hours, 4 to 6 Modules each, "
                 "a knowledge check and a persistent lab or applied exercise per Course, and a capstone in the last Course. "
                 "Every Core skill must be measured at least twice, once in a performance task. "
@@ -50,9 +69,15 @@ def run(program_id: int, payload: dict):
                 '"prerequisites":[{"from_id":"CRS1","to_id":"CRS2","relation_type":"course_sequence","rationale":""}],"credentials":[]}',
                 program_id=program_id,
                 want_json=True,
+                regenerate=bool(regen),
                 max_tokens=12000,
             )
             origin = "Claude draft" if bp else ""
+        if not bp and from_outcomes:
+            from ..method.blueprint import build as outcome_blueprint
+
+            bp = outcome_blueprint(sm, credit, n_courses, weeks * weekly, items_per_skill)
+            origin = f"Backward Design template (mock mode): {n_courses} Courses over {weeks} weeks from {len(credit['course_outcomes'])} course outcomes" if bp else ""
         if not bp:
             bp = _template_blueprint(sm, n_courses, weeks * weekly)
             origin = f"Template draft (mock mode): {n_courses} Courses over {weeks} weeks"

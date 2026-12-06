@@ -1,0 +1,11 @@
+{% from "method/_m.html" import st %}
+{% set al = mv.al %}
+<p class="lead">Alignment map: course outcome, assessment, learning activity and material. Lightcast skill tags link them; faculty can add a link by hand. An outcome without an assessment, or an assessment without an outcome, is flagged.</p>
+<div>{{ st(al.ok) }} <span class="muted">{{ al.gaps|length }} outcomes without an assessment; {{ al.orphans|length }} assessments without an outcome</span></div>
+<div class="tablewrap mt"><table><thead><tr><th>Course outcome</th><th>Bloom</th><th>Assessments</th><th>Learning activities</th><th>Materials</th>{% if can('method.edit') %}<th>Link an assessment</th>{% endif %}</tr></thead><tbody>
+{% for r in al.rows %}<tr><td><b>CO{{ r.o.n }}</b> {{ r.o.text }}<div class="muted small">{{ r.o.skills|map(attribute=1)|join(', ') or 'No Lightcast skill tagged' }}</div></td><td>{{ r.o.bloom }}</td>
+<td>{% for a in r.assessments %}<div>{{ a.name }}{% if a.assessment_id in r.extra %} <span class="pill soft">linked by hand</span>{% endif %}</div>{% else %}<span class="pill bad">None</span>{% endfor %}</td>
+<td>{{ r.activities|map(attribute='title')|join(', ') or 'None' }}</td><td>{{ r.materials|length }} lessons</td>
+{% if can('method.edit') %}<td><form method="post" action="/p/{{ p.id }}/method/alignment" class="row"><input type="hidden" name="outcome" value="{{ r.o.n }}"><label class="sr-only" for="la{{ r.o.n }}">Assessment</label><select id="la{{ r.o.n }}" name="assessment">{% for a in mv.assessments %}<option value="{{ a.assessment_id }}">{{ a.name }}{{ ' (remove)' if a.assessment_id in r.extra }}</option>{% endfor %}</select><button class="btn sec">Toggle</button></form></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+{% if al.orphans %}<div class="card mt"><b>Assessments without an outcome:</b> {{ al.orphans|map(attribute='name')|join(', ') }}. Link each to an outcome above, or remove it in the Assessments grid.</div>{% endif %}

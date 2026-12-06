@@ -1,0 +1,13 @@
+{% from "method/_m.html" import st, by %}
+<p class="lead">Regular and substantive interaction, initiated by the instructor every week. Without it a distance Course counts as correspondence, which Workforce Pell excludes and accreditors question. The plan also feeds the workload calculator (live sessions count as online conference time) and the instructor kit.</p>
+{% set ip = mv.ip %}
+{% if not mv.has_bp %}<div class="card tint">The interaction plan is drafted with the Blueprint.</div>{% else %}
+<div class="row" style="justify-content:space-between"><div>{{ st(ip.ok) }} <span class="muted">{{ ip.summary }}</span></div>{{ by(ip.saved) }}</div>
+<form method="post" action="/p/{{ p.id }}/method/interaction" class="mt">
+<fieldset {{ 'disabled' if not can('method.edit') }}>
+<div class="field" style="max-width:360px"><label for="ins">Who initiates the contact</label><input id="ins" name="instructor" value="{{ ip.instructor }}"></div>
+<div class="tablewrap mt"><table><thead><tr><th>Week</th>{% for k, l in ip.types %}<th>{{ l }}</th>{% endfor %}<th>Touchpoints</th></tr></thead><tbody>
+{% for r in ip.rows %}<tr><td>{{ r.name }}</td>{% for k, l in ip.types %}<td><input type="checkbox" name="{{ r.course_id }}_{{ k }}" aria-label="{{ r.name }}: {{ l }}" {{ 'checked' if k in r.types }}></td>{% endfor %}<td>{% if r.n >= 3 %}{{ r.n }}{% else %}<span class="pill bad">{{ r.n }}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if can('method.edit') %}<button class="mt">Save interaction plan</button>{% endif %}
+</fieldset></form>{% endif %}

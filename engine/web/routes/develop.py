@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from ... import collab, content_html, docsgen, edits, quality, sources, studio
 from ... import outline as outlinemod
 from ... import spec as specmod
-from ...db import Gate, Program, get_record, list_records, locked, log, now, session
+from ...db import Gate, Program, get_record, list_records, locked, log, now, put_record, session
 from ...orchestrator import advance, bulk_approve
 from ...stages.qa import asset_text
 from ..core import back, can, claim, deny, grid_spec, jdeny, ppage, role, tab_of, who
@@ -96,7 +96,20 @@ def asset_page(request: Request, pid: int, key: str, rev: int | None = None, dif
         sm = get_record(s, pid, "skills_map").data
         gates = list(s.query(Gate).filter(Gate.program_id == pid, Gate.gate_key.like(f"val:{key}:%")).order_by(Gate.id))
         a11y = quality.a11y_records(s, pid).get(key)
+        reuse = get_record(s, pid, "reuse", key)
+        reuse = reuse.data if reuse else None
     rev = rev or a["revision"]
+    content = a["revisions"].get(str(rev)) or {}
+    item_tags = []
+    if content.get("items"):
+        sk = {k["skill_id"]: k for k in sm["skills"]}
+        conf = a.get("item_skills", {})
+        for it in content["items"]:
+            k = sk.get(it.get("skill_id"), {})
+            text = (it.get("stem", "") + " " + " ".join(o.get("text", "") for o in it.get("options", []))).lower()
+            names = {(k.get("lightcast_skill_name") or "").lower(), (k.get("name") or "").lower()} | {x.get("surface_form", "").lower() for x in k.get("source_spans", [])}
+            found = sorted(n for n in names if n and n in text)
+            item_tags.append({"item_id": it["item_id"], "skill_id": it.get("skill_id"), "found": found, "confirmed": conf.get(it["item_id"])})
     d_html = None
     if diff and str(diff) in a["revisions"] and str(rev) in a["revisions"]:
         old, new = asset_text(a["revisions"][str(diff)]).splitlines(), asset_text(a["revisions"][str(rev)]).splitlines()
@@ -110,6 +123,8 @@ def asset_page(request: Request, pid: int, key: str, rev: int | None = None, dif
         a=a,
         rev=rev,
         content=a["revisions"].get(str(rev)),
+        item_tags=item_tags,
+        reuse=reuse,
         checks=a["checks"].get(str(rev)),
         prov=a["provenance"].get(str(rev)),
         gates=gates,
@@ -119,6 +134,33 @@ def asset_page(request: Request, pid: int, key: str, rev: int | None = None, dif
         a11y=a11y,
         html=_content_html(a, a["revisions"].get(str(rev)) or {}),
     )
+
+
+@router.post("/p/{pid}/asset/{key}/item-skill")
+def item_skill(request: Request, pid: int, key: str, item_id: str = Form(...), skill_id: str = Form(...)):
+    """A person confirms or changes the skill an assessment item measures. The tag is metadata: the change is logged,
+    the trace and coverage use it from now on, and the item text is untouched."""
+    url = f"/p/{pid}/asset/{key}#tags"
+    if r := deny(request, "content.edit", url):
+        return r
+    with locked(pid) as s:
+        r = get_record(s, pid, "asset", key)
+        sm = get_record(s, pid, "skills_map").data
+        if not r or skill_id not in {k["skill_id"] for k in sm["skills"]}:
+            return back(url, err="Pick a skill from this Program's skills map.")
+        a = dict(r.data)
+        c = dict(a["revisions"][str(a["revision"])])
+        items = [dict(i) for i in c.get("items", [])]
+        old = next((i.get("skill_id") for i in items if i["item_id"] == item_id), None)
+        for i in items:
+            if i["item_id"] == item_id:
+                i["skill_id"] = skill_id
+        c["items"] = items
+        a["revisions"] = dict(a["revisions"], **{str(a["revision"]): c})
+        a["item_skills"] = dict(a.get("item_skills", {}), **{item_id: {"skill_id": skill_id, "by": who(request), "role": role(request), "at": now().isoformat(timespec="seconds")}})
+        put_record(s, pid, "asset", key, a)
+        log(s, pid, who(request), "build", f"{key} {item_id}: skill {'confirmed as' if old == skill_id else f'changed from {old} to'} {skill_id}.")
+    return back(url, msg=f"{item_id} measures {skill_id}, confirmed by {who(request)}.")
 
 
 def _kind(a, c):

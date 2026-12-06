@@ -23,6 +23,7 @@
   <div class="field"><label for="f-{{ k }}">{{ l }}</label><input id="f-{{ k }}" name="{{ k }}" value="{{ spec.program[k] }}" class="w100"></div>{% endfor %}
   <div class="field"><label for="f-rm">Required Modules</label><textarea id="f-rm" name="required_modules" rows="2">{{ spec.program.required_modules }}</textarea></div>
   <div class="field"><label for="f-ar">Assessment requirements</label><textarea id="f-ar" name="assessment_requirements" rows="2">{{ spec.program.assessment_requirements }}</textarea></div>
+  <div class="field"><label for="f-ps">Placement data source</label><input id="f-ps" name="placement_source" value="{{ spec.program.placement_source or '' }}" class="w100" placeholder="e.g. state wage records (UI) matched in the second quarter after exit"><div class="help">Recorded with the completion definition for completion and job placement reporting.</div></div>
   <div class="field"><label>Modality</label><div>{{ spec.program.modality }}</div></div>
 </fieldset>
 <fieldset {{ 'disabled' if ro }}><legend>Statement of Work</legend>
@@ -42,6 +43,38 @@
 {% if not ro %}<button>Save specification</button>{% else %}<p class="muted">Read only for your role. A Magic Project Manager or Learning Experience Architect edits the specification.</p>{% endif %}
 </form>
 <p class="mt"><a class="btn sec" href="/p/{{ p.id }}/doc/pmp">Project Management Plan</a></p>
+
+{% elif tab == 'methodology' %}
+<p class="lead">The instructional design method this Program follows. The profile sets the intake, the Blueprint structure, the sequence, the time map, the checks, the release checklist and the AI prompt pack. It is pinned to a version and locked at Gate 1.</p>
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">{{ profile.name }}</h2><span class="pill">{{ 'Locked at Gate 1' if prof_locked else 'Editable until Gate 1' }}</span></div>
+  <p class="muted">{{ profile.description }}</p>
+  <div class="evid"><span>Profile and version</span><span>{{ profile.key }} v{{ profile._version }}</span></div>
+  <div class="evid"><span>Methods</span><span style="text-align:right">{{ profile.methods|join(', ') }}</span></div>
+  <div class="evid"><span>Entry anchor</span><span>{{ 'Target occupation and credential' if profile.entry_anchor == 'occupation' else 'Program and course outcomes' }}</span></div>
+  <div class="evid"><span>Unit of time</span><span style="text-align:right">{{ profile.unit_of_time }}</span></div>
+  {% if profile.hours_per_credit_min %}<div class="evid"><span>Credit-hour standard</span><span style="text-align:right">{{ profile.hours_per_credit_min }} to {{ profile.hours_per_credit_max }} hours per credit | <a href="{{ profile.credit_hour_policy.url }}" target="_blank" rel="noopener">{{ profile.credit_hour_policy.name }}</a></span></div>{% endif %}
+  {% if profile.mastery_threshold_pct %}<div class="evid"><span>Mastery threshold</span><span>{{ profile.mastery_threshold_pct }} percent by default</span></div>{% endif %}
+  <div class="evid"><span>Assessment</span><span style="text-align:right">{{ profile.assessment }}</span></div>
+  <div class="evid"><span>Blueprint structure</span><span style="text-align:right">{{ profile.design_templates.blueprint }}</span></div>
+  <div class="evid"><span>Sequence</span><span style="text-align:right">{{ profile.design_templates.sequence_label }}</span></div>
+  <div class="evid"><span>Time map</span><span style="text-align:right">{{ profile.design_templates.time_map_label }}</span></div>
+  <div class="evid"><span>Gate 1 approver</span><span>{{ profile.ui.gate1_approver }}</span></div>
+  <div class="evid"><span>Release gate</span><span>{{ profile.release_gate }}</span></div>
+  <div class="evid"><span>AI prompt pack</span><span>{{ profile.prompt_pack.key }} v{{ profile.prompt_pack.version }} ({{ profile.prompt_pack.prompts|length }} prompts)</span></div>
+</div>
+<div class="grid2 mt">
+<div class="card"><h3>Design checks</h3><table><thead><tr><th>Check</th><th>Stage</th></tr></thead><tbody>{% for c in profile.checks %}<tr><td>{{ c.label }}</td><td>{{ c.stage|capitalize }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h3>Release checklist: {{ profile.release_gate }}</h3><table><thead><tr><th>Criterion</th><th>Evidence</th></tr></thead><tbody>{% for c in profile.release_checklist %}<tr><td>{{ c.label }}</td><td>{{ c.evidence }}</td></tr>{% endfor %}</tbody></table><p class="muted">{{ profile.release_note }}</p></div>
+</div>
+{% if alts|length > 1 and not ro %}
+<form method="post" action="/p/{{ p.id }}/setup/methodology" class="card mt">
+<h3>Change the profile</h3>
+<fieldset><legend class="sr-only">Profile</legend>{% for a in alts %}<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400"><input type="radio" name="profile" style="margin-top:3px" value="{{ a.key }}" {{ 'checked' if a.key == profile.key }}><span><b>{{ a.name }}</b><br><span class="muted">{{ a.description }}</span></span></label>{% endfor %}</fieldset>
+<label for="mreason" class="mt">Reason{{ ' (required: the profile is locked at Gate 1)' if prof_locked }}</label><input id="mreason" name="reason" {{ 'required' if prof_locked }}>
+<button class="mt">Change profile</button>
+</form>
+{% endif %}
 
 {% elif tab == 'team' %}
 <p class="lead">The Program team. Subject matter experts are provided by Magic; their credentials go into the credit evaluation packet. Link a person to their account so assignments and mentions reach them.</p>

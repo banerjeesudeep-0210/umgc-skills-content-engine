@@ -13,7 +13,8 @@
   <div><div class="v">{{ bp.coverage.rules|selectattr('passed')|list|length }}/5</div><div class="l">coverage rules pass</div></div>
   <div><div class="v">{{ bp.seat_time.total_hours }}</div><div class="l">learner hours (spec {{ total_hours }})</div></div>
 </div>
-{% if tab in ('courses','modules','objectives','assessments') %}
+{% if mv %}{% include mv.tpl %}
+{% elif tab in ('courses','modules','objectives','assessments') %}
 {{ lockbar(lock, 'blueprint', p, can('blueprint.reopen')) }}
 <p class="muted">{{ {'courses':'One Course per week by default, sized to the weekly learner hours. Course order sets the sequence prerequisites.',
  'modules':'Modules belong to a Course. List objective and skill IDs separated by commas; coverage and the trace matrix recompute on every save.',
@@ -25,6 +26,11 @@
 <div>
   <h2>Five coverage rules</h2>
   <table><thead><tr><th>Rule</th><th>Result</th><th>Failures</th></tr></thead><tbody>{% for r in bp.coverage.rules %}<tr><td>{{ r.rule }}</td><td><span class="pill {{ 'ok' if r.passed else 'bad' }}">{{ 'pass' if r.passed else 'fail' }}</span></td><td>{{ r.failures|join(', ') or 'none' }}</td></tr>{% endfor %}</tbody></table>
+  {% if cov %}<div class="card tint mt"><h3 style="margin-top:0">Gaps and suggested fixes</h3>
+  {% for g in cov %}<div class="evid" style="align-items:flex-start"><span style="color:inherit;flex:1"><b style="font-weight:600">{{ g.skill_id }} {{ g.name }}</b> <span class="muted">{{ g.tier }} | assessed {{ g.assessed }} time(s){{ ', no hands-on task' if not g.performance }} | taught in {{ g.taught|join(', ') or 'no Module' }}</span>
+  <div class="ai" style="margin-top:6px"><b>AI suggestion:</b> {{ g.fix }}</div></span>
+  {% if can('blueprint.edit') %}<a class="btn small sec" href="?tab=assessments">Apply in Assessments</a>{% endif %}</div>{% endfor %}
+  <p class="muted mt">The Instructional Designer applies a fix in the Assessments grid; coverage recomputes on save.</p></div>{% endif %}
   <h2>Completion definition</h2><p>{{ bp.completion_definition or completion }}</p>
   <h2>Prerequisites</h2>
   <p>Graph {{ 'is acyclic' if bp.dag.acyclic else 'has a cycle: ' ~ bp.dag.cycle|join(' > ') }}; {{ bp.dag.edges }} edges ({% for k, v in bp.dag.by_type.items() %}{{ k.replace('_',' ') }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}).</p>
@@ -44,6 +50,47 @@
 <div class="tablewrap"><table><thead><tr><th>Skill</th><th>Tier</th>{% for a in bp.assessments %}<th title="{{ a.name }}">{{ a.assessment_id }}</th>{% endfor %}<th>Assessed</th></tr></thead><tbody>
 {% set skn = {} %}{% for k in sm.skills %}{% set t = bp.trace_matrix.get(k.skill_id, {}) %}<tr><td><a href="/p/{{ p.id }}/trace?skill={{ k.skill_id }}">{{ k.skill_id }}</a> {{ (k.lightcast_skill_name or k.name)[:34] }}</td><td>{{ k.tier }}</td>{% for a in bp.assessments %}{% set v = t.get('cells', {}).get(a.assessment_id, '') %}<td style="text-align:center;{{ 'background:var(--purple);color:#fff' if v=='A' else ('background:var(--p100)' if v=='P' else '') }}">{{ v }}</td>{% endfor %}<td class="num">{{ t.get('times_assessed', 0) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="muted">A = assessed, P = practiced.</p>
+{% elif tab == 'reuse' %}
+{% if not reuse %}<div class="card tint">Reuse matching starts once the skills map exists.</div>{% else %}
+<p class="lead">Matched against the Library automatically when the skills map was validated and again when this Blueprint was drafted. Matches are suggestions: the Instructional Designer decides, and nothing enters the Program until it is pulled in.</p>
+<div class="kpis">
+  <div><div class="k">Skills in this map</div><div class="v">{{ reuse.all|length }}</div><div class="l">Lightcast IDs</div></div>
+  <div class="strong"><div class="k">Covered by existing content</div><div class="v">{{ reuse.covered }} of {{ reuse.all|length }}</div><div class="l">{{ (100 * reuse.covered / (reuse.all|length or 1))|round|int }}% of skills</div></div>
+  <div><div class="k">Suggested plan</div><div class="v">{{ reuse.as_is }} reuse | {{ reuse.adapt }} adapt</div><div class="l">{{ reuse.all|length - reuse.covered }} to build new</div></div>
+  <div><div class="k">Linked items with updates</div><div class="v">{{ reuse.updates|length }}</div><div class="l">waiting for you to accept</div></div>
+</div>
+{% if reuse.updates %}<div class="note">Source updated: {% for u in reuse.updates %}{{ u.target }} links to {{ u.source_program_name }} {{ u.source_asset }}, now at r{{ u.latest_revision }} (you have r{{ u.source_revision }}).{% endfor %} Pull it again to bring the update into a draft.</div>{% endif %}
+<div class="row" style="margin-bottom:10px"><nav class="seg" aria-label="Filter">{% for k, l in [('', 'All ' ~ reuse.all|length), ('Reuse', 'Reuse as is'), ('Adapt', 'Adapt'), ('Build', 'Build new')] %}<a href="?tab=reuse&f={{ k }}" {% if reuse.f == k %}aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</nav></div>
+<div class="split">
+<div class="box"><table style="table-layout:fixed">
+<thead><tr><th style="width:24%">Skill in this Program</th><th>Best match in the Library</th><th class="num" style="width:70px">Match</th><th style="width:16%">Health</th><th style="width:17%">Plan</th></tr></thead>
+<tbody>{% for x in reuse.rows %}{% set on = reuse.sel and reuse.sel.skill_id == x.skill_id %}<tr {% if on %}class="sel"{% endif %}>
+<td><a href="?tab=reuse&f={{ reuse.f }}&skill={{ x.skill_id }}" style="font-weight:{{ 600 if on else 500 }}">{{ x.skill }}</a><div class="muted">{{ x.skill_id }} | {{ x.tier }}</div></td>
+<td>{% if x.match %}<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.match.kind }} {{ x.match.ref }} {{ x.match.title }}</div><div class="muted">{{ x.match.program }} | {{ x.match.version }}</div>{% else %}<span class="muted">No content in the Library</span>{% endif %}</td>
+<td class="num"><b>{{ x.score or '-' }}</b></td>
+<td>{% if x.match %}<span class="dot {{ '' if x.match.health == 'ok' else ('ring' if x.match.health in ('issue','watch') else 'gray') }}"></span>{{ {'ok':'Healthy','watch':'Watch','issue':'Content issue','learner':'Learner-driven','in build':'In build'}.get(x.match.health, x.match.health) }}{% else %}<span class="muted">Nothing to reuse</span>{% endif %}</td>
+<td>{% if x.plan %}<span class="pill ok">{{ x.plan }}</span>{% else %}<span class="pill soft">{{ x.recommendation }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<aside class="card">{% set x = reuse.sel %}{% if x %}
+  <div class="muted">{{ x.tier }} | Lightcast: {{ 'same skill ID' if x.same_id else ('same skill name' if x.match else 'no match') }}</div>
+  <h3 style="margin:2px 0 4px">{{ x.skill }}</h3>
+  {% if x.match %}<div class="muted" style="margin-bottom:10px">{{ x.match.kind }} {{ x.match.ref }} {{ x.match.title }} | {{ x.match.program }}</div>
+  <div class="evid"><span>Objective similarity</span><span>{{ x.similarity }}</span></div>
+  <div class="evid"><span>Exit level</span><span>{{ x.exit_level }} here | {{ x.match.levels|join(', ') or 'n/a' }} there</span></div>
+  <div class="evid"><span>Health in its Program</span><span>{{ {'ok':'Healthy','watch':'Watch','issue':'Content issue','in build':'In build'}.get(x.match.health, x.match.health) }}</span></div>
+  <div class="evid"><span>Rights</span><span style="text-align:right">{{ x.match.rights }}</span></div>
+  <div class="evid"><span>Accessibility</span><span>{{ x.match.accessibility }}</span></div>{% endif %}
+  <div class="ai mt"><b>AI suggests: {{ x.recommendation }}.</b> {{ x.why }}</div>
+  {% set link = reuse.links.get('M-' ~ (reuse.targets[0][0] if reuse.targets else '')) %}
+  {% if x.match and can('content.edit') and x.recommendation != 'Adapt after fix' %}
+  <form method="post" action="/p/{{ p.id }}/reuse/pull" class="mt"><input type="hidden" name="skill_id" value="{{ x.skill_id }}"><input type="hidden" name="source_program" value="{{ x.match.program_id }}"><input type="hidden" name="source_ref" value="{{ x.match.ref }}"><input type="hidden" name="kind" value="{{ x.match.kind }}">
+  <label for="tg">Pull into this Module</label><select id="tg" name="target" class="w100">{% for mid, mt in reuse.targets %}<option value="{{ mid }}">{{ mid }} {{ mt }}</option>{% endfor %}</select>
+  <div class="row mt"><button name="mode" value="link" style="flex:1;justify-content:center">Link</button><button class="sec" name="mode" value="copy" style="flex:1;justify-content:center">Copy and adapt</button></div></form>
+  <p class="muted" style="margin-top:8px"><b>Link</b> stays in sync with the source: updates arrive as proposals you accept, never mid-cohort. <b>Copy and adapt</b> makes your own version and keeps the lineage.</p>{% endif %}
+  {% if can('blueprint.edit') %}<form method="post" action="/p/{{ p.id }}/reuse/plan" class="mt"><input type="hidden" name="skill_id" value="{{ x.skill_id }}"><button class="sec small" name="decision" value="Build new">Plan as build new</button>{% if x.match %} <button class="sec small" name="decision" value="{{ x.recommendation }}">Accept the suggestion</button>{% endif %}</form>{% endif %}
+  {% for key, l in reuse.links.items() if l.source_ref == (x.match.ref if x.match else '') %}<div class="mt"><h3 class="aside-h">Pulled into {{ key }} ({{ l.mode }})</h3>{% for c in l.checks %}<div class="evid" style="justify-content:flex-start;gap:8px"><span class="dot {{ '' if c.ok else 'ring' }}" style="margin-top:4px"></span><span style="color:inherit"><b style="font-weight:600">{{ c.t }}</b><br><span class="muted">{{ c.s }}</span></span></div>{% endfor %}</div>{% endfor %}
+{% else %}<p class="muted">Select a skill.</p>{% endif %}</aside>
+</div>{% endif %}
+
 {% elif tab == 'gate' %}
 <div class="grid2">
 <div>

@@ -1,0 +1,38 @@
+{% from "method/_m.html" import st %}
+{% set g = mv.g %}
+<p class="lead">{{ g.gate }}: the release checklist from the {{ profile.name }} profile, each criterion linked to its evidence. The checklist is recorded with every release; a named person signs it off.</p>
+<div class="stats"><div><div class="v">{{ g.passed }} of {{ g.total }}</div><div class="l">release criteria met</div></div>
+<div><div class="v">{{ g.checks|selectattr('ok')|list|length }} of {{ g.checks|length }}</div><div class="l">design checks pass</div></div>
+{% if mv.rubric %}<div><div class="v">{{ mv.rubric.total }} of {{ mv.rubric.points }}</div><div class="l">readiness rubric ({{ mv.rubric.pct }} percent)</div></div>{% endif %}
+{% if mv.qr %}<div><div class="v">{{ mv.qr.met }} of {{ mv.qr.total }}</div><div class="l">quality review items met</div></div>{% endif %}</div>
+<div class="card tint">{{ g.note }}</div>
+<div class="grid2 mt">
+<div class="card"><h3>Release checklist</h3><table><thead><tr><th>Criterion</th><th>Evidence</th><th>Status</th></tr></thead><tbody>
+{% for r in g.release %}<tr><td>{{ r.label }}<div class="muted small">{{ r.evidence }}</div></td><td>{{ r.detail }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}</td><td>{{ st(r.ok) }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h3>Design checks</h3><table><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody>
+{% for r in g.checks %}<tr><td>{{ r.label }}<div class="muted small">{{ r.stage|capitalize }}</div></td><td>{{ r.detail }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}</td><td>{{ st(r.ok) }}</td></tr>{% endfor %}</tbody></table>
+<p class="muted small">Checks suggest; they never rewrite content.</p></div></div>
+<div class="card mt"><h3>Sign-off</h3>
+{% if g.signoff %}<p>Signed off by <b>{{ g.signoff.saved_by }}</b> ({{ g.signoff.role }}) on {{ g.signoff.saved_at[:10] }} with {{ g.signoff.passed }} of {{ g.signoff.total }} criteria met.{% if g.signoff.note %} Note: {{ g.signoff.note }}{% endif %}</p>{% else %}<p class="muted">Not signed off. {{ profile.ui.gate1_approver }} or another client approver signs off.</p>{% endif %}
+{% if can('release.signoff') %}<form method="post" action="/p/{{ p.id }}/method/signoff" class="row"><label for="son" class="sr-only">Note</label><input id="son" name="note" placeholder="Note (optional)" style="min-width:320px">{% if g.signoff %}<label style="font-weight:400"><input type="checkbox" name="clear"> Withdraw</label>{% endif %}<button>{{ 'Update sign-off' if g.signoff else 'Sign off' }}</button></form>{% endif %}</div>
+{% if mv.rubric %}{% set rb = mv.rubric %}
+<h2 class="mt">Workforce Pell readiness rubric</h2>
+<p class="muted">38 criteria, 0 to 3 each: 3 Met, 2 Met with action, 1 Designed with proof pending, 0 Not yet met. The studio scores each one from the Program's evidence; a person can set any score with a reason. Readiness, never eligibility.</p>
+<div class="stats">{% for k in [3,2,1,0] %}<div><div class="v">{{ rb.counts[k] }}</div><div class="l">at {{ k }}: {{ mv.scores[k] }}</div></div>{% endfor %}<div><div class="v">{{ 'Yes' if rb.credit_ready else 'Not yet' }}</div><div class="l">credit evaluation ready (C and D at 2+)</div></div></div>
+{% for sec in rb.sections %}<div class="card mt"><div class="row" style="justify-content:space-between"><h3 style="margin:0">{{ sec.key }}. {{ sec.name }}</h3><span class="pill soft">{{ sec.score }} of {{ sec.points }}</span></div><p class="muted small">{{ sec.source }}</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Criterion</th><th>Evidence</th><th>Score</th><th>Action needed</th>{% if can('method.edit') %}<th>Set</th>{% endif %}</tr></thead><tbody>
+{% for r in sec.rows %}<tr id="{{ r.id }}"><td>{{ r.id }}</td><td><b>{{ r.label }}</b><div class="muted small">{{ r.req }}</div></td><td>{{ r.evidence }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}{% if r.override %}<div class="muted small">Set by {{ r.override.by }} on {{ r.override.at[:10] }} (studio scored {{ r.auto }})</div>{% endif %}</td>
+<td><span class="pill {{ 'ok' if r.score == 3 else ('soft' if r.score == 2 else ('warn' if r.score == 1 else 'bad')) }}">{{ r.score }}</span></td><td>{{ r.action or 'None' }}</td>
+{% if can('method.edit') %}<td><details><summary>Set</summary><form method="post" action="/p/{{ p.id }}/method/readiness/{{ r.id }}"><label for="sc{{ r.id }}">Score</label><select id="sc{{ r.id }}" name="score"><option value="auto">Studio score ({{ r.auto }})</option>{% for k in [3,2,1,0] %}<option value="{{ k }}" {{ 'selected' if r.override and r.override.score == k }}>{{ k }}</option>{% endfor %}</select><label for="ev{{ r.id }}">Evidence</label><input id="ev{{ r.id }}" name="evidence" value="{{ r.override.evidence if r.override else '' }}"><label for="ac{{ r.id }}">Action</label><input id="ac{{ r.id }}" name="action" value="{{ r.override.action if r.override else '' }}"><button class="btn sec mt">Save</button></form></details></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></div>{% endfor %}
+{% endif %}
+{% if mv.qr %}{% set qr = mv.qr %}
+<h2 class="mt">Course quality review</h2>
+<p class="muted">{% if qr.custom %}{{ qr.standards_name }} loaded by the client.{% else %}Our QM-aligned checklist, written in our own words. The Quality Matters Rubric is licensed to subscribers: the client can load its own standards below and run the formal review under its subscription.{% endif %}</p>
+<div class="tablewrap"><table><thead><tr><th>Area</th><th>Standard</th><th>Studio check</th><th>Status</th>{% if can('method.edit') %}<th>Mark</th>{% endif %}</tr></thead><tbody>
+{% for r in qr.rows %}<tr><td>{{ r.area }}</td><td>{{ r.text }}</td><td>{% if r.auto is sameas true %}Pass{% elif r.auto is sameas false %}Gap{% else %}<span class="muted">Reviewer</span>{% endif %}</td>
+<td><span class="pill {{ 'ok' if r.status == 'met' else ('bad' if r.status == 'not met' else 'warn') }}">{{ r.status }}</span>{% if r.mark %}<div class="muted small">{{ r.mark.by }}, {{ r.mark.at[:10] }}</div>{% endif %}</td>
+{% if can('method.edit') %}<td><form method="post" action="/p/{{ p.id }}/method/quality_review" class="row"><input type="hidden" name="item" value="{{ r.key }}"><label class="sr-only" for="q{{ r.key }}">Status</label><select id="q{{ r.key }}" name="status"><option value="met">Met</option><option value="not met">Not met</option><option value="clear">Use studio check</option></select><button class="btn sec">Mark</button></form></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+{% if can('method.edit') %}<details class="card mt"><summary>Load the client's standards</summary><form method="post" action="/p/{{ p.id }}/method/quality_review"><label for="sn">Name</label><input id="sn" name="standards_name" value="{{ qr.standards_name or 'Client quality standards' }}"><label for="sl">Standards, one per line (leave empty to return to the studio checklist)</label><textarea id="sl" name="standards" rows="6"></textarea><button class="mt">Load standards</button></form></details>{% endif %}
+{% endif %}

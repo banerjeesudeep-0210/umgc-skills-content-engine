@@ -6,12 +6,13 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 
-from ... import auth, governance, rbac
+from ... import analytics, auth, governance, library, methodology, rbac
 from ... import spec as specmod
-from ...db import Gate, Job, Program, User, WorkerBeat, list_records, log, now, session
+from ...db import Gate, Job, Program, User, WorkerBeat, get_record, list_records, log, now, session
 from ...orchestrator import advance
-from ...programs import create_program, new_brief, sample_brief
+from ...programs import brief_from_fields, create_program, sample_brief
 from ...queue import retry_failed
+from .. import charts
 from ..core import U, back, can, deny, next_step, page, role, visible_program_ids, who
 
 router = APIRouter()
@@ -44,7 +45,9 @@ def home(request: Request):
 def new_form(request: Request):
     if not can(request, "program.create"):
         return back("/", err="Your role cannot create Programs.")
-    return page(request, "new.html", section="programs", sample=sample_brief())
+    with session() as s:
+        profiles = methodology.all_latest(s)
+    return page(request, "new.html", section="programs", sample=sample_brief(), profiles=profiles)
 
 
 @router.post("/programs/sample")
@@ -60,40 +63,19 @@ async def new_submit(request: Request):
     if r := deny(request, "program.create", "/programs/new"):
         return r
     f = dict((await request.form()).items())
-    if not f.get("name", "").strip() or not f.get("occupation", "").strip():
-        return back("/programs/new", err="Name the Program and the target occupation.")
-    srcs = []
-    for i in (1, 2, 3):
-        txt = f.get(f"src{i}", "").strip()
-        if txt:
-            srcs.append({"id": ["SRC-EXAM", "SRC-OUTCOMES", "SRC-JOBS"][i - 1], "type": f.get(f"src{i}_title", ""), "title": f.get(f"src{i}_title", ""), "text": txt})
-    try:
-        weeks = int(f.get("duration_weeks") or 5)
-        hours = float(f.get("weekly_hours") or 10)
-        courses = int(f.get("courses") or weeks)
-    except ValueError:
-        return back("/programs/new", err="Duration, weekly hours and Courses must be numbers.")
-    b = new_brief(
-        f["name"].strip(),
-        f["occupation"].strip(),
-        f.get("lot", ""),
-        f.get("specialized", ""),
-        f.get("credential", ""),
-        srcs,
-        weeks,
-        hours,
-        courses,
-        f.get("subject_area", ""),
-        f.get("audience", ""),
-        f.get("start_date", ""),
-        f.get("task_order", ""),
-        f.get("required_modules", ""),
-        f.get("assessment_requirements", ""),
-        f.get("region_state", ""),
-    )
+    b, prof, err = brief_from_fields(f)
+    if err:
+        return back("/programs/new", err=err)
+    ptype = b["program_type"]
+    weeks, hours, courses = b["duration_weeks"], b["weekly_hours"], b["courses"]
     pid = create_program(b)
     with session() as s:
-        log(s, pid, who(request), "setup", f"Program created by {who(request)}: {weeks} weeks at {hours} hours a week, {courses} Courses.")
+        log(s, pid, who(request), "setup", f"{dict(specmod.PROGRAM_TYPES)[ptype]} created by {who(request)}: {weeks} weeks at {hours} hours a week, {courses} Courses.")
+    if prof["entry_anchor"] == "outcomes":
+        return back(
+            f"/p/{pid}/skills?tab=outcomes",
+            msg=f"{prof['name']} course created from its outcomes. Review the outcome checks; Lightcast is tagging the skills they contain.",
+        )
     return back(f"/p/{pid}", msg="Program created. Add sources in Skills Studio; workers are drafting the skills map.")
 
 
@@ -134,15 +116,103 @@ def my_work(request: Request):
     return page(request, "work.html", section="work", rows=rows)
 
 
+@router.get("/portfolio", response_class=HTMLResponse)
+def portfolio(request: Request, type: str = ""):
+    """Every Program at once: completion at 100 and 150 percent against the target, credentials, tickets, trend."""
+    vis = visible_program_ids(U(request))
+    rows, act, types = [], [], {}
+    with session() as s:
+        for p in s.execute(select(Program).order_by(Program.id)).scalars():
+            if vis is not None and p.id not in vis:
+                continue
+            prof = methodology.definition(s, p)
+            types[prof["key"]] = prof["short"]
+            if type and prof["key"] != type:
+                continue
+            ms = sorted([r.data for r in list_records(s, p.id, "metrics")], key=lambda d: [int(x) for x in d["release"].split(".")])
+            m = ms[-1] if ms else None
+            rel = get_record(s, p.id, "release", p.release_version).data if p.release_version and get_record(s, p.id, "release", p.release_version) else {}
+            gate = rel.get("release_gate")
+            so = get_record(s, p.id, "method", "gate_signoff")
+            an = analytics.get(s, p.id) if m else None
+            tickets = [t.data for t in list_records(s, p.id, "ticket")]
+            c = (m or {}).get("completion", {})
+            target = c.get("target_150_pct", 70)
+            row = {
+                "p": p,
+                "type": prof["short"],
+                "gate": gate,
+                "gate_name": prof.get("release_gate", ""),
+                "signed": bool(so),
+                "learners": c.get("learners"),
+                "w100": c.get("within_100_pct"),
+                "w150": c.get("within_150_pct"),
+                "target": target,
+                "completers": c.get("completed"),
+                "open": sum(1 for t in tickets if t["status"] == "proposed"),
+                "trend": charts.spark([x["completion"]["within_150_pct"] for x in ms], target) if ms else None,
+                "issues": (an or {}).get("summary", {}).get("issues", 0),
+                "nxt": next_step(s, p, role(request)),
+            }
+            row["state"] = "Not live" if not m else ("Meets target" if (c.get("within_150_pct") or 0) >= target else "Below target")
+            rows.append(row)
+            for x in (an or {}).get("flagged", [])[:2]:
+                if x["health"] == "issue":
+                    act.append({"program": p, "node": x})
+    live = [r for r in rows if r["learners"]]
+    tot = sum(r["learners"] for r in live)
+    k = {
+        "programs": len(rows),
+        "live": len(live),
+        "learners": tot,
+        "w150": round(sum(r["w150"] * r["learners"] for r in live) / tot, 1) if tot else None,
+        "below": sum(1 for r in rows if r["state"] == "Below target"),
+        "credentials": sum(r["completers"] or 0 for r in live),
+        "open": sum(r["open"] for r in rows),
+    }
+    return page(request, "portfolio.html", section="portfolio", rows=rows, k=k, act=act, types=types, type=type)
+
+
+@router.get("/library", response_class=HTMLResponse)
+def library_page(request: Request, q: str = "", kind: str = "", program: str = "", health: str = "", item: str = ""):
+    vis = visible_program_ids(U(request))
+    with session() as s:
+        rows = library.index(s, vis)
+        found, also = library.search(rows, q, kind, program, health)
+        progs = [p for p in s.execute(select(Program).order_by(Program.id)).scalars() if vis is None or p.id in vis]
+    sel = next((r for r in found if f"{r['program_id']}:{r['ref']}" == item), found[0] if found else None)
+    facets = {"kind": {}, "program": {}, "health": {}}
+    for r in rows:
+        facets["kind"][r["kind"]] = facets["kind"].get(r["kind"], 0) + 1
+        facets["program"][(str(r["program_id"]), r["program"])] = facets["program"].get((str(r["program_id"]), r["program"]), 0) + 1
+        facets["health"][r["health"]] = facets["health"].get(r["health"], 0) + 1
+    return page(
+        request, "library.html", section="library", rows=found, also=also, q=q, kind=kind, program=program, health=health, sel=sel, facets=facets, progs=progs, total=len(rows)
+    )
+
+
 @router.get("/governance", response_class=HTMLResponse)
 def gov_page(request: Request):
     with session() as s:
         vis = visible_program_ids(U(request))
         progs = [p for p in s.execute(select(Program)).scalars() if vis is None or p.id in vis]
+        packs = []
+        for d in methodology.all_latest(s):
+            n = sum(1 for p in progs if methodology.definition(s, p)["key"] == d["key"])
+            packs.append(
+                {
+                    "profile": d["name"],
+                    "pack": f"{d['prompt_pack']['key']} v{d['prompt_pack']['version']}",
+                    "prompts": d["prompt_pack"]["prompts"],
+                    "programs": n,
+                    "methods": ", ".join(d.get("methods", [])),
+                }
+            )
     return page(
         request,
         "governance.html",
         section="governance",
+        packs=packs,
         models=governance.models(),
         prompts=governance.prompts(),
         eval_sets=governance.eval_sets(),
@@ -151,6 +221,8 @@ def gov_page(request: Request):
         changes=list(reversed(governance.changes()))[:60],
         subs=governance.SUBPROCESSORS,
         handling=governance.DATA_HANDLING,
+        facts=governance.AI_FACTS,
+        never=governance.NEVER,
         progs=progs,
     )
 

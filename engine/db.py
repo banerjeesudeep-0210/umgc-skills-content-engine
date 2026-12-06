@@ -42,8 +42,24 @@ class Program(Base):
     stage = Column(String(40), default="define")
     status = Column(String(40), default="running")
     release_version = Column(String(20), default="")
+    methodology_profile_id = Column(Integer, nullable=True, index=True)
+    methodology_profile_version = Column(String(20), nullable=True)
     created_at = Column(DateTime, default=now)
     updated_at = Column(DateTime, default=now, onupdate=now)
+
+
+class MethodologyProfile(Base):
+    """One stored version of an instructional design methodology profile (see engine/methodology.py)."""
+
+    __tablename__ = "methodology_profiles"
+    __table_args__ = (UniqueConstraint("key", "version"),)
+    id = Column(Integer, primary_key=True)
+    key = Column(String(60), nullable=False, index=True)
+    version = Column(String(20), nullable=False)
+    name = Column(String(200), nullable=False)
+    program_type = Column(String(40), nullable=False)
+    definition = Column(JSON, nullable=False)
+    created_at = Column(DateTime, default=now)
 
 
 class Record(Base):
@@ -164,6 +180,17 @@ class Setting(Base):
     __tablename__ = "settings"
     key = Column(String(80), primary_key=True)
     value = Column(Text)
+
+
+class LlmCache(Base):
+    """One stored answer per unique model input, so the same input returns the same output (repeatability)."""
+
+    __tablename__ = "llm_cache"
+    key = Column(String(64), primary_key=True)
+    prompt_id = Column(String(60), index=True)
+    model = Column(String(80))
+    text = Column(Text)
+    created_at = Column(DateTime, default=now)
 
 
 class CollabRoom(Base):

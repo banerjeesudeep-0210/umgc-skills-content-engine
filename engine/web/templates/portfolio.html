@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block crumbs %}<span class="here">Portfolio</span>{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>Portfolio</h1><div class="muted">Every Program under the contract. Completion is measured at 100 and 150 percent of expected time against the target.</div></div>
+<div class="actions"><a class="btn sec" href="/work">My work</a>{% if can('program.create') %}<a class="btn" href="/programs/new">New Program</a>{% endif %}</div></div>
+<div class="kpis">
+  <div><div class="k">Programs</div><div class="v">{{ k.programs }}</div><div class="l">{{ k.live }} live</div></div>
+  <div><div class="k">Learners measured</div><div class="v">{{ k.learners }}</div><div class="l">latest release of each live Program</div></div>
+  <div class="strong"><div class="k">Completion within 150%</div><div class="v">{{ k.w150 if k.w150 is not none else 'n/a' }}{{ '%' if k.w150 is not none }}</div><div class="l">weighted by learners</div></div>
+  <div><div class="k">Below target</div><div class="v">{{ k.below }}</div><div class="l">Programs</div></div>
+  <div><div class="k">Completers</div><div class="v">{{ k.credentials }}</div><div class="l">eligible for the credential</div></div>
+  <div><div class="k">Open tickets</div><div class="v">{{ k.open }}</div><div class="l">waiting for a decision</div></div>
+</div>
+<form method="get" class="row" style="margin:6px 0 10px"><label for="pt">Program type</label><select id="pt" name="type" onchange="this.form.submit()"><option value="">All types</option>{% for kk, l in types.items() %}<option value="{{ kk }}" {{ 'selected' if type == kk }}>{{ l }}</option>{% endfor %}</select><noscript><button class="btn sec">Filter</button></noscript></form>
+<div class="box"><table>
+<thead><tr><th>Program</th><th>Type</th><th>Stage</th><th title="Release checklist criteria met when the latest release was built">Release gate</th><th class="num">Learners</th><th class="num">Within 100%</th><th class="num">Within 150%</th><th>Trend vs target</th><th>Status</th><th class="num">Content issues</th><th class="num">Open tickets</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a href="/p/{{ r.p.id }}/insights"><b style="font-weight:600">{{ r.p.name }}</b></a><div class="muted">{{ r.nxt.text[:70] }}</div></td>
+<td class="muted">{{ r.type }}</td><td class="muted">{{ dict(STAGES)[r.p.stage] if r.p.stage in dict(STAGES) else r.p.stage }}</td>
+<td><a href="/p/{{ r.p.id }}/quality?tab=gate_check" title="{{ r.gate_name }}">{% if r.gate %}{{ r.gate.passed }} of {{ r.gate.total }}{% elif r.p.release_version %}<span class="muted">Not recorded</span>{% else %}<span class="muted">Not released</span>{% endif %}</a>{% if r.signed %} <span class="pill ok">signed</span>{% endif %}</td>
+<td class="num">{{ r.learners or '' }}</td><td class="num">{{ r.w100 if r.w100 is not none else '' }}{{ '%' if r.w100 is not none }}</td>
+<td class="num">{% if r.w150 is not none %}<b>{{ r.w150 }}%</b>{% endif %}</td><td>{{ r.trend or '' }}</td>
+<td><span class="dot {{ '' if r.state == 'Meets target' else ('ring' if r.state == 'Below target' else 'gray') }}"></span>{{ r.state }}</td>
+<td class="num">{{ r.issues or '' }}</td><td class="num">{{ r.open or '' }}</td></tr>{% else %}<tr><td colspan="11" class="muted">No Programs yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid2 mt">
+  <div class="card"><h2 style="margin-top:0">Where to act</h2>
+    {% for a in act %}<div class="evid" style="align-items:flex-start"><span style="color:inherit;flex:1"><span class="dot"></span><a href="/p/{{ a.program.id }}/insights?tab=path&node={{ a.node.id }}"><b style="font-weight:600">{{ a.program.name }}</b>: {{ a.node.id }} {{ a.node.title }}</a><div class="muted" style="margin-left:14px">{{ a.node.signals|join('; ') }}</div></span><span class="pill bad">{{ a.node.confidence }}</span></div>
+    {% else %}<p class="muted">No likely content issues across live Programs.</p>{% endfor %}</div>
+  <div class="card"><h2 style="margin-top:0">How the numbers are measured</h2>
+    <div class="evid"><span>Completer</span><span style="text-align:right">All required Modules, the summative pass mark, the capstone</span></div>
+    <div class="evid"><span>Within 150%</span><span style="text-align:right">Finished within 1.5 times the expected learner hours</span></div>
+    <div class="evid"><span>Content issue</span><span style="text-align:right">Two or more independent signals on one Module or item</span></div>
+    <div class="evid"><span>Demographics</span><span style="text-align:right">Reported in aggregate only, never used to flag learners</span></div></div>
+</div>
+{% endblock %}

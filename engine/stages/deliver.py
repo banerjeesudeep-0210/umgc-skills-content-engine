@@ -10,9 +10,12 @@ changes carry the client approval recorded on the ticket.
 from __future__ import annotations
 
 import datetime as dt
+import logging
 
 from ..db import Program, get_record, list_records, log, put_record, session
 from .learn import tutor_answer
+
+_log = logging.getLogger(__name__)
 
 
 def tutor_eval_set(bp, sm):
@@ -126,6 +129,13 @@ def run(program_id: int, payload: dict):
         },
     }
     with session() as s:
+        try:  # the profile's release checklist, recorded with the release (informs the decision; signed off by a person)
+            from .. import methodology
+            from ..method.gate import snapshot
+
+            data["release_gate"] = snapshot(s, program_id, methodology.for_program(s, program_id))
+        except Exception:
+            _log.warning("release checklist snapshot failed", exc_info=True)
         put_record(s, program_id, "release", version, data, status="built")
         log(
             s,

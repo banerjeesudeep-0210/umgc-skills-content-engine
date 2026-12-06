@@ -2,7 +2,34 @@
 {% from "_collab.html" import grid as gridm, lockbar, gatebox %}
 {% block head %}{% if not sm and tab != 'sources' %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block body %}
-{% if tab == 'sources' %}
+{% if mv %}{% include mv.tpl %}
+{% elif tab == 'outcomes' and oc %}
+<p class="lead">Faculty own the course outcomes. The studio checks each one (an observable verb, its Bloom level, coverage of the program outcomes) and Lightcast tags the skills it contains. It suggests; it never rewrites an outcome.</p>
+<div class="kpis">
+  <div><div class="k">Course outcomes</div><div class="v">{{ oc.checks|length }}</div><div class="l">{{ oc.credit.level or '' }} {{ oc.credit.course_code or '' }} | {{ oc.credit.credits }} credits</div></div>
+  <div class="strong"><div class="k">Measurable as written</div><div class="v">{{ oc.checks|selectattr('measurable')|list|length }} of {{ oc.checks|length }}</div><div class="l">observable verb, one performance</div></div>
+  <div><div class="k">Program outcomes covered</div><div class="v">{{ oc.checks|map(attribute='program_outcomes')|sum(start=[])|unique|list|length }} of {{ oc.credit.program_outcomes|length }}</div><div class="l">from the degree</div></div>
+  <div><div class="k">Skills tagged by Lightcast</div><div class="v">{{ oc.checks|map(attribute='skills')|sum(start=[])|map(attribute=0)|unique|list|length }}</div><div class="l">same IDs as workforce content</div></div>
+</div>
+<div class="split">
+<div class="box"><table style="table-layout:fixed"><thead><tr><th style="width:44%">Course outcome (faculty wording)</th><th style="width:14%">Bloom level</th><th style="width:14%">Serves</th><th>Skills Lightcast finds</th></tr></thead><tbody>
+{% for o in oc.checks %}<tr><td><b style="font-weight:600">CLO {{ o.n }}</b> {{ o.text }}{% for i in o.issues %}<div class="ai" style="margin-top:6px;padding:6px 9px"><b>Check:</b> {{ i }}</div>{% endfor %}</td>
+<td>{% if o.measurable %}<span class="dot"></span>{{ o.bloom }}{% else %}<span class="pill warn">{{ o.bloom }}</span>{% endif %}</td>
+<td class="muted">{% for n in o.program_outcomes %}PO {{ n }}{{ ', ' if not loop.last }}{% else %}No match{% endfor %}</td>
+<td><div class="chips">{% for sid, nm, lc in o.skills %}<span class="pill soft" title="{{ lc }}">{{ nm }}</span>{% else %}<span class="muted">None found yet</span>{% endfor %}</div></td></tr>{% endfor %}</tbody></table></div>
+<aside class="card"><h3 class="aside-h">Course profile</h3>
+  <div class="evid"><span>Level</span><span>{{ oc.credit.level }}</span></div><div class="evid"><span>Credits</span><span>{{ oc.credit.credits }}</span></div>
+  <div class="evid"><span>Format</span><span>{{ 'Competency-based, untimed' if oc.credit.competency_based else (spec.program.duration_weeks ~ ' weeks, instructor-led') }}</span></div>
+  <div class="evid"><span>Prerequisites</span><span style="text-align:right">{{ oc.credit.prerequisites or 'None listed' }}</span></div>
+  {% if oc.credit.catalog_description %}<p class="muted mt">{{ oc.credit.catalog_description }}</p>{% endif %}
+  <h3 class="aside-h mt">Who approves</h3><p class="muted">Gate 1: the faculty course chair approves outcomes and skills. Final approval follows the client's curriculum governance.</p>
+  {% if can('skills.edit') %}<details class="mt"><summary>Edit outcomes (faculty)</summary><form method="post" action="/p/{{ p.id }}/outcomes" class="mt">
+  <label for="co">Course outcomes, one per line</label><textarea id="co" name="course_outcomes" rows="6">{{ oc.credit.course_outcomes|join('\n') }}</textarea>
+  <label for="po" class="mt">Program outcomes the course serves, one per line</label><textarea id="po" name="program_outcomes" rows="4">{{ oc.credit.program_outcomes|join('\n') }}</textarea>
+  <button class="mt">Save outcomes</button></form></details>{% endif %}
+</aside></div>
+{% elif tab == 'outcomes' %}<div class="card tint">This Program is a workforce program: it starts from occupation demand and skills.</div>
+{% elif tab == 'sources' %}
 <p class="lead">The source pack: everything Lightcast extracts skills from and everything AI drafting may draw on. A Magic SME or the Learning Experience Architect approves each uploaded source before AI uses it. Pack version <b>{{ pack_version }}</b>.</p>
 <table><thead><tr><th>Source</th><th>Title</th><th>Type</th><th>Added by</th><th>Size</th><th>Lightcast skills</th><th>Status</th></tr></thead><tbody>
 {% for x in brief_srcs %}<tr><td>{{ x.id }}</td><td>{{ x.title }}</td><td>{{ x.type }}</td><td class="muted">Statement of Work brief</td><td class="num">{{ x.text|length }}</td><td class="muted">in the skills map extraction log</td><td><span class="pill ok">approved (brief)</span></td></tr>{% endfor %}

@@ -1,0 +1,32 @@
+<p class="lead">Crosswalk between a noncredit Program and a credit course, matched through shared Lightcast skill IDs. Exact matches count in full; a skill in the same Lightcast subcategory counts half. The studio suggests a pairing at {{ mv.threshold or 50 }} percent overlap or more; a named person confirms. Confirmed pairings form the articulation packet for the credit-evaluation packet (Attachment D).</p>
+{% if not mv.pair %}
+<div class="card"><h3>Pair with a {{ mv.other_label }}</h3>
+{% if mv.cands %}<form method="post" action="/p/{{ p.id }}/crosswalk/pair" class="row"><label for="oth" class="sr-only">Program</label><select id="oth" name="other">{% for c in mv.cands %}<option value="{{ c.id }}">{{ c.name }} ({{ c.profile }})</option>{% endfor %}</select>{% if can('crosswalk.confirm') %}<button>Pair</button>{% endif %}</form>{% else %}<p class="muted">No {{ mv.other_label }} exists yet.</p>{% endif %}
+{% if mv.is_sample and mv.noncredit and can('program.create') %}<form method="post" action="/p/{{ p.id }}/crosswalk/sample" class="mt"><button class="btn sec">Start CMIT 320 (credit, term-based) and pair it</button></form>{% endif %}</div>
+{% else %}{% set m = mv.m %}{% set a = mv.art %}
+<div class="stats">
+  <div><div class="v">{{ m.rows|length }}</div><div class="l">credit {{ 'competencies' if m.cr.profile.design_templates.sequence == 'mastery' else 'outcomes' }}</div></div>
+  <div><div class="v">{{ m.rows|selectattr('status','equalto','suggested')|list|length }}</div><div class="l">suggested</div></div>
+  <div><div class="v">{{ m.confirmed|length }}</div><div class="l">confirmed</div></div>
+  <div><div class="v">{{ m.coverage }}%</div><div class="l">outcomes covered</div></div>
+  <div><div class="v">{{ a.toward }}{% if a.elective %} + {{ a.elective }}{% endif %}</div><div class="l">credits recommended{% if a.elective %} (+ elective){% endif %}</div></div>
+</div>
+<p><b>{{ mv.names[m.nc.pid] }}</b> (noncredit) and <b>{{ mv.names[m.cr.pid] }}</b> ({{ m.cr.profile.short }}). {{ a.line }}</p>
+{% if can('crosswalk.confirm') and m.rows|selectattr('status','equalto','suggested')|list %}<form method="post" action="/p/{{ p.id }}/crosswalk/decide"><input type="hidden" name="all_suggested" value="on"><button class="btn sec">Confirm all suggested pairings</button></form>{% endif %}
+<div class="tablewrap mt"><table><thead><tr><th>Credit side</th><th>Noncredit competency</th><th>Skill overlap</th><th>Level</th><th>Evidence</th><th>Status</th>{% if can('crosswalk.confirm') %}<th>Decide</th>{% endif %}</tr></thead><tbody>
+{% for r in m.rows %}<tr><td><b>{{ r.cu.id }}</b> {{ r.cu.name }}<div class="muted small">{{ r.cu.names.values()|join(', ') }}</div></td>
+<td>{% if r.chosen %}{{ r.chosen.id }} {{ r.chosen.name }}{% else %}<span class="muted">No match</span>{% endif %}{% for x in r.alts %}<div class="muted small">Also: {{ x.nc.id }} ({{ x.pct }}%)</div>{% endfor %}</td>
+<td>{% if r.sc %}<b>{{ r.sc.pct }}%</b><div class="muted small">{% if r.sc.exact %}Exact: {{ r.sc.exact|join(', ') }}{% endif %}{% if r.sc.partial %}<br>Same subcategory: {{ r.sc.partial|join(', ') }}{% endif %}</div>{% endif %}</td>
+<td>{% if r.sc %}<span class="pill {{ 'ok' if r.sc.level == 'Match' else 'warn' }}">{{ r.sc.level }}</span><div class="muted small">{{ r.chosen.level }} vs {{ r.cu.bloom }}</div>{% endif %}</td>
+<td class="small">{% if r.chosen %}Noncredit: {{ r.chosen.assessments|join(', ') or 'none' }}<br>{% endif %}Credit: {{ r.cu.assessments|join(', ') or 'none' }}</td>
+<td><span class="pill {{ 'ok' if r.status == 'confirmed' else ('warn' if r.status == 'suggested' else ('bad' if r.status == 'rejected' else 'soft')) }}">{{ r.status }}</span>{% if r.decision %}<div class="muted small">{{ r.decision.by }}, {{ r.decision.at[:10] }}</div>{% endif %}</td>
+{% if can('crosswalk.confirm') %}<td><form method="post" action="/p/{{ p.id }}/crosswalk/decide"><input type="hidden" name="unit" value="{{ r.cu.id }}"><label class="sr-only" for="cc{{ r.cu.id }}">Competency</label><select id="cc{{ r.cu.id }}" name="competency">{% for u in m.units %}<option value="{{ u.id }}" {{ 'selected' if r.chosen and u.id == r.chosen.id }}>{{ u.id }}</option>{% endfor %}</select><div class="row mt"><button name="status" value="confirmed" class="btn sec">Confirm</button><button name="status" value="rejected" class="btn ghost">Reject</button></div></form></td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+<h3 class="mt">Articulation packet</h3>
+<p class="muted">Goes into the credit-evaluation packet (Attachment D). <a href="/p/{{ p.id }}/crosswalk/articulation.csv">Download CSV</a> | <a href="/p/{{ p.id }}/doc/attd">Credit-evaluation packet</a></p>
+<div class="tablewrap"><table><thead><tr><th>Competency</th><th>Matched outcome</th><th>Evidence (noncredit / credit)</th><th>Clock hours</th><th>Credits</th></tr></thead><tbody>
+{% for r in a.rows %}<tr><td>{{ r.competency }}</td><td>{{ r.outcome }}</td><td class="small">{{ r.evidence_nc }} / {{ r.evidence_cr }}</td><td class="num">{{ r.hours }}</td><td class="num">{{ r.credits }}</td></tr>{% else %}<tr><td colspan="5" class="muted">Confirm pairings to build the packet.</td></tr>{% endfor %}
+<tr><td colspan="3"><b>{{ a.line }}</b></td><td class="num">{{ a.mapped_hours }}</td><td></td></tr></tbody></table></div>
+{% if mv.reuse %}<h3 class="mt">Reuse across the tracks</h3><p class="muted">Modules that teach the same Lightcast skills, offered for reuse in the other track (Library uses the same match).</p>
+<div class="tablewrap"><table><thead><tr><th>Credit side</th><th>Shared skills</th><th>Noncredit Modules</th><th>Credit Modules</th></tr></thead><tbody>{% for r in mv.reuse %}<tr><td>{{ r.unit }}</td><td>{{ r.skills|join(', ') }}</td><td>{{ r.nc_modules|map(attribute='title')|join('; ') }}</td><td>{{ r.cr_modules|map(attribute='title')|join('; ') or 'none yet' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}

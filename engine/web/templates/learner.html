@@ -37,5 +37,37 @@
 <p class="muted">Until the client learners arrive, a simulated cohort exercises each release; the delivery platform's learning record store sends the same verbs in production.</p>
 <div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Learner</th><th>Verb</th><th>Object</th><th>Result</th></tr></thead><tbody>{% for st in recent %}<tr><td>{{ st.learner }}</td><td>{{ st.verb }}</td><td>{{ st.object_id }}</td><td class="muted">{% if st.result_score is not none %}{{ st.result_score }}{% endif %}{% if st.result_success is not none %} {{ 'success' if st.result_success else 'fail' }}{% endif %}{% if st.duration_min %} {{ st.duration_min }} min{% endif %}</td></tr>{% else %}<tr><td class="muted" colspan="4">No statements yet.</td></tr>{% endfor %}</tbody></table></div>
 <p><a href="/p/{{ p.id }}/reports/xapi.csv">Export all statements (CSV)</a></p></div></div>
+{% elif tab == 'progress' %}
+{% if not prog %}<div class="card tint">Learner progress appears once a cohort runs on a live release.</div>{% else %}
+<div class="row" style="margin-bottom:10px"><p class="lead" style="margin:0;flex:1">What a learner sees on their own progress page, previewed as {{ prog.learner }}.</p>
+<form method="get" class="row"><input type="hidden" name="tab" value="progress"><label for="as" class="sr-only">Preview as</label><select id="as" name="as" onchange="this.form.submit()">{% for l in prog.learners %}<option {% if l == prog.learner %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></div>
+{% set pr = prog.spec.program %}
+<div class="split">
+<div>
+<div class="kpis">
+  <div><div class="k">Progress to completion</div><div class="v">{{ prog.row.progress }}%</div><div class="l">{{ prog.graph.completed }} of {{ prog.graph.modules }} Modules</div></div>
+  <div class="strong"><div class="k">Status</div><div class="v" style="font-size:17px">{{ prog.row.status }}</div><div class="l">window: {{ (pr.duration_weeks * 1.5)|round|int }} weeks</div></div>
+  <div><div class="k">Average score</div><div class="v">{{ prog.row.avg_score if prog.row.avg_score is not none else 'n/a' }}{{ '%' if prog.row.avg_score is not none }}</div><div class="l">pass mark 70% on knowledge checks</div></div>
+</div>
+<div class="grid2">
+  <div class="card"><h2 style="margin-top:0">To complete the program</h2>
+    <div class="evid" style="justify-content:flex-start;gap:10px"><span class="dot {{ '' if prog.row.progress == 100 else 'ring' }}" style="margin-top:4px"></span><span style="color:inherit">Finish all {{ prog.graph.modules }} Modules<br><span class="muted">{{ prog.graph.completed }} done</span></span></div>
+    <div class="evid" style="justify-content:flex-start;gap:10px"><span class="dot ring" style="margin-top:4px"></span><span style="color:inherit">Pass the summative assessment at {{ pr.pass_mark }}% or more<br><span class="muted">up to {{ pr.attempts }} attempts</span></span></div>
+    {% if pr.capstone %}<div class="evid" style="justify-content:flex-start;gap:10px"><span class="dot ring" style="margin-top:4px"></span><span style="color:inherit">Submit the capstone</span></div>{% endif %}</div>
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">My knowledge check scores</h2><span class="muted">Bar: you | dot: class average</span></div>{{ prog.chart_scores }}</div>
+</div>
+<div class="card mt"><h2 style="margin:0 0 6px">My skills</h2>
+  <div class="legend" style="margin-bottom:6px"><span><i style="background:#4404BF"></i>Mastered</span><span><i style="background:#ECE5FF;border:1.5px solid #6B3FD9"></i>Developing</span><span><i style="border:2px dashed #4404BF"></i>Not yet</span><span><i style="background:#F8F7FA;border:1.5px solid #8A8796"></i>Too little evidence or not started</span></div>
+  {{ prog.chart_graph }}</div>
+</div>
+<aside class="card">
+  <h3 class="aside-h">Next best step</h3>
+  {% if prog.teach %}<div class="ai"><b>{{ prog.weakest_name }}: review Module {{ prog.teach.module_id }}</b><div class="muted" style="margin:4px 0 10px">{{ prog.teach.title }} | {{ prog.teach.minutes or '' }}{{ ' minutes' if prog.teach.minutes }}</div><a class="btn" style="width:100%;justify-content:center" href="?tab=preview&module={{ prog.teach.module_id }}">Start</a></div>
+  {% else %}<p class="muted">You are on track. Keep going with the next Module.</p>{% endif %}
+  <h3 class="aside-h mt">Skills shown so far</h3>
+  {% for k, l in [('mastered','Mastered'),('developing','Developing'),('not yet','Not yet'),('too little evidence','Too little evidence'),('not started','Not started')] %}<div class="evid"><span>{{ l }}</span><span>{{ prog.graph.counts.get(k, 0) }}</span></div>{% endfor %}
+  <p class="muted mt">A skill shows a state only after 3 or more questions on it.</p>
+</aside>
+</div>{% endif %}
 {% endif %}
 {% endblock %}

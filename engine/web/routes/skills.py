@@ -2,20 +2,42 @@
 
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse
 
-from ... import edits, sources
-from ...db import Gate, Program, get_record, list_records, locked, session
+from ... import edits, methodology, outcomes, sources
+from ... import spec as specmod
+from ...db import Gate, Program, get_record, list_records, locked, log, put_record, session
 from ...orchestrator import decide_gate
 from ..core import back, claim, deny, grid_spec, ppage, role, tab_of, who
 
 router = APIRouter()
 
 
+@router.post("/p/{pid}/outcomes")
+def save_outcomes(request: Request, pid: int, course_outcomes: str = Form(""), program_outcomes: str = Form("")):
+    """Faculty own the outcome wording. Saving records who changed it; the studio re-checks and Lightcast re-tags."""
+    url = f"/p/{pid}/skills?tab=outcomes"
+    if r := deny(request, "skills.edit", url):
+        return r
+    with locked(pid) as s:
+        sp = json.loads(json.dumps(specmod.get_spec(s, pid)))
+        cr = sp["program"].setdefault("credit", {})
+        cr["course_outcomes"] = [x.strip() for x in course_outcomes.splitlines() if x.strip()]
+        cr["program_outcomes"] = [x.strip() for x in program_outcomes.splitlines() if x.strip()]
+        put_record(s, pid, "spec", "main", sp)
+        log(s, pid, who(request), "define", f"Course outcomes saved ({len(cr['course_outcomes'])}) by {who(request)}.")
+    return back(url, msg="Outcomes saved. Re-run extraction from Sources to refresh the Lightcast skill tags.")
+
+
 @router.get("/p/{pid}/skills", response_class=HTMLResponse)
 def skills(request: Request, pid: int):
-    tab = tab_of(request, "skills")
+    with session() as s:
+        sp = specmod.get_spec(s, pid)
+        profile = methodology.for_program(s, pid)
+    tab = tab_of(request, "skills", profile)
     with session() as s:
         smr = get_record(s, pid, "skills_map")
         sm = smr.data if smr else None
@@ -31,6 +53,10 @@ def skills(request: Request, pid: int):
             grid = grid_spec(request, s, pid, "skills", smr, edits.skill_columns(comp_ids), edits.skills_rows(sm), "skills.edit", lock["locked"])
         elif sm and tab == "competencies":
             grid = grid_spec(request, s, pid, "comps", smr, edits.COMP_COLUMNS, edits.comp_rows(sm), "skills.edit", lock["locked"])
+        oc = None
+        if tab == "outcomes":
+            cr = sp["program"].get("credit") or {}
+            oc = {"credit": cr, "checks": outcomes.check(cr.get("course_outcomes", []), cr.get("program_outcomes", []), sm)}
     claim(request, grid)
     return ppage(
         request,
@@ -38,6 +64,8 @@ def skills(request: Request, pid: int):
         "skills",
         "skills.html",
         tab=tab,
+        oc=oc,
+        spec=sp,
         sm=sm,
         tm=(bp.data.get("trace_matrix", {}) if bp else {}),
         lock=lock,

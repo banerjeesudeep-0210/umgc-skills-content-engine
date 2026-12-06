@@ -28,6 +28,7 @@ DOCS = {
     "sla": ("Monthly Service Level Report", "D6.2"),
     "cip": ("Continuous Improvement Plan", "D6.3"),
     "attd": ("Credit evaluation packet", "D7.1"),
+    "instructor_kit": ("Instructor kit", "D2.4"),
 }
 
 
@@ -42,6 +43,7 @@ def _ctx(s, pid):
     rel = p.release_version or (rels[-1].key if rels else None)
     met = get_record(s, pid, "metrics", rel) if rel else None
     return {
+        "s": s,
         "p": p,
         "spec": spec,
         "pr": spec["program"],
@@ -441,6 +443,20 @@ def attd(c):
         ("h", "8. On-the-job training hours"),
         ("p", "Not applicable: no OJT component in this Program unless added by Statement of Work."),
     ]
+    from .method import crosswalk as cw
+
+    pair = cw.pair_ids(c["s"], c["p"].id)
+    if pair:
+        a = cw.articulation(c["s"], *pair)
+        b += [
+            ("h", "9. Articulation (Crosswalk)"),
+            ("p", a["line"]),
+            (
+                "table",
+                ["Competency", "Matched outcome", "Skill overlap", "Evidence (noncredit / credit)", "Clock hours", "Credits"],
+                [[r["competency"], r["outcome"], f"{r['overlap']}%", f"{r['evidence_nc']} / {r['evidence_cr']}", r["hours"], r["credits"]] for r in a["rows"]],
+            ),
+        ]
     return b
 
 
@@ -457,6 +473,7 @@ BUILDERS = {
     "sla": sla,
     "cip": cip,
     "attd": attd,
+    "instructor_kit": lambda c: __import__("engine.method.credit", fromlist=["instructor_kit"]).instructor_kit(c),
 }
 
 

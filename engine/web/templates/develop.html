@@ -3,7 +3,8 @@
 {% from "_doc.html" import render %}
 {% block head %}{% if jobs_open and tab == 'board' %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
 {% block body %}
-{% if tab == 'outline' %}
+{% if mv %}{% include mv.tpl %}
+{% elif tab == 'outline' %}
 {% if not has_bp %}<div class="card tint">The Module outline is drafted once the client approves the Blueprint at Gate 2.</div>
 {% elif not outline %}<div class="card tint">The design worker is drafting the Module outline from the approved Blueprint. This page refreshes.</div><meta http-equiv="refresh" content="5">
 {% else %}

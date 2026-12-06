@@ -55,9 +55,18 @@ def default_spec(brief: dict) -> dict:
             "required_modules": brief.get("required_modules", ""),
             "assessment_requirements": brief.get("assessment_requirements", ""),
             "asset_mix": dict(ASSET_MIX),
+            "program_type": brief.get("program_type", "workforce"),
+            "credit": dict(brief.get("credit") or {}),
         },
         "attributes": list(DEFAULT_ATTRIBUTES),
     }
+
+
+PROGRAM_TYPES = [("workforce", "Workforce program (noncredit)"), ("credit_course", "Credit-bearing course"), ("credit_program", "Credit-bearing program")]
+
+
+def is_credit(spec: dict) -> bool:
+    return (spec.get("program") or {}).get("program_type", "workforce").startswith("credit")
 
 
 def region_label(code: str) -> str:

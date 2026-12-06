@@ -1,0 +1,7 @@
+{% from "method/_m.html" import st %}
+{% set al = mv.al %}
+<p class="lead">Competency map: outcome, competency, mastery assessment and learning resources.</p>
+<div>{{ st(al.ok) }} <span class="muted">{{ al.summary }}</span></div>
+<div class="tablewrap mt"><table><thead><tr><th>Outcome</th><th>Competency</th><th>Lightcast skill</th><th>Mastery assessment</th><th>Resources</th></tr></thead><tbody>
+{% for c in al.rows %}<tr><td>CO{{ c.outcome.n }}</td><td><span class="muted small">{{ c.id }}</span> {{ c.statement }}<div class="muted small">{{ c.mastery }}</div></td><td>{{ c.skill or 'none' }}<div class="muted small">{{ c.lightcast_id }}</div></td><td>{{ c.assessment.name if c.assessment else '' }}{% if not c.assessment %}<span class="pill bad">None</span>{% endif %}</td><td>{{ c.resources|map(attribute='title')|join(', ') or 'None' }}</td></tr>{% endfor %}
+</tbody></table></div>

@@ -23,7 +23,7 @@ def test_fresh_database_reaches_head(tmp_path):
     assert {"programs", "records", "jobs", "gates", "users", "program_members", "alembic_version"} <= names
     with eng.connect() as c:
         head = c.execute(text("select version_num from alembic_version")).scalar()
-    assert head == "0005"
+    assert head == "0007"
 
 
 def test_legacy_database_is_upgraded_and_rewritten(tmp_path):
@@ -54,7 +54,7 @@ def test_legacy_database_is_upgraded_and_rewritten(tmp_path):
         )
     init_db(eng)
     with eng.connect() as c:
-        assert c.execute(text("select version_num from alembic_version")).scalar() == "0005"
+        assert c.execute(text("select version_num from alembic_version")).scalar() == "0007"
         g = c.execute(text("select gate_key, kind, owner_role, label from gates")).one()
         assert g == ("client.skills_map", "client", "Client Program Lead", "Gate 1: Client approves")
         assert c.execute(text("select role from users")).scalar() == "Client Reviewer"
@@ -63,6 +63,12 @@ def test_legacy_database_is_upgraded_and_rewritten(tmp_path):
         assert "unique_postings_region" in sm and "demand_total_region" in sm
         dump = " ".join(str(r) for r in c.execute(text("select data from records")).all())
         assert OLD not in dump and OLD not in c.execute(text("select brief || status from programs")).scalar()
+        # 0007: the legacy Program is backfilled to the noncredit profile and the backfill is logged
+        keys = {r[0] for r in c.execute(text("select key from methodology_profiles"))}
+        assert keys == {"noncredit_occupation", "credit_term", "credit_cbe"}
+        row = c.execute(text("select m.key, p.methodology_profile_version from programs p join methodology_profiles m on m.id = p.methodology_profile_id")).one()
+        assert row == ("noncredit_occupation", "1.0")
+        assert "backfilled" in c.execute(text("select message from events where program_id = 1")).scalar()
 
 
 def test_sample_content_rewrite_is_neutral_and_idempotent():

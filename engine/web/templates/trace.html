@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% from "_doc.html" import render %}
 {% block body %}
-{% if tab == 'explorer' %}
+{% if mv %}{% include mv.tpl %}
+{% elif tab == 'explorer' %}
 {% if not ready %}<div class="card tint">The trace is available once the skills map and Blueprint exist.</div>{% else %}
 <p class="lead">Downward: from labor-market demand to proof of skill. Upward: from an assessment back to the job. Every link is also in the workbook.</p>
 <div class="grid2">

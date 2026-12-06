@@ -8,7 +8,7 @@ from collections import Counter
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
 
-from ... import auth, config, rbac, studio
+from ... import auth, config, methodology, rbac, studio
 from ... import spec as specmod
 from ...board import BOARD, live_status
 from ...db import Event, Gate, Program, get_record, list_records, locked, log, put_record, session
@@ -83,6 +83,9 @@ def setup(request: Request, pid: int):
         ov = sched.data.get("overrides", {}) if sched else {}
         bp = get_record(s, pid, "blueprint")
         dels = specmod.deliverables(s, pid)
+        prof = methodology.for_program(s, pid)
+        alts = [x for x in methodology.all_latest(s) if x["program_type"] == prof["program_type"]]
+        prof_locked = methodology.is_locked(s, pid)
     users = [u for u in auth.all_users(active_only=True)]
     return ppage(
         request,
@@ -99,7 +102,39 @@ def setup(request: Request, pid: int):
         completion=specmod.completion_definition(sp),
         has_bp=bool(bp),
         dels=dels,
+        alts=alts,
+        prof_locked=prof_locked,
     )
+
+
+@router.post("/p/{pid}/setup/methodology")
+async def setup_methodology(request: Request, pid: int):
+    """Change the methodology profile within the same program type. After Gate 1 a reason is required and audited."""
+    url = f"/p/{pid}/setup?tab=methodology"
+    if r := deny(request, "program.setup", url):
+        return r
+    f = dict((await request.form()).items())
+    key, reason = f.get("profile", ""), f.get("reason", "").strip()
+    with locked(pid) as s:
+        p = s.get(Program, pid)
+        cur = methodology.definition(s, p)
+        new = methodology.SEED_BY_KEY.get(key)
+        if not new or new["program_type"] != cur["program_type"]:
+            return back(url, err="Choose a profile for the same program type. A noncredit Program and a credit course are created separately.")
+        if methodology.is_locked(s, pid) and not reason:
+            return back(url, err="The profile is locked at Gate 1. Give a reason for the change; it goes into the audit log.")
+        if key == cur["key"]:
+            return back(url, msg="No change.")
+        methodology.assign(s, p, key, who(request), reason)
+        if new["program_type"] == "credit":
+            cbe = key == "credit_cbe"
+            b = json.loads(json.dumps(p.brief))
+            b.setdefault("credit", {})["competency_based"] = cbe
+            p.brief = b
+            sp = json.loads(json.dumps(specmod.get_spec(s, pid)))
+            sp["program"].setdefault("credit", {})["competency_based"] = cbe
+            put_record(s, pid, "spec", "main", sp, status="set", bump=True)
+    return back(url, msg=f"Methodology profile set to {new['name']}.")
 
 
 @router.post("/p/{pid}/setup/spec")
@@ -117,7 +152,7 @@ async def setup_spec(request: Request, pid: int):
         for k in ("review_window_days", "acceptance_days", "recurring_months"):
             if f.get(k):
                 to[k] = int(f[k])
-        for k in ("subject_area", "occupation", "lot_occupation", "lot_specialized", "credential", "audience", "required_modules", "assessment_requirements"):
+        for k in ("subject_area", "occupation", "lot_occupation", "lot_specialized", "credential", "audience", "required_modules", "assessment_requirements", "placement_source"):
             if k in f:
                 pr[k] = f[k].strip()
         if "region_state" in f:

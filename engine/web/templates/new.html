@@ -3,6 +3,27 @@
 <h1>New Program</h1>
 <p class="lead">Enter what the Statement of Work specifies. Duration and weekly hours size the Blueprint: by default one Course per week. Everything here can be changed later in Setup.</p>
 <form method="post" action="/programs/new">
+<fieldset><legend>What are you building?</legend>
+  <div class="row" style="gap:18px">{% for k, l in [('workforce','Workforce program (noncredit): starts from occupation demand and Lightcast skills'), ('credit_course','Credit-bearing course: starts from faculty outcomes'), ('credit_program','Credit-bearing program: starts from program and course outcomes')] %}
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;max-width:360px"><input type="radio" name="program_type" value="{{ k }}" {% if loop.first %}checked{% endif %} onchange="pt()" style="margin-top:3px"><span>{{ l }}</span></label>{% endfor %}</div>
+  <p class="muted">Both kinds meet at one Blueprint and use the same build, review, release and insights. The kind selects a methodology profile, which sets the intake, the design method, who approves each gate and the release checklist.</p>
+  <div class="grid3 mt" id="profiles">{% for m in profiles %}<div class="card" data-prof="{{ m.key }}"><b>{{ m.name }}</b><div class="muted" style="font-size:12px;margin-top:4px">{{ m.description }}</div><div style="font-size:12px;margin-top:6px"><span class="muted">Time:</span> {{ m.unit_of_time }}<br><span class="muted">Release gate:</span> {{ m.release_gate }}</div></div>{% endfor %}</div>
+</fieldset>
+<fieldset id="creditbox" hidden><legend>Course profile and outcomes (faculty-owned)</legend>
+  <div class="grid4">
+    <div class="field"><label for="cc">Course code</label><input id="cc" name="course_code" class="w100" placeholder="e.g. CMIT 320"></div>
+    <div class="field"><label for="lv">Level</label><select id="lv" name="level" class="w100"><option>Undergraduate</option><option>Graduate</option></select></div>
+    <div class="field"><label for="cd">Credits</label><input id="cd" name="credits" type="number" min="1" max="12" value="3"></div>
+    <div class="field"><label style="display:flex;gap:8px;align-items:center;margin-top:22px;font-weight:400"><input type="checkbox" name="competency_based" onchange="pt()">Competency-based, untimed</label></div>
+  </div>
+  <div class="field"><label for="catd">Catalog description</label><textarea id="catd" name="catalog_description" rows="2"></textarea></div>
+  <div class="grid2">
+    <div class="field"><label for="cout">Course outcomes, one per line</label><textarea id="cout" name="course_outcomes" rows="6" placeholder="Analyze network traffic to identify indicators of compromise"></textarea><div class="help">Written by faculty or taken from the catalog. The studio checks them; it does not rewrite them.</div></div>
+    <div class="field"><label for="pout">Program outcomes the course serves, one per line</label><textarea id="pout" name="program_outcomes" rows="6"></textarea></div>
+  </div>
+  <div class="field"><label for="pre">Prerequisites</label><input id="pre" name="prerequisites" class="w100" placeholder="e.g. CMIT 202 or equivalent experience"></div>
+  <p class="muted">UMGC courses run 4 to 8 weeks or untimed, and are instructor-led: the AI supports the instructor and never replaces their judgment.</p>
+</fieldset>
 <div class="grid2">
 <fieldset><legend>Statement of Work</legend>
   <div class="field"><label for="name">Program name</label><input id="name" name="name" class="w100" required placeholder="e.g. Cybersecurity Operations Foundations"></div>
@@ -22,9 +43,9 @@
   <div class="field"><label for="ar">Assessment requirements</label><textarea id="ar" name="assessment_requirements" rows="2" placeholder="e.g. practice exam aligned to the credential; one capstone"></textarea></div>
 </fieldset>
 </div>
-<fieldset><legend>Occupation and credential (Lightcast)</legend>
+<fieldset id="occbox"><legend>Occupation and credential (Lightcast)</legend>
   <div class="grid4">
-    <div class="field"><label for="oc">Target occupation (job title)</label><input id="oc" name="occupation" class="w100" required value="{{ sample.occupation.title }}"></div>
+    <div class="field"><label for="oc">Target occupation (job title)</label><input id="oc" name="occupation" class="w100" value="{{ sample.occupation.title }}"></div>
     <div class="field"><label for="lot">Lightcast LOT occupation</label><input id="lot" name="lot" class="w100" value="{{ sample.occupation.lot_occupation_name }}"><div class="help">Normalized through the Lightcast Titles API.</div></div>
     <div class="field"><label for="sp">LOT specialized occupation</label><input id="sp" name="specialized" class="w100" value="{{ sample.occupation.lot_specialized_occupation_name }}"></div>
     <div class="field"><label for="rg">Demand region (US state code)</label><input id="rg" name="region_state" maxlength="2" placeholder="Blank = national"><div class="help">Lightcast job postings are filtered to this state; national figures are always shown alongside.</div></div>
@@ -41,6 +62,9 @@
 </form>
 {% endblock %}
 {% block scripts %}<script>
+function pt(){const v=document.querySelector('input[name=program_type]:checked').value;const c=v.startsWith('credit');const cb=document.querySelector('input[name=competency_based]').checked;const key=c?(cb?'credit_cbe':'credit_term'):'noncredit_occupation';document.querySelectorAll('#profiles .card').forEach(e=>{const on=e.dataset.prof===key;e.classList.toggle('strong',on);e.classList.toggle('tint',on);e.setAttribute('aria-current',on?'true':'false')});document.getElementById('creditbox').hidden=!c;document.getElementById('oc').required=!c;
+document.querySelector('#occbox legend').textContent=c?'Occupation and credential (Lightcast, optional for credit courses)':'Occupation and credential (Lightcast)';if(c&&document.getElementById('dw').value>8){document.getElementById('dw').value=8}}
+pt();
 const dw=document.getElementById('dw'),wh=document.getElementById('wh'),cs=document.getElementById('cs'),h=document.getElementById('hours');let touched=false;
 cs.addEventListener('input',()=>touched=true);
 function upd(){h.textContent='Total: '+(Number(dw.value||0)*Number(wh.value||0))+' learner hours over '+dw.value+' weeks.';if(!touched)cs.value=dw.value}

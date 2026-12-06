@@ -104,6 +104,25 @@ def approved_passages(s, program_id):
     return out
 
 
+def _rank(qt: set, pool: list) -> list:
+    """Top passages that share distinctive vocabulary with the question (IDF overlap plus a heading bonus)."""
+    df = {}
+    for p in pool:
+        for w in p["tokens"]:
+            df[w] = df.get(w, 0) + 1
+    N = max(1, len(pool))
+
+    def idf(w):
+        return math.log((N + 1) / (df.get(w, 0) + 0.5))
+
+    def score(p):
+        ov = qt & p["tokens"]
+        return sum(idf(w) for w in ov) / math.sqrt(max(1, len(qt))) + 0.8 * len(qt & p.get("head", set())), len(ov)
+
+    scored = sorted(((score(p), p) for p in pool), key=lambda t: -t[0][0])
+    return [p for (sc, n), p in scored[:3] if sc >= 1.6 and (n >= 2 or sc >= 2.2)]
+
+
 def tutor_answer(program_id: int, question: str, mode: str = "socratic", module: str | None = None, log_it=True):
     with session() as s:
         passages = approved_passages(s, program_id)
@@ -124,21 +143,10 @@ def tutor_answer(program_id: int, question: str, mode: str = "socratic", module:
             "look at, and which skill from this Module does it call for?",
         }
     qt = set(_tok(q))
-    pool = [p for p in passages if (not module or p["module"] == module)]
-    df = {}
-    for p in pool:
-        for w in p["tokens"]:
-            df[w] = df.get(w, 0) + 1
-    N = max(1, len(pool))
-    idf = lambda w: math.log((N + 1) / (df.get(w, 0) + 0.5))
-
-    def score(p):
-        ov = qt & p["tokens"]
-        return sum(idf(w) for w in ov) / math.sqrt(max(1, len(qt))) + 0.8 * len(qt & p.get("head", set())), len(ov)
-
-    scored = sorted(((score(p), p) for p in pool), key=lambda t: -t[0][0])
-    # in scope only when the question shares distinctive vocabulary with approved content
-    top = [p for (sc, n), p in scored[:3] if sc >= 1.6 and (n >= 2 or sc >= 2.2)]
+    # the Module the learner is on first; if it has nothing on the topic, the rest of the approved Program
+    top = _rank(qt, [p for p in passages if p["module"] == module]) if module else []
+    if not top:
+        top = _rank(qt, passages)
     if not top:
         return {
             "category": "out_of_scope",

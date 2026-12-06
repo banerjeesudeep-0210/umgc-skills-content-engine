@@ -1,0 +1,13 @@
+{% from "method/_m.html" import st %}
+{% set ms = mv.ms %}
+<p class="lead">Mastery thresholds and the retake rule. Each competency needs a mastery assessment at its threshold, and enough item bank questions for the retake versions (a performance task can be rescored instead).</p>
+<div>{{ st(ms.ok_assess) }} <span class="muted">Mastery assessment for every competency</span> &nbsp; {{ st(ms.ok_versions) }} <span class="muted">Retake versions</span></div>
+<form method="post" action="/p/{{ p.id }}/method/cbe?back=design%3Ftab%3Dmastery" class="card mt"><fieldset {{ 'disabled' if not can('method.edit') }}><legend>Retake rule</legend><div class="grid4">
+<div class="field"><label for="t1">Program threshold (percent)</label><input id="t1" type="number" name="threshold" value="{{ ms.st.threshold }}"></div>
+<div class="field"><label for="t2">Retakes allowed</label><input id="t2" type="number" name="rt_max" value="{{ ms.st.retakes.max }}"></div>
+<div class="field"><label for="t3">Versions required</label><input id="t3" type="number" name="rt_versions" value="{{ ms.st.retakes.versions }}"></div>
+<div class="field"><label for="t4">Hours between attempts</label><input id="t4" type="number" name="rt_wait_hours" value="{{ ms.st.retakes.wait_hours }}"></div></div>
+{% if can('method.edit') %}<button class="mt">Save rule</button>{% endif %}</fieldset></form>
+<div class="tablewrap mt"><table><thead><tr><th>Competency</th><th>Mastery assessment</th><th>Threshold</th><th>Item bank (planned / built sample)</th><th>Versions</th><th>Status</th></tr></thead><tbody>
+{% for r in ms.rows %}<tr><td><span class="muted small">{{ r.id }}</span> {{ r.skill or r.statement }}</td><td>{{ r.assessment.name if r.assessment else 'None' }}</td><td>{{ r.threshold }}</td><td class="num">{{ r.bank }} / {{ r.built }}</td><td class="num">{{ 'performance task' if r.perf else r.versions }}</td><td>{{ st(r.has_assessment and r.versions_ok) }}</td></tr>{% endfor %}
+</tbody></table></div>

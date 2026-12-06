@@ -1,0 +1,4 @@
+<p class="lead">{{ mv.label }}. One template per assessment in the Blueprint, filled from its skills and objectives. Authors start each assessment from its template in the Assets board.</p>
+{% for r in mv.rows %}<div class="card mt"><div class="row" style="justify-content:space-between"><b>{{ r.a.assessment_id }} {{ r.a.name }}</b><span class="pill soft">{{ r.a.type }}</span></div>
+{% for k, v in r.fields %}<div class="evid"><span>{{ k }}</span><span style="text-align:right;max-width:72%">{{ v }}</span></div>{% endfor %}</div>
+{% else %}<div class="card tint">Templates appear when the Blueprint has assessments.</div>{% endfor %}

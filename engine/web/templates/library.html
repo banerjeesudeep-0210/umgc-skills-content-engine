@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block crumbs %}<span class="here">Library</span>{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>Library</h1><div class="muted">Every Course, Module and assessment built under the contract, searchable by skill, job and metadata. The client owns all of it (work made for hire).</div></div></div>
+<form method="get" action="/library" class="row" style="margin-bottom:6px">
+  <label for="q" class="sr-only">Search the library</label><input id="q" name="q" value="{{ q }}" placeholder="Search by skill, topic or title, for example incident response" style="flex:1;height:36px;font-size:14px">
+  {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}{% if program %}<input type="hidden" name="program" value="{{ program }}">{% endif %}{% if health %}<input type="hidden" name="health" value="{{ health }}">{% endif %}
+  <button>Search</button></form>
+<p class="muted">{% if also %}Also matching Lightcast names, surface forms and synonyms: {{ also[:6]|join(', ') }} | {% endif %}{{ rows|length }} of {{ total }} items</p>
+<div class="split" style="grid-template-columns:190px minmax(0,1fr) 320px">
+<nav aria-label="Filters" style="font-size:12.5px">
+  {% macro fl(param, val, label, n, cur) %}<a href="?q={{ q|urlencode }}&{{ param }}={{ '' if cur == val else val }}{% for k2, v2 in [('kind', kind), ('program', program), ('health', health)] if k2 != param and v2 %}&{{ k2 }}={{ v2 }}{% endfor %}" class="row" style="padding:3px 0;color:#1B1924;gap:8px;flex-wrap:nowrap"><input type="checkbox" {% if cur == val %}checked{% endif %} tabindex="-1" aria-hidden="true"><span style="flex:1">{{ label }}</span><span class="muted">{{ n }}</span></a>{% endmacro %}
+  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:4px 0">Type</div>{% for k2, n in facets.kind|dictsort %}{{ fl('kind', k2, k2, n, kind) }}{% endfor %}
+  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:14px 0 4px">Program</div>{% for k2, n in facets.program|dictsort %}{{ fl('program', k2[0], k2[1], n, program) }}{% endfor %}
+  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:14px 0 4px">Health</div>{% for k2, n in facets.health|dictsort %}{{ fl('health', k2, {'ok':'Healthy','watch':'Watch','issue':'Content issue','learner':'Learner-driven','in build':'In build'}.get(k2, k2), n, health) }}{% endfor %}
+</nav>
+<div class="box"><table style="table-layout:fixed">
+<thead><tr><th style="width:30%">Title</th><th style="width:12%">Type</th><th>Skills (Lightcast)</th><th style="width:22%">Program and version</th><th style="width:15%">Health</th></tr></thead>
+<tbody>{% for r in rows[:80] %}{% set on = sel and sel.program_id == r.program_id and sel.ref == r.ref %}<tr {% if on %}class="sel"{% endif %}>
+<td><a href="?q={{ q|urlencode }}&kind={{ kind }}&program={{ program }}&health={{ health }}&item={{ r.program_id }}:{{ r.ref }}" style="font-weight:{{ 600 if on else 500 }}">{{ r.ref }} {{ r.title }}</a></td>
+<td class="muted">{{ r.kind }}</td><td style="font-size:12px">{{ r.skills|join(', ') }}</td><td class="muted">{{ r.program }} | {{ r.version }}</td>
+<td><span class="dot {{ '' if r.health == 'ok' else ('ring' if r.health in ('issue','watch') else 'gray') }}"></span>{{ {'ok':'Healthy','watch':'Watch','issue':'Content issue','learner':'Learner-driven','in build':'In build'}.get(r.health, r.health) }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nothing matches. Try a skill name, or clear the filters.</td></tr>{% endfor %}</tbody></table></div>
+<aside class="card">{% if sel %}
+  <div class="muted">{{ sel.kind }} | {{ sel.program }} | {{ sel.version }}</div>
+  <h3 style="margin:2px 0 10px">{{ sel.ref }} {{ sel.title }}</h3>
+  <div class="evid"><span>Course</span><span>{{ sel.course }}</span></div>
+  <div class="evid"><span>Skills</span><span style="text-align:right">{{ sel.skills|join(', ') }}</span></div>
+  <div class="evid"><span>Lightcast IDs</span><span style="text-align:right">{{ sel.lightcast_ids|join(', ') or 'n/a' }}</span></div>
+  <div class="evid"><span>Exit level</span><span>{{ sel.levels|join(', ') or 'n/a' }}</span></div>
+  {% if sel.minutes %}<div class="evid"><span>Design time</span><span>{{ sel.minutes }} min</span></div>{% endif %}
+  <div class="evid"><span>Revision</span><span>r{{ sel.revision }} | {{ sel.state }}</span></div>
+  <div class="evid"><span>Accessibility</span><span>{{ sel.accessibility }}</span></div>
+  <div class="evid"><span>Rights</span><span style="text-align:right">{{ sel.rights }}</span></div>
+  <div class="evid"><span>Used in</span><span style="text-align:right">{{ sel.used_in|join(', ') or 'Its own Program only' }}</span></div>
+  {% if sel.flag %}<div class="ai mt"><b>{{ sel.flag.confidence }} confidence content signal.</b> {{ sel.flag.signals|join('; ') }}</div>{% endif %}
+  <form method="get" action="" class="mt" onsubmit="if(!this.to.value)return false;location.href='/p/'+this.to.value+'/design?tab=reuse';return false">
+  <label for="to">Add to a Program</label><div class="row"><select id="to" name="to" style="flex:1"><option value="">Choose a Program</option>{% for p2 in progs if p2.id != sel.program_id %}<option value="{{ p2.id }}">{{ p2.name }}</option>{% endfor %}</select><button>Open reuse</button></div>
+  <div class="help muted">Pulling happens in the target Program's Design Studio, where its checks run.</div></form>
+{% else %}<p class="muted">Select an item to see its metadata.</p>{% endif %}</aside>
+</div>
+{% endblock %}

@@ -82,8 +82,21 @@ SECTIONS = [
     ("trace", "Traceability", "/trace", None),
     ("audit", "Audit", "/audit", None),
 ]
+SECTION_GROUP = {
+    "overview": "Define",
+    "setup": "Define",
+    "skills": "Define",
+    "design": "Design",
+    "develop": "Build",
+    "quality": "Release",
+    "learner": "Run",
+    "insights": "Run",
+    "improve": "Run",
+    "trace": "Evidence",
+    "audit": "Evidence",
+}
 TABS = {
-    "setup": [("spec", "Program specification"), ("team", "Team and SMEs"), ("schedule", "Schedule and milestones")],
+    "setup": [("spec", "Program specification"), ("methodology", "Methodology profile"), ("team", "Team and SMEs"), ("schedule", "Schedule and milestones")],
     "skills": [("sources", "Sources"), ("map", "Skills map"), ("competencies", "Competencies"), ("validation", "Validation and Gate 1")],
     "design": [
         ("courses", "Courses"),
@@ -91,6 +104,7 @@ TABS = {
         ("objectives", "Objectives"),
         ("assessments", "Assessments"),
         ("coverage", "Coverage and seat time"),
+        ("reuse", "Reuse"),
         ("gate", "Gate 2"),
     ],
     "develop": [("outline", "Module outline"), ("weekly", "Weekly map"), ("board", "Assets"), ("reviews", "Review gates"), ("comments", "Comments"), ("guides", "Guides")],
@@ -100,11 +114,12 @@ TABS = {
         ("sampling", "Quality sampling"),
         ("deliverables", "Deliverables and acceptance"),
         ("releases", "Releases"),
+        ("catalog", "Catalog listing"),
     ],
-    "learner": [("preview", "Learner preview"), ("tutor", "AI tutor"), ("integration", "Integration")],
-    "insights": [("dashboard", "Dashboard"), ("reports", "Reports"), ("demographics", "Demographics")],
-    "improve": [("tickets", "Tickets"), ("refresh", "Lightcast refresh"), ("recurring", "Recurring reports"), ("releases", "Maintenance releases")],
-    "trace": [("explorer", "Trace explorer"), ("workbook", "Workbook"), ("attd", "credit evaluation packet"), ("exports", "Exports")],
+    "learner": [("preview", "Learner preview"), ("progress", "My progress"), ("tutor", "AI tutor"), ("integration", "Integration")],
+    "insights": [("dashboard", "Program"), ("course", "By Course"), ("path", "Learning path"), ("learners", "Learners"), ("reports", "Reports"), ("demographics", "Demographics")],
+    "improve": [("tickets", "Tickets"), ("cycle", "Maintenance cycle"), ("refresh", "Lightcast refresh"), ("recurring", "Recurring reports"), ("releases", "Maintenance releases")],
+    "trace": [("explorer", "Trace explorer"), ("workbook", "Workbook"), ("attd", "Credit evaluation packet"), ("exports", "Exports")],
     "audit": [("activity", "Activity"), ("history", "Version history"), ("api", "API calls")],
 }
 
@@ -223,13 +238,23 @@ def pctx(request, pid, section, tab=None, **kw):
         if p is None:
             return None
         pend = list(s.execute(select(Gate).where(Gate.program_id == pid, Gate.status == "pending")).scalars())
+        from .. import methodology
+
+        cached = getattr(request.state, "profile", None)
+        profile = cached if cached and cached.get("_pid") == pid else methodology.definition(s, p)
+        credit = profile["program_type"] == "credit"  # kept for older templates; new code reads profile
+        secs = [(k, methodology.section_label(profile, k, lbl), path, n) for k, lbl, path, n in SECTIONS]
         d = base_ctx(
             request,
             p=p,
             section=section,
             tab=tab,
-            tabs=TABS.get(section, []),
-            sections=SECTIONS,
+            tabs=section_tabs(section, profile),
+            profile=profile,
+            mv=_method_view(s, pid, section, tab, profile, request),
+            sections=secs,
+            groups=SECTION_GROUP,
+            credit=credit,
             pending_client=sum(1 for g in pend if g.kind != "validation"),
             pending_val=sum(1 for g in pend if g.kind == "validation"),
             jobs_open=s.query(Job).filter(Job.program_id == pid, Job.status.in_(["queued", "running"])).count(),
@@ -242,6 +267,15 @@ def pctx(request, pid, section, tab=None, **kw):
     return d
 
 
+def _method_view(s, pid, section, tab, profile, request):
+    """Context for a methodology tab (task list, time map, Crosswalk and the rest), or None for the section's own tabs."""
+    if not tab or tab not in {k for k, _ in section_tabs(section, profile)}:
+        return None
+    from .. import method
+
+    return method.context(s, pid, section, tab, profile, request)
+
+
 def ppage(request, pid, section, tpl, tab=None, **kw):
     d = pctx(request, pid, section, tab, **kw)
     if d is None:
@@ -249,9 +283,26 @@ def ppage(request, pid, section, tpl, tab=None, **kw):
     return T.TemplateResponse(request, tpl, d)
 
 
-def tab_of(request, section):
+def section_tabs(section, profile=None):
+    """Tabs for a section, as the Program's methodology profile shapes them."""
+    from .. import methodology
+
+    return methodology.tabs(profile or methodology.SEED_BY_KEY[methodology.DEFAULT_KEY], section, TABS.get(section, []))
+
+
+def tab_of(request, section, profile=None):
+    if profile is None and request.path_params.get("pid"):
+        profile = getattr(request.state, "profile", None)
+        if profile is None:
+            from .. import methodology
+
+            try:
+                profile = methodology.for_pid(int(request.path_params["pid"]))
+                request.state.profile = dict(profile, _pid=int(request.path_params["pid"]))
+            except Exception:
+                profile = None
     t = request.query_params.get("tab")
-    keys = [k for k, _ in TABS.get(section, [])]
+    keys = [k for k, _ in section_tabs(section, profile)]
     return t if t in keys else (keys[0] if keys else None)
 
 

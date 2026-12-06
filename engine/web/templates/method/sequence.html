@@ -1,0 +1,12 @@
+{% from "method/_m.html" import st %}
+<p class="lead">Whole-task sequence (4C/ID). Each Module is built around a realistic learning task, with supporting information, a just-in-time procedure and part-task practice. Tasks run simple to complex. Drafts come from the task list and Blueprint; edit any field.</p>
+{% set q = mv.seq %}
+{% if not q %}<div class="card tint">Fills when the Blueprint exists.</div>{% else %}
+<div>{{ st(q.ok) }} <span class="muted">{{ 'Task classes (Courses) run simple to complex' if q.ok else 'Simpler than an earlier Course: ' ~ q.out_of_order|join(', ') ~ '. Consider reordering or raising task complexity; a person decides.' }}</span></div>
+<div class="tablewrap mt"><table><thead><tr><th>Task class (Course)</th><th>Average task complexity</th><th></th></tr></thead><tbody>{% for k in q.classes %}<tr><td>{{ k.name }}</td><td class="num">{{ k.mean if k.mean is not none else 'n/a' }}</td><td>{% if k.dip %}<span class="pill warn">simpler than an earlier Course</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted small">Complexity counts the skills a Module's task combines plus the Bloom level of its objectives.</p>
+{% for r in q.rows %}<form method="post" action="/p/{{ p.id }}/method/sequence/{{ r.m.module_id }}" class="card mt" id="m{{ r.m.module_id }}">
+<div class="row" style="justify-content:space-between"><b>Module {{ r.m.module_id }} {{ r.m.title }}</b><span class="muted small">{{ r.m.course_name }} | complexity {{ r.complexity }}{% if r.edited %} | edited{% endif %}</span></div>
+<fieldset {{ 'disabled' if not can('method.edit') }}><legend class="sr-only">Module {{ r.m.module_id }}</legend><div class="grid2">
+{% for k, l in [('learning_task','Learning task'),('supporting','Supporting information'),('procedure','Just-in-time procedure'),('part_task','Part-task practice')] %}<div class="field"><label for="{{ k }}{{ loop.index }}{{ r.m.module_id }}">{{ l }}</label><textarea id="{{ k }}{{ loop.index }}{{ r.m.module_id }}" name="{{ k }}" rows="2">{{ r[k] }}</textarea></div>{% endfor %}
+</div>{% if can('method.edit') %}<button class="btn sec">Save Module {{ r.m.module_id }}</button>{% endif %}</fieldset></form>{% endfor %}{% endif %}

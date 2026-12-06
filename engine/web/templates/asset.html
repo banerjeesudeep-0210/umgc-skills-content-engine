@@ -8,6 +8,7 @@
   {% if rev > 1 %}<a class="btn ghost small" href="?rev={{ rev }}&diff={{ rev - 1 }}">Compare with r{{ rev - 1 }}</a>{% endif %}
   <a class="btn small right" href="/p/{{ p.id }}/edit/{{ a.asset_id }}">{{ 'Open in the editor' if can('content.edit') else 'Open and comment' }}</a>
 </div>
+{% if reuse %}<div class="note">{{ 'Linked from' if reuse.mode == 'link' else 'Derived from' }} {{ reuse.source_program_name }} {{ reuse.source_asset }} r{{ reuse.source_revision }} (release {{ reuse.source_version }}), pulled by {{ reuse.by }}. {% if a.draft and a.draft.from_library %}The pulled content is waiting as a draft: <a href="/p/{{ p.id }}/edit/{{ a.asset_id }}">open it in the editor</a>.{% endif %}</div>{% endif %}
 {% if d_html %}<h2>Changes from r{{ diff }} to r{{ rev }}</h2><div class="diff tablewrap">{{ d_html|safe }}</div>{% endif %}
 <div class="grid2">
 <div>
@@ -15,7 +16,12 @@
   {% if not content %}<p class="muted">Not drafted yet.</p>
   {% elif html %}<div class="page" style="padding:16px"><div class="doc-body" style="min-height:0;padding:28px 34px">{{ html|safe }}</div></div>
   {% elif content.get('items') %}
-    {% for it in content.get('items') %}<div class="screen"><b>{{ it.item_id }}</b> <span class="muted">{{ it.skill_id }} | objective {{ it.objective_id }}</span><p>{{ it.stem }}</p>
+    {% for it in content.get('items') %}{% set tg = item_tags|selectattr('item_id','equalto',it.item_id)|first %}<div class="screen"><b>{{ it.item_id }}</b> <span class="muted">{{ it.skill_id }} | objective {{ it.objective_id }}</span>
+    <div class="row" style="margin:6px 0;gap:8px" id="tags">{% if tg.confirmed %}<span class="pill ok">Confirmed by {{ tg.confirmed.by }}</span>{% else %}<span class="pill soft">AI suggested, not confirmed</span>{% endif %}
+    {% if tg.found %}<span class="muted">Lightcast finds the skill in the text: {{ tg.found|join(', ') }}</span>{% else %}<span class="pill warn">Lightcast does not find {{ (skills.get(it.skill_id) or {}).get('name', it.skill_id) }} in this item</span>{% endif %}</div>
+    {% if can('content.edit') and rev == a.revision %}<form method="post" action="/p/{{ p.id }}/asset/{{ a.asset_id }}/item-skill" class="inline"><input type="hidden" name="item_id" value="{{ it.item_id }}"><label class="sr-only" for="sk{{ it.item_id }}">Skill this item measures</label>
+    <select id="sk{{ it.item_id }}" name="skill_id">{% for k, v in skills|dictsort %}<option value="{{ k }}" {% if k == it.skill_id %}selected{% endif %}>{{ k }} {{ v.lightcast_skill_name or v.name }}</option>{% endfor %}</select><button class="small {{ 'sec' if tg.confirmed }}">{{ 'Change' if tg.confirmed else 'Confirm skill' }}</button></form>{% endif %}
+    <p>{{ it.stem }}</p>
     {% for o in it.options %}<div>{{ o.id }}. {{ o.text }}{% if o.correct %} <span class="pill ok">key</span>{% endif %}<div class="muted" style="margin-left:14px">{{ o.rationale }}</div></div>{% endfor %}</div>{% endfor %}
   {% endif %}
 </div>

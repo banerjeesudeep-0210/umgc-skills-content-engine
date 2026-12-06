@@ -2,6 +2,15 @@
 {% block body %}
 <h1>AI governance</h1>
 <p class="lead">How AI is used across every Program: which models, which prompts at which version, how they are tested before and after change, how incidents are handled, and where data goes.</p>
+<h2>AI facts, feature by feature</h2>
+<p class="muted">A plain label for every AI feature, in the spirit of an AI nutrition label: what it does, what it reads, what a person decides, and whether the same input gives the same output.</p>
+<div class="box"><table><thead><tr><th>Feature</th><th>What it does</th><th>What it reads</th><th>What a person decides</th><th>Same input, same output</th></tr></thead><tbody>
+{% for f in facts %}<tr><td><b style="font-weight:600">{{ f.feature }}</b></td><td>{{ f.does }}</td><td>{{ f.reads }}</td><td>{{ f.human }}</td><td>{{ f.repeatable }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card tint mt"><b>Never:</b> {{ never|join(' ') }}</div>
+<h2>Prompt packs by methodology profile</h2>
+<p class="muted">Each methodology profile carries its own versioned prompt pack. The pack version is part of the stored-answer hash, so the same input under the same pack gives the same output, and a new pack version produces fresh drafts.</p>
+<div class="box"><table><thead><tr><th>Profile</th><th>Method</th><th>Prompt pack</th><th>Prompts and versions</th><th class="num">Programs</th></tr></thead><tbody>
+{% for k in packs %}<tr><td><b style="font-weight:600">{{ k.profile }}</b></td><td>{{ k.methods }}</td><td><code>{{ k.pack }}</code></td><td class="small">{% for pid, v in k.prompts.items() %}<code>{{ pid }}</code> {{ v }}{{ ', ' if not loop.last }}{% endfor %}</td><td class="num">{{ k.programs }}</td></tr>{% endfor %}</tbody></table></div>
 <h2>Models and services</h2>
 <table><thead><tr><th>Model or service</th><th>Provider</th><th>Used for</th><th>Mode</th><th>Data sent</th><th>Retention</th><th>Status</th></tr></thead><tbody>
 {% for m in models %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.provider }}</td><td>{{ m.use }}</td><td><span class="pill {{ 'ok' if m.mode.startswith('live') else 'warn' }}">{{ m.mode }}</span></td><td>{{ m.data }}</td><td>{{ m.retention }}</td><td>{{ m.status }}<div class="muted">{{ m.approved_by }}</div></td></tr>{% endfor %}</tbody></table>

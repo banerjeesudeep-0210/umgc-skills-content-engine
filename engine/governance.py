@@ -218,6 +218,73 @@ def save_prompt_note(pid, owner, notes, by):
     log_change(f"Prompt {pid}: owner {owner}; {notes[:120]}", by)
 
 
+AI_FACTS = [
+    # One plain-language label per AI feature: what it does, what it reads, what a person decides, and what is never done.
+    {
+        "feature": "Skills extraction",
+        "does": "Finds skills in sources and job postings and resolves each to one Lightcast skill ID",
+        "reads": "Approved source documents; Lightcast taxonomy",
+        "human": "SMEs approve statements; the client approves the skills map at Gate 1",
+        "repeatable": "Deterministic for the same sources and taxonomy version",
+    },
+    {
+        "feature": "Blueprint and outline drafting",
+        "does": "Drafts Courses, Modules, objectives and assessments to the coverage rules",
+        "reads": "Skills map, specification",
+        "human": "Instructional Designer edits; the client approves at Gate 2",
+        "repeatable": "Temperature 0 and a stored answer per input; Regenerate asks again",
+    },
+    {
+        "feature": "Content drafting",
+        "does": "Drafts Module pages and assessment items with citations",
+        "reads": "The approved source pack only",
+        "human": "Five validation gates on every revision",
+        "repeatable": "Temperature 0 and a stored answer per input",
+    },
+    {
+        "feature": "Skill tags on items",
+        "does": "Suggests the skill each item measures and checks the text with Lightcast",
+        "reads": "Item text, skills map",
+        "human": "A named person confirms or changes each tag",
+        "repeatable": "Deterministic",
+    },
+    {
+        "feature": "Reuse matching",
+        "does": "Matches a new Program's skills to existing Library content",
+        "reads": "Skills maps, Blueprints and health flags of visible Programs",
+        "human": "Suggestions only; a person pulls content, which then goes through the target's gates",
+        "repeatable": "Deterministic",
+    },
+    {
+        "feature": "Content-issue signals",
+        "does": "Flags Modules and items where two or more independent signals agree",
+        "reads": "xAPI learning records (no demographics)",
+        "human": "An SME reviews before any change; material changes need the client",
+        "repeatable": "Deterministic for the same records",
+    },
+    {
+        "feature": "AI tutor",
+        "does": "Answers learner questions Socratically and declines graded work",
+        "reads": "Released Module text only; the learner's question",
+        "human": "Guardrails set at design time; weekly sampled review",
+        "repeatable": "Temperature 0 and a stored answer per question and context",
+    },
+    {
+        "feature": "Catalog drafting",
+        "does": "Drafts storefront descriptions, keywords and metadata",
+        "reads": "Program record",
+        "human": "Every drafted field is confirmed by a named person before the feed is released",
+        "repeatable": "Deterministic",
+    },
+]
+NEVER = [
+    "Learner data is never used to train a model.",
+    "Demographics never feed a learner flag or a recommendation.",
+    "No summative grade is given without a person.",
+    "No content reaches learners without passing the gates.",
+]
+
+
 SUBPROCESSORS = [
     {
         "name": "Render (render.com)",

@@ -69,6 +69,9 @@ PERMS: dict[str, list[str]] = {
     "deliverable.accept": CLIENT_APPROVERS,
     "docs.generate": [PM, LXA, ID],
     "demographics.config": [PM, U_LEAD],
+    "method.edit": [LXA, ID, SME],
+    "crosswalk.confirm": [LXA, SME] + CLIENT_APPROVERS,
+    "release.signoff": CLIENT_APPROVERS,
     "autopilot": [],  # Administrator only (demo fast-forward)
     "users.manage": [],  # Administrator only
 }
@@ -111,6 +114,9 @@ LABELS = {
     "deliverable.accept": "Accept or return deliverables",
     "docs.generate": "Generate guides, packets and reports",
     "demographics.config": "Configure learner attributes",
+    "method.edit": "Edit task lists, sequences, time maps, alignment and mastery settings",
+    "crosswalk.confirm": "Confirm or reject Crosswalk pairings",
+    "release.signoff": "Sign off the release checklist (faculty or client approval)",
     "autopilot": "Demo autopilot (fast-forward gates)",
     "users.manage": "Manage users and roles",
 }

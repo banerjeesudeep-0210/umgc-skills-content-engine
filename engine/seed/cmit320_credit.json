@@ -1,0 +1,14 @@
+{
+ "program_type": "credit_course",
+ "name": "CMIT 320 Network Security (credit, term-based)",
+ "course_code": "CMIT 320",
+ "credits": "3",
+ "level": "Undergraduate",
+ "duration_weeks": "8",
+ "weekly_hours": "16",
+ "courses": "8",
+ "prerequisites": "CMIT 265 or CompTIA Network+",
+ "catalog_description": "Hands-on study of network security fundamentals, threats and defenses, preparing students for CompTIA Security+ (sample catalog text; the client's catalog description is loaded at Discovery).",
+ "course_outcomes": "Apply Wireshark display filters to analyze network traffic and identify suspicious activity\nConfigure Multi-Factor Authentication and least-privilege access control for a workplace system\nEvaluate vulnerabilities with a vulnerability scanner and prioritize remediation\nDesign network segmentation with firewalls and Zero Trust principles\nAnalyze SIEM alerts and apply incident response procedures",
+ "program_outcomes": "Apply security controls to protect enterprise networks\nAnalyze threats and respond to incidents"
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 
+from ... import maintenance
 from ...db import Job, get_record, list_records, log, session
 from ...orchestrator import advance, decide_ticket
 from ...queue import enqueue
@@ -23,6 +24,7 @@ def improve_page(request: Request, pid: int):
         assets = sorted(r.key for r in list_records(s, pid, "asset"))
         rels = sorted([(r.key, r.status, r.data) for r in list_records(s, pid, "release")], key=lambda t: [int(x) for x in t[0].split(".")])
         refresh_jobs = list(s.query(Job).filter(Job.program_id == pid, Job.task == "refresh.lightcast").order_by(Job.id.desc()).limit(10))
+        cyc = maintenance.cycle(s, pid) if tab == "cycle" else None
     return ppage(
         request,
         pid,
@@ -34,6 +36,7 @@ def improve_page(request: Request, pid: int):
         assets=assets,
         rels=rels,
         refresh_jobs=refresh_jobs,
+        cyc=cyc,
     )
 
 

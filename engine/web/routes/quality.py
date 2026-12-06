@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
-from ... import docsgen, quality
+from ... import catalog, docsgen, quality
 from ... import spec as specmod
-from ...db import Gate, get_record, list_records, log, session
+from ...db import Gate, get_record, list_records, locked, log, session
 from ..core import back, deny, ppage, tab_of, who
 
 router = APIRouter()
@@ -26,6 +28,11 @@ def quality_page(request: Request, pid: int):
         dels = specmod.deliverables(s, pid)
         rels = sorted([(r.key, r.status, r.data) for r in list_records(s, pid, "release")], key=lambda t: [int(x) for x in t[0].split(".")])
         gates = {g.gate_key: g for g in s.query(Gate).filter(Gate.program_id == pid, Gate.gate_key.in_(["client.qa", "client.launch"]))}
+        cat = None
+        if tab == "catalog":
+            cat = catalog.fields(s, pid)
+            ctab = request.query_params.get("ct", "store")
+            cat["ctab"] = ctab if ctab in cat["tabs"] else "store"
     tp = docsgen.build(pid, "testplan") if tab == "qa" else None
     return ppage(
         request,
@@ -44,7 +51,31 @@ def quality_page(request: Request, pid: int):
         rels=rels,
         gates=gates,
         tp=tp,
+        cat=cat,
+        CAT_TABS=catalog.TABS,
     )
+
+
+@router.post("/p/{pid}/catalog/confirm")
+def catalog_confirm(request: Request, pid: int, key: str = Form(...), ct: str = Form("store"), value: str = Form("")):
+    url = f"/p/{pid}/quality?tab=catalog&ct={ct}"
+    if r := deny(request, "content.edit", url):
+        return r
+    with locked(pid) as s:
+        catalog.confirm(s, pid, key, who(request), value or None)
+    return back(url, msg="Field confirmed. It goes out with the next catalog feed.")
+
+
+@router.get("/p/{pid}/catalog/{fmt}")
+def catalog_feed(pid: int, fmt: str):
+    with session() as s:
+        if fmt == "feed.json":
+            return Response(catalog.feed_json(s, pid), media_type="application/json", headers={"Content-Disposition": f'attachment; filename="catalog feed - Program {pid}.json"'})
+        if fmt == "course.jsonld":
+            return Response(json.dumps(catalog.jsonld(s, pid), indent=2), media_type="application/ld+json")
+        if fmt == "catalog.csv":
+            return Response(catalog.csv_bytes(s, pid), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="catalog - Program {pid}.csv"'})
+    return Response("Not found", status_code=404)
 
 
 @router.post("/p/{pid}/a11y")
@@ -119,7 +150,8 @@ def doc_view(request: Request, pid: int, key: str):
         "sla": "improve",
         "cip": "improve",
         "attd": "trace",
-    }[key]
+        "instructor_kit": "develop",
+    }.get(key, "quality")
     return ppage(request, pid, sec, "doc.html", tab=None, doc=d, key=key)
 
 

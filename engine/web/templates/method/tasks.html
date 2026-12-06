@@ -1,0 +1,40 @@
+{% from "method/_m.html" import by %}
+<p class="lead">Job task analysis. Duties and tasks are drafted from the Lightcast skills map, then validated by employers. Every task records who validated it and when; every skill links to at least one task. Changing a task's wording clears its validations.</p>
+{% set tl = mv.tl %}
+{% if not tl %}<div class="card tint">The task list is drafted from the skills map. Add sources and extract skills first.</div>{% else %}
+<div class="stats">
+  <div><div class="v">{{ tl.duties|length }}</div><div class="l">duties</div></div>
+  <div><div class="v">{{ tl.all|length }}</div><div class="l">tasks</div></div>
+  <div><div class="v">{{ tl.validated|length }}</div><div class="l">validated</div></div>
+  <div><div class="v">{{ tl.employers_full|length }}</div><div class="l">employers validated every task (3 needed)</div></div>
+</div>
+<div class="row" style="justify-content:space-between"><span class="muted small">{{ tl.origin }}{% if tl.is_draft %} Draft: not yet saved.{% endif %}</span>{{ by(tl) }}</div>
+{% if tl.unlinked_skills %}<div class="card mt"><b>Skills with no task:</b> {{ tl.unlinked_skills|map(attribute='name')|join(', ') }}</div>{% endif %}
+<form method="post" action="/p/{{ p.id }}/method/tasks/validate" id="vform"></form>
+<form method="post" action="/p/{{ p.id }}/method/tasks">
+<fieldset {{ 'disabled' if not can('method.edit') }}><legend class="sr-only">Tasks</legend>
+{% for du in tl.duties %}<h3 class="mt">{{ du.duty_id }} {{ du.name }}</h3>
+<div class="tablewrap"><table><thead><tr><th>Select</th><th>Task</th><th>Lightcast skill</th><th>Criticality</th><th>Employer validation</th><th>Remove</th></tr></thead><tbody>
+{% for t in du.tasks %}<tr>
+<td><input type="checkbox" form="vform" name="sel_{{ t.task_id }}" aria-label="Select {{ t.task_id }} for validation"></td>
+<td><label class="sr-only" for="t_{{ t.task_id }}">{{ t.task_id }}</label><span class="muted small">{{ t.task_id }}</span><textarea id="t_{{ t.task_id }}" name="t_{{ t.task_id }}" rows="2" style="width:100%">{{ t.statement }}</textarea></td>
+<td>{% for sid in t.skill_ids %}{% set k = mv.skills.get(sid, {}) %}<div>{{ k.lightcast_skill_name or k.name }}<div class="muted small">{{ k.lightcast_skill_id }}</div></div>{% endfor %}</td>
+<td>{{ t.criticality }}<div class="muted small">{{ t.frequency }}</div></td>
+<td>{% for v in t.validations %}<div><span class="pill {{ 'ok' if v.decision == 'validated' else 'warn' }}">{{ v.decision }}</span> {{ v.employer }}<div class="muted small">{{ v.by }}, {{ v.at[:10] }}{% if v.note %}: {{ v.note }}{% endif %}</div></div>{% else %}<span class="muted">Not yet validated</span>{% endfor %}</td>
+<td><input type="checkbox" name="rm_{{ t.task_id }}" aria-label="Remove {{ t.task_id }}"></td></tr>{% endfor %}
+</tbody></table></div>{% endfor %}
+<div class="card mt"><h3>Add a task</h3><div class="grid3">
+<div class="field"><label for="nd">Duty</label><select id="nd" name="new_duty">{% for du in tl.duties %}<option value="{{ du.duty_id }}">{{ du.duty_id }} {{ du.name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="ns">Task statement</label><input id="ns" name="new_statement"></div>
+<div class="field"><label for="nk">Lightcast skill</label><select id="nk" name="new_skill"><option value="">none</option>{% for sid, k in mv.skills.items() %}<option value="{{ sid }}">{{ k.lightcast_skill_name or k.name }}</option>{% endfor %}</select></div></div></div>
+{% if can('method.edit') %}<button class="mt">Save task list</button>{% endif %}
+</fieldset></form>
+{% if can('employers.record') %}<div class="card mt"><h3>Record employer validation</h3>
+<p class="muted">Tick the tasks the employer reviewed (left column), or apply to all tasks. Workforce Pell readiness needs three employers, in the delivery state where available.</p>
+<div class="grid4">
+<div class="field"><label for="emp">Employer</label><input id="emp" name="employer" form="vform" list="emps" required><datalist id="emps">{% for e in mv.suggested_employers %}<option value="{{ e }}">{% endfor %}</datalist></div>
+<div class="field"><label for="dec">Decision</label><select id="dec" name="decision" form="vform"><option value="validated">Validated</option><option value="revise">Revise</option><option value="remove">Remove</option></select></div>
+<div class="field"><label for="nt">Note</label><input id="nt" name="note" form="vform"></div>
+<div class="field"><label style="display:flex;gap:8px;align-items:center;margin-top:22px;font-weight:400"><input type="checkbox" name="all" form="vform">All tasks</label></div></div>
+<button form="vform" class="mt">Record validation</button></div>{% endif %}
+{% endif %}

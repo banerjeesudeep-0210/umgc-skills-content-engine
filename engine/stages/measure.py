@@ -125,6 +125,9 @@ def run(program_id: int, payload: dict):
         "statements": len(st),
     }
     with session() as s:
+        from .. import analytics
+
+        data["analytics"] = analytics.compute(s, program_id, release, data)
         put_record(s, program_id, "metrics", release, data, status="done")
         log(
             s,

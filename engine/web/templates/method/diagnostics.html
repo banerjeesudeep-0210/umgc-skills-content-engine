@@ -1,0 +1,4 @@
+<p class="lead">Diagnostic pre-assessment per competency, drawn from the item bank. A learner who scores at or above the threshold goes straight to the mastery assessment, so time is spent only on what they cannot yet prove.</p>
+<div class="tablewrap"><table><thead><tr><th>Competency</th><th>Item pool (planned / built sample)</th><th>Diagnostic items</th><th>Rule</th><th>Status</th></tr></thead><tbody>
+{% for r in mv.rows %}<tr><td><span class="muted small">{{ r.c.id }}</span> {{ r.c.skill or r.c.statement }}</td><td class="num">{{ r.pool }} / {{ r.built }}</td><td class="num">{{ r.diag }}</td><td>{{ r.rule }}</td><td>{% if r.ok %}<span class="pill ok">Ready</span>{% else %}<span class="pill warn">Needs items</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>

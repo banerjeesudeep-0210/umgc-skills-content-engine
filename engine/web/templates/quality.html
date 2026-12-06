@@ -2,7 +2,8 @@
 {% from "_collab.html" import gatebox %}
 {% from "_doc.html" import render %}
 {% block body %}
-{% if tab == 'qa' %}
+{% if mv %}{% include mv.tpl %}
+{% elif tab == 'qa' %}
 {% if not qa %}<div class="card tint">The QA report is built when the client approves Sprint 2 content. Until then, every asset is checked on every revision (see each asset).</div>
 {% else %}
 <div class="band">
@@ -94,5 +95,33 @@
 {% else %}<p class="muted">No Module changed, so the previous tutor evaluation stands.</p>{% endif %}
 <h3>Provenance</h3><div class="tablewrap" style="max-height:260px"><table><thead><tr><th>Asset</th><th>Rev</th><th>Contribution</th><th>Gates</th></tr></thead><tbody>{% for x in r.provenance %}<tr><td>{{ x.asset }}</td><td>{{ x.revision }}</td><td>{{ x.ai_contribution }}</td><td>{{ x.gates|length }}/5</td></tr>{% endfor %}</tbody></table></div></div>
 </div>{% endfor %}{% endif %}
+{% elif tab == 'catalog' %}
+<div class="row" style="margin-bottom:12px"><p class="lead" style="margin:0;flex:1">What the client's storefront, search engines and credential registries read about this Program. The client publishes the storefront; we deliver this metadata as a feed with every release. Nothing is typed twice.</p>
+<a class="btn sec" href="/p/{{ p.id }}/catalog/catalog.csv">Catalog CSV</a><a class="btn" href="/p/{{ p.id }}/catalog/feed.json">Download feed</a></div>
+<div class="split">
+<div>
+<nav class="tabs" aria-label="Catalog sections" style="margin-top:0">{% for k, l, d in CAT_TABS %}<a href="?tab=catalog&ct={{ k }}" {% if cat.ctab == k %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+<p class="muted">{% for k, l, d in CAT_TABS if k == cat.ctab %}{{ d }}{% endfor %}</p>
+<div class="box"><table style="table-layout:fixed"><thead><tr><th style="width:22%">Field</th><th>Value</th><th style="width:17%">Source</th><th style="width:21%">Status</th></tr></thead><tbody>
+{% for f in cat.tabs[cat.ctab] %}<tr><td style="font-weight:500">{{ f.label }}</td><td style="line-height:1.5">{{ f.value }}
+{% if f.kind == 'draft' and not f.confirmed and can('content.edit') %}<details><summary class="muted">Edit before confirming</summary><form method="post" action="/p/{{ p.id }}/catalog/confirm" class="mt"><input type="hidden" name="key" value="{{ f.key }}"><input type="hidden" name="ct" value="{{ cat.ctab }}"><label class="sr-only" for="cv{{ f.key }}">{{ f.label }}</label><textarea id="cv{{ f.key }}" name="value" rows="2">{{ f.value }}</textarea><button class="small mt">Save and confirm</button></form></details>{% endif %}</td>
+<td class="muted">{{ f.src }}</td>
+<td>{% if f.kind == 'client' %}<span class="muted">Set by the client</span>{% elif f.kind == 'auto' %}<span class="dot"></span>From the Program record{% elif f.confirmed %}<span class="dot"></span>Confirmed by {{ f.confirmed.by }}{% elif can('content.edit') %}<form method="post" action="/p/{{ p.id }}/catalog/confirm"><input type="hidden" name="key" value="{{ f.key }}"><input type="hidden" name="ct" value="{{ cat.ctab }}"><button class="small">Confirm draft</button></form>{% else %}<span class="pill warn">Draft, needs confirming</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if cat.ctab == 'feed' %}<h3>schema.org preview</h3><p class="muted">The full JSON-LD is at <a href="/p/{{ p.id }}/catalog/course.jsonld">course.jsonld</a>; the feed file also carries the CTDL-style credential record.</p>{% endif %}
+</div>
+<aside class="card">
+  <div class="row"><h3 class="aside-h" style="flex:1;margin:0">Listing ready</h3><b>{{ cat.done }} of {{ cat.total }}</b></div>
+  <div class="bar mt" style="height:8px"><span style="width:{{ (100 * cat.done / (cat.total or 1))|round }}%"></span></div>
+  <p class="muted">Every drafted field needs a person to confirm it before the feed is released.</p>
+  <h3 class="aside-h mt">Storefront card preview</h3>
+  <div style="border:1px solid #E7E5EC;border-radius:10px;overflow:hidden"><div style="height:56px;background:#2B0785;display:flex;align-items:flex-end;padding:9px 12px;color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.05em">{{ profile.ui.catalog_badge }} | {{ cat.spec.program.duration_weeks }} WEEKS | ONLINE</div>
+  <div style="padding:12px"><div style="font-weight:600;font-size:14px">{{ p.name }}</div><div style="font-size:12px;color:#3B3846;margin:4px 0 8px">{{ cat.tabs.store[1].value }}</div>
+  <div class="chips">{% for n in cat.names[:4] %}<span class="pill soft">{{ n }}</span>{% endfor %}</div>
+  <div class="muted mt">{{ cat.hours }} learner hours | about {{ cat.spec.program.weekly_hours }} hours a week</div></div></div>
+  <h3 class="aside-h mt">Search result preview</h3>
+  <div style="font-size:12px;line-height:1.45"><div class="muted">[client domain] > workforce > {{ cat.tabs.search[1].value }}</div><div style="font-size:14px;color:#3E0AB7;margin:2px 0">{{ p.name }} | Online Certificate</div><div style="color:#3B3846">{{ cat.tabs.search[2].value }}</div></div>
+</aside>
+</div>
 {% endif %}
 {% endblock %}

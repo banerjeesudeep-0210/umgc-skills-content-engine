@@ -6,7 +6,8 @@ import json
 
 from sqlalchemy import select
 
-from . import config
+from . import config, methodology
+from . import spec as specmod
 from .db import Gate, Program, log, session
 from .orchestrator import advance, decide_gate
 
@@ -21,6 +22,7 @@ def create_program(brief: dict) -> int:
         s.add(p)
         s.flush()
         pid = p.id
+        methodology.assign(s, p, methodology.key_for_brief(brief), "Statement of Work")
         log(
             s,
             pid,
@@ -104,3 +106,73 @@ def autopilot_step(program_id: int, who: str = "Demo reviewer") -> int:
             err = decide_gate(program_id, key, "approve", who, "Approved (demo autopilot)")
         n += not err
     return n
+
+
+INTAKE_ASK = {
+    "name": "Name the Program or course.",
+    "occupation": "Name the target occupation.",
+    "course_outcomes": "Enter the course outcomes from the faculty or the catalog, one per line.",
+    "credits": "Enter the credit hours.",
+}
+
+
+def brief_from_fields(f: dict) -> tuple:
+    """A brief from New Program form fields (or a seed file with the same fields). Returns (brief, profile, error)."""
+    f = dict(f)
+    ptype = f.get("program_type", "workforce")
+    if ptype not in dict(specmod.PROGRAM_TYPES):
+        ptype = "workforce"
+    prof = methodology.SEED_BY_KEY[methodology.key_for(ptype, f.get("competency_based") == "on")]
+    missing = [k for k in prof["intake_schema"]["required"] if k in INTAKE_ASK and not str(f.get(k, "")).strip()]
+    if missing:
+        return None, prof, INTAKE_ASK[missing[0]]
+    if not f.get("occupation", "").strip():
+        f["occupation"] = f.get("subject_area", "").strip() or f["name"].strip()
+    srcs = []
+    for i in (1, 2, 3):
+        txt = f.get(f"src{i}", "").strip()
+        if txt:
+            srcs.append({"id": ["SRC-EXAM", "SRC-OUTCOMES", "SRC-JOBS"][i - 1], "type": f.get(f"src{i}_title", ""), "title": f.get(f"src{i}_title", ""), "text": txt})
+    try:
+        weeks = int(f.get("duration_weeks") or 5)
+        hours = float(f.get("weekly_hours") or 10)
+        courses = int(f.get("courses") or weeks)
+    except ValueError:
+        return None, None, "Duration, weekly hours and Courses must be numbers."
+    b = new_brief(
+        f["name"].strip(),
+        f["occupation"].strip(),
+        f.get("lot", ""),
+        f.get("specialized", ""),
+        f.get("credential", ""),
+        srcs,
+        weeks,
+        hours,
+        courses,
+        f.get("subject_area", ""),
+        f.get("audience", ""),
+        f.get("start_date", ""),
+        f.get("task_order", ""),
+        f.get("required_modules", ""),
+        f.get("assessment_requirements", ""),
+        f.get("region_state", ""),
+    )
+    b["program_type"] = ptype
+    if prof["entry_anchor"] == "outcomes":
+        outs = [x.strip() for x in f.get("course_outcomes", "").splitlines() if x.strip()]
+        b["credit"] = {
+            "catalog_description": f.get("catalog_description", "").strip(),
+            "credits": f.get("credits", "3"),
+            "level": f.get("level", "Undergraduate"),
+            "competency_based": f.get("competency_based") == "on",
+            "prerequisites": f.get("prerequisites", "").strip(),
+            "instructor_led": True,
+            "program_outcomes": [x.strip() for x in f.get("program_outcomes", "").splitlines() if x.strip()],
+            "course_outcomes": outs,
+            "course_code": f.get("course_code", "").strip(),
+        }
+        # the faculty-owned outcomes are the primary source: Lightcast tags the skills they contain
+        b["sources"] = [{"id": "SRC-OUTCOMES", "type": "Course outcomes (faculty)", "title": "Course outcomes (faculty)", "text": "\n".join(outs)}] + [
+            x for x in b.get("sources", []) if x["id"] != "SRC-OUTCOMES"
+        ]
+    return b, prof, ""

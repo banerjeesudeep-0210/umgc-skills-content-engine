@@ -247,14 +247,15 @@ REPORTS = [
 ]
 
 
-def report_rows(s, pid, key):
+def report_rows(s, pid, key, st=None):
     from .db import Program
 
     p = s.get(Program, pid)
     rel = p.release_version or "1.0"
     m = get_record(s, pid, "metrics", rel)
     m = m.data if m else {}
-    st = list(s.execute(select(Statement).where(Statement.program_id == pid)).scalars())
+    if st is None:  # callers that render several reports pass the statements once
+        st = list(s.execute(select(Statement).where(Statement.program_id == pid)).scalars())
     if key == "progress":
         by = defaultdict(lambda: {"modules": 0, "minutes": 0.0, "program": "no"})
         exp = 0

@@ -1,0 +1,9 @@
+{% from "method/_m.html" import st %}
+{% set bl = mv.bl %}
+<p class="lead">Bloom leveling across the Course. The highest level assessed should rise (or hold) week by week, and the capstone should reach the highest level any course outcome asks for. Suggestions only: faculty decide.</p>
+<div>{{ st(bl.ok) }} <span class="muted">Top outcome level: {{ bl.top or 'unclear' }}; capstone level: {{ bl.cap_level or 'no capstone' }}</span></div>
+{% for sgg in bl.suggestions %}<div class="card tint mt">{{ sgg }} <a href="/p/{{ p.id }}/design?tab=objectives">Objectives grid</a></div>{% endfor %}
+<div class="tablewrap mt"><table><thead><tr><th>Week</th>{% for l in bl.order %}<th>{{ l }}</th>{% endfor %}<th>Highest</th></tr></thead><tbody>
+{% for w in bl.weeks %}<tr><td>{{ w.c.name }}</td>{% for l in bl.order %}<td>{% if l in w.levels %}<span class="pill {{ 'ok' if l == w.max else 'soft' }}">{{ loop.index }}</span>{% endif %}</td>{% endfor %}<td>{{ w.max or 'none' }}{% if w.c.course_id in bl.dips %} <span class="pill warn">dip</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<h3 class="mt">Course outcomes</h3><table><thead><tr><th>Outcome</th><th>Verb</th><th>Level</th></tr></thead><tbody>{% for o in bl.outcomes %}<tr><td>CO{{ o.n }} {{ o.text }}</td><td>{{ o.verb }}</td><td>{{ o.bloom }}</td></tr>{% endfor %}</tbody></table>

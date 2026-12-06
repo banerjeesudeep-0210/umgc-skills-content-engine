@@ -132,7 +132,15 @@ def run(program_id: int, payload: dict):
     feedback = [f for f in a.get("feedback", []) if f.get("revision") == rev]
 
     content, ai = None, "Template-drafted (mock mode)"
-    if llm.available():
+    with session() as s:
+        reuse = get_record(s, program_id, "reuse", key)
+        if reuse and rev == 1 and not feedback:  # pulled from the library at design time: start from that content
+            from ..library import source_content
+
+            content, _, srev = source_content(s, reuse.data["source_program"], reuse.data["source_ref"], reuse.data.get("kind", "Module"))
+            if content:
+                ai = f"Reused from {reuse.data['source_program_name']} {reuse.data['source_asset']} r{srev} ({reuse.data['mode']})"
+    if content is None and llm.available():
         content = _llm_draft(program_id, a, brief, skills, objectives, feedback)
         ai = "AI-drafted" if content else ai
     if not content:

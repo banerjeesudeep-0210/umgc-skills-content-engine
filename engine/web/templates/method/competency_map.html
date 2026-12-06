@@ -1,0 +1,4 @@
+<p class="lead">Task, competency, Lightcast skill and performance criterion in one line each, with the assessments that measure the skill. This is the map the clock-hour map, the Crosswalk and the credential alignment read.</p>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>Competency</th><th>Lightcast skill</th><th>Performance criterion</th><th>Assessed in</th></tr></thead><tbody>
+{% for r in mv.rows %}<tr><td><span class="muted small">{{ r.task.task_id }}</span> {{ r.task.statement }}</td><td>{{ r.competency }}</td><td>{{ r.skill.lightcast_skill_name or r.skill.name }}<div class="muted small">{{ r.skill.lightcast_skill_id }}</div></td><td>{{ r.criterion }}</td><td>{{ r.assessed_in|join(', ') or 'not assessed' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Fills when the skills map exists.</td></tr>{% endfor %}</tbody></table></div>

@@ -1,21 +1,119 @@
 {% extends "base.html" %}
 {% block body %}
-{% if tab == 'dashboard' %}
-{% if not m %}<div class="card tint">Measurement starts when the first release is live and learner data arrives.</div>{% else %}
-<p class="muted">Release {{ m.release }} | {{ m.statements }} xAPI statements | simulated cohort until the client learners arrive</p>
-<div class="band">
-  <div><div class="v">{{ m.completion.within_150_pct }}%</div><div class="l">completed within 150 percent of expected time (target {{ m.completion.target_150_pct }}%)</div></div>
-  <div><div class="v">{{ m.completion.within_100_pct }}%</div><div class="l">within 100 percent</div></div>
-  <div><div class="v">{{ m.completion.completed_pct }}%</div><div class="l">completed at any pace</div></div>
-  <div><div class="v">{{ m.completion.expected_hours }}</div><div class="l">expected hours</div></div>
+{% macro hot(x) %}<div class="evid" style="align-items:flex-start"><span style="color:inherit;flex:1"><span class="dot {{ '' if x.health == 'issue' else ('ring' if x.health == 'watch' else 'gray') }}"></span><a href="/p/{{ p.id }}/insights?tab=path&node={{ x.id }}"><b style="font-weight:600">{{ x.id }}</b> {{ x.title }}</a><div class="muted" style="margin-left:14px">{{ x.signals|join('; ') }}</div></span><span class="pill {{ 'bad' if x.confidence == 'High' else ('warn' if x.health != 'learner' else 'soft') }}">{{ x.confidence }}{{ ' confidence' if x.confidence in ('High','Medium','Low') }}</span></div>{% endmacro %}
+{% if not an and tab in ('dashboard','course','path','learners') %}<div class="card tint">Measurement starts when the first release is live and learner data arrives.</div>
+
+{% elif tab == 'dashboard' %}
+<p class="muted">Release {{ m.release }} | {{ m.statements }} xAPI statements | {{ an.learners }} learners | simulated cohort until the client's learners arrive</p>
+<div class="kpis">
+  <div><div class="k">Completed within 100% of time</div><div class="v">{{ m.completion.within_100_pct }}%</div><div class="l">{{ m.completion.expected_hours }} expected hours</div></div>
+  <div class="strong"><div class="k">Completed within 150% of time</div><div class="v">{{ m.completion.within_150_pct }}%</div><div class="l">Target {{ m.completion.target_150_pct }}% | {{ 'met' if m.completion.within_150_pct >= m.completion.target_150_pct else 'not met' }}</div></div>
+  <div><div class="k">Completed at any pace</div><div class="v">{{ m.completion.completed_pct }}%</div><div class="l">of {{ an.learners }} learners</div></div>
+  <div><div class="k">Likely content issues</div><div class="v">{{ an.summary.issues }}</div><div class="l"><a href="?tab=path">See them on the learning path</a></div></div>
+</div>
+<div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+  <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Week by week: passed, failed, not attempted</h2>
+    <div class="legend"><span><i class="sw-pass"></i>Passed</span><span><i class="sw-fail"></i>Failed</span><span><i class="sw-none"></i>Not attempted</span><span><i style="border-top:2px dashed #1B1924;height:0;width:14px;border-radius:0"></i>{{ m.completion.target_150_pct }}% target</span></div></div>
+    {{ chart_weeks }}
+    {% if an.spike_week %}<p class="muted">Week {{ an.spike_week }} has the most failures ({{ an.weeks[an.spike_week - 1].failed }}). <a href="?tab=course&course={{ an.weeks[an.spike_week - 1].course_id }}">Open the Week {{ an.spike_week }} drill-down</a>.</p>{% endif %}
+  </div>
+  <div class="card"><h2 style="margin-top:0">Path to completion</h2>
+    {% for f in an.funnel %}<div style="margin-bottom:9px"><div class="row" style="font-size:12px;margin-bottom:3px"><span style="flex:1">{{ f.label }}</span><b>{{ f.n }}</b> <span class="muted">{{ f.pct }}%</span></div><div class="bar"><span style="width:{{ f.pct }}%"></span></div></div>{% endfor %}
+  </div>
+</div>
+<div class="grid2 mt">
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">Likely content issues</h2><a href="?tab=path" class="muted">Learning path</a></div>
+    {% for x in an.flagged[:4] %}{{ hot(x) }}{% else %}<p class="muted">No Module or knowledge check shows more than one signal.</p>{% endfor %}
+    <p class="muted mt">A flag shows where problems cluster, not proof of the cause. A subject matter expert reviews before any change.</p></div>
+  <div class="card"><h2 style="margin-top:0">Completion by group</h2><p class="muted">Aggregate only, groups under 10 hidden. Never used to flag a learner.</p>
+    {% if demo %}{% set d = demo[0] %}<table><thead><tr><th>{{ d.attribute }}</th><th class="num">Learners</th><th class="num">Within 150%</th></tr></thead><tbody>{% for r in d.rows %}<tr><td>{{ r.group }}</td><td class="num">{{ r.n }}</td><td class="num">{% if r.suppressed %}<span class="muted">hidden</span>{% else %}{{ r.within_150_pct }}%{% endif %}</td></tr>{% endfor %}</tbody></table><p class="mt"><a href="?tab=demographics">All groups</a></p>{% endif %}</div>
 </div>
 {% if ms|length > 1 %}<h2>Completion within 150 percent, by release</h2><table style="width:auto"><tbody>{% for x in ms %}<tr><td>Release {{ x.release }}</td><td style="width:360px"><div class="bar"><span style="width:{{ x.completion.within_150_pct }}%"></span></div></td><td><b>{{ x.completion.within_150_pct }}%</b></td></tr>{% endfor %}</tbody></table>{% endif %}
-<div class="grid2">
-<div><h2>Module drop-off and time on task</h2><div class="tablewrap" style="max-height:480px"><table><thead><tr><th>Module</th><th class="num">Opened</th><th class="num">Drop-off</th><th class="num">Median min</th><th class="num">Ratio to design</th></tr></thead><tbody>
-{% for x in m.modules %}<tr><td><a href="/p/{{ p.id }}/asset/{{ x.asset }}">{{ x.module_id }}</a> <span class="muted">{{ x.title[:36] }}</span></td><td class="num">{{ x.launched }}</td><td class="num {{ 'sev-high' if x.dropoff_pct > config.THRESHOLDS.module_dropoff_pct }}">{{ x.dropoff_pct }}%</td><td class="num">{{ x.median_min }}</td><td class="num {{ 'sev-high' if x.time_ratio and x.time_ratio > config.THRESHOLDS.time_on_task_ratio_high }}">{{ x.time_ratio }}</td></tr>{% endfor %}</tbody></table></div></div>
-<div><h2>Assessments</h2><table><thead><tr><th>Assessment</th><th class="num">n</th><th class="num">Mean</th><th class="num">Pass rate</th></tr></thead><tbody>{% for a in m.assessments %}<tr><td>{{ a.asset }}</td><td class="num">{{ a.n }}</td><td class="num">{{ a.mean }}</td><td class="num">{{ a.pass_rate_pct }}%</td></tr>{% endfor %}</tbody></table>
-<h2>Tutor topics</h2><table><thead><tr><th>Topic</th><th>Module</th><th class="num">Questions</th></tr></thead><tbody>{% for t in m.tutor_clusters[:10] %}<tr><td>{{ t.topic }}</td><td>{{ t.asset }}</td><td class="num">{{ t.questions }}</td></tr>{% endfor %}</tbody></table></div>
+
+{% elif tab == 'course' %}
+<nav class="seg" aria-label="Course">{% for w in an.weeks %}<a href="?tab=course&course={{ w.course_id }}" {% if w.course_id == course_id %}aria-current="true"{% endif %}>Week {{ w.week }}</a>{% endfor %}</nav>
+{% if course %}
+<h2>{{ course.name }}</h2>
+<div class="split">
+<div>
+  <div class="kpis">
+    <div><div class="k">{{ course.kc or 'Course' }} pass rate</div><div class="v">{{ course.kc_pass_pct }}%</div><div class="l">of learners who attempted</div></div>
+    <div><div class="k">Learners lost in this Course</div><div class="v">{{ course.lost }}</div><div class="l">stopped at one of its Modules</div></div>
+    <div class="strong"><div class="k">Flagged Modules</div><div class="v">{{ course.modules|selectattr('health','equalto','issue')|list|length }}</div><div class="l">likely content issues</div></div>
+  </div>
+  <div class="box"><div style="padding:12px 14px 6px" class="row"><h3 style="margin:0;flex:1">Modules: reached and completed</h3><span class="legend"><span><i style="background:#D2C1FF"></i>Reached</span><span><i class="sw-pass"></i>Completed</span></span></div>
+  <table><thead><tr><th>Module</th><th>Title</th><th style="width:220px">Completed of reached</th><th class="num">Drop-off</th><th class="num">Time vs design</th><th class="num">Tutor questions</th></tr></thead><tbody>
+  {% for x in course.modules %}<tr {% if x.health == 'issue' %}class="sel"{% endif %}><td><a href="?tab=path&node={{ x.id }}">{{ x.id }}</a></td><td>{{ x.title }}</td>
+  <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="width:120px"><span class="reach" style="width:{{ (100 * x.reached / an.learners)|round }}%"></span><span style="width:{{ (100 * x.completed / an.learners)|round }}%"></span></div><span class="muted">{{ x.completed }} of {{ x.reached }}</span></div></td>
+  <td class="num">{% if x.dropoff_pct > config.THRESHOLDS.module_dropoff_pct %}<span class="pill bad">{{ x.dropoff_pct }}%</span>{% else %}{{ x.dropoff_pct }}%{% endif %}</td>
+  <td class="num">{% if x.time_ratio and x.time_ratio > config.THRESHOLDS.time_on_task_ratio_high %}<b>{{ x.time_ratio }}x</b>{% else %}{{ x.time_ratio }}{{ 'x' if x.time_ratio }}{% endif %}</td><td class="num">{{ x.asked }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if course.questions %}<div class="box mt"><div style="padding:12px 14px 6px"><h3 style="margin:0">{{ course.kc }}: question analysis</h3><p class="muted" style="margin:2px 0 0">Discrimination under 0.20 means strong and weak learners score alike: the question, not the learner, is the likely problem.</p></div>
+  <table><thead><tr><th>Question</th><th>Skill</th><th class="num">Correct</th><th class="num">Discrimination</th><th>Reading</th></tr></thead><tbody>
+  {% for i in course.questions %}{% set weak = i.discrimination is not none and i.discrimination < 0.2 %}<tr><td>{{ i.item_id }}</td><td>{{ i.skill_id or '' }}</td><td class="num">{{ (i.p_value * 100)|round|int }}%</td><td class="num">{% if weak %}<b>{{ i.discrimination }}</b>{% else %}{{ i.discrimination if i.discrimination is not none else 'n/a' }}{% endif %}</td>
+  <td>{% if weak and i.p_value < 0.65 %}<span class="pill bad">Likely flawed item</span>{% elif i.p_value < 0.5 %}<span class="muted">Hard skill, item works</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div>
+<aside class="card">
+  <h3 class="aside-h">Skill mastery in this Course</h3>
+  {% for k in course.mastery %}<div class="evid"><span>{{ k.skill_id }} {{ k.name }}</span><span>{{ k.mastered_pct if k.mastered_pct is not none else 'n/a' }}{{ '%' if k.mastered_pct is not none }} mastered</span></div>{% endfor %}
+  <p class="muted mt">Mastered means 80 percent or more correct on at least 3 questions tagged to the skill.</p>
+  {% set fl = course.modules|selectattr('health','equalto','issue')|list %}
+  {% if fl %}<h3 class="aside-h mt">Why {{ fl[0].id }} looks like content</h3>{% for sgn in fl[0].signals %}<div class="evid"><span style="color:inherit">{{ sgn }}</span></div>{% endfor %}
+  <div class="ai mt">{{ fl[0].signals|length }} signals agree. Confidence: <b>{{ fl[0].confidence|lower }}</b>.</div>
+  <a class="btn mt" href="/p/{{ p.id }}/improve?tab=tickets" style="width:100%;justify-content:center">Open the improvement ticket</a>{% endif %}
+</aside>
 </div>{% endif %}
+
+{% elif tab == 'path' %}
+<div class="split">
+<div class="card">
+  <h2 style="margin:0 0 6px">Learning path health</h2>
+  <div class="legend" style="margin-bottom:8px"><span><span class="dot" style="background:#ECE5FF;border:1.5px solid #6B3FD9"></span>Healthy</span><span><span class="dot" style="background:#9373EA"></span>Watch</span><span><span class="dot" style="background:#2B0785;box-shadow:0 0 0 3px #D2C1FF"></span>Likely content issue</span><span><span class="dot" style="background:#fff;border:2px dashed #8A8796"></span>Learner-driven</span><span>Circle = Module | square = knowledge check</span></div>
+  {{ chart_path }}
+  <p class="muted">Select a node, or use the list. The line shows learners still active at the end of each week.</p>
+</div>
+<aside class="card">
+  <h3 class="aside-h">Flagged nodes</h3>
+  {% for x in an.flagged %}<a class="btn sec small" style="width:100%;justify-content:flex-start;margin-bottom:6px;{% if sel and sel.id == x.id %}border-color:#4404BF;background:#FBFAFF{% endif %}" href="?tab=path&node={{ x.id }}"><span><b style="font-weight:600">{{ x.id }} {{ x.title[:30] }}</b><br><span class="muted">{{ {'issue':'Likely content issue','watch':'Watch','learner':'Learner-driven'}[x.health] }} | {{ x.confidence }}</span></span></a>{% else %}<p class="muted">Nothing flagged.</p>{% endfor %}
+  {% if sel %}<div class="mt"><div class="muted">{{ {'issue':'Likely content issue','watch':'Watch','learner':'Learner-driven, not content','ok':'Healthy'}[sel.health] }}{% if sel.confidence and sel.health != 'learner' %} | {{ sel.confidence|lower }} confidence{% endif %}</div>
+  <h3 style="margin:2px 0 8px">{{ sel.id }} {{ sel.title }}</h3>
+  {% if sel.kind == 'module' %}<div class="evid"><span>Drop-off</span><span>{{ sel.dropoff_pct }}%</span></div><div class="evid"><span>Time vs design</span><span>{{ sel.time_ratio }}x</span></div><div class="evid"><span>Tutor questions</span><span>{{ sel.asked }}</span></div>
+  {% else %}<div class="evid"><span>Attempted</span><span>{{ sel.attempted }}</span></div><div class="evid"><span>Below the pass mark</span><span>{{ sel.failed }}</span></div><div class="evid"><span>Top half pass rate</span><span>{{ sel.top_half_pass_pct }}%</span></div>{% endif %}
+  <div class="evid"><span>Skills</span><span>{{ sel.skills|join(', ') }}</span></div>
+  <div class="ai mt">{% if sel.signals %}{{ sel.signals|join('. ') }}.{% else %}No signals. Nothing to do.{% endif %}</div>
+  {% if sel.health == 'issue' or sel.health == 'watch' %}<a class="btn mt" href="/p/{{ p.id }}/improve?tab=tickets" style="width:100%;justify-content:center">Open improvement tickets</a>{% elif sel.health == 'learner' %}<a class="btn sec mt" href="?tab=learners&status=Stopped" style="width:100%;justify-content:center">See learners who need outreach</a>{% endif %}</div>{% endif %}
+</aside>
+</div>
+
+{% elif tab == 'learners' %}
+{% if learner %}
+<p><a href="?tab=learners">All learners</a></p>
+<div class="row"><h2 style="margin:0">{{ learner.learner }}</h2><span class="pill {{ 'ok' if learner.status == 'Completed' else 'warn' }}">{{ learner.status }}</span></div>
+<div class="kpis mt">
+  <div><div class="k">Progress</div><div class="v">{{ learner.progress }}%</div><div class="l">{{ graph.completed }} of {{ graph.modules }} Modules</div></div>
+  <div><div class="k">Average knowledge check score</div><div class="v">{{ learner.avg_score if learner.avg_score is not none else 'n/a' }}{{ '%' if learner.avg_score is not none }}</div><div class="l">pass mark 70%</div></div>
+  <div><div class="k">Time on task</div><div class="v">{{ learner.hours }} h</div><div class="l">expected {{ (an.expected_min / 60)|round(1) }} h</div></div>
+  <div><div class="k">Study assistant</div><div class="v">{{ learner.asked }}</div><div class="l">questions asked</div></div>
+</div>
+<div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Knowledge graph</h2>
+  <div class="legend"><span><i style="background:#4404BF"></i>Mastered</span><span><i style="background:#ECE5FF;border:1.5px solid #6B3FD9"></i>Developing</span><span><i style="border:2px dashed #4404BF"></i>Not yet</span><span><i style="background:#F8F7FA;border:1.5px solid #8A8796"></i>Too little evidence or not started</span><span>Arrow = prerequisite</span></div></div>
+  {{ chart_graph }}
+  <p class="muted">A skill state shows only after 3 or more questions tagged to it. "2 of 4" = correct answers on those questions.</p></div>
+<div class="grid2 mt">
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">Knowledge check scores</h2><span class="muted">Bar: learner | dot: cohort average</span></div>{{ chart_scores }}</div>
+  <div class="card"><h2 style="margin-top:0">Signals and suggested next steps</h2>
+    {% for f in learner.flags %}<div class="evid"><span style="color:inherit">{{ f }}</span></div>{% else %}<p class="muted">No risk signals.</p>{% endfor %}
+    {% if graph.weakest %}<div class="ai mt"><b>AI suggestion, advisor decides.</b> Point the learner to the Module that teaches {{ graph.weakest }} before the next attempt.</div>{% endif %}
+    <p class="muted mt">Visible to the learner, their advisor and program leads. Demographics are not used.</p></div>
+</div>
+{% else %}
+<div class="row" style="margin-bottom:12px">
+  <nav class="seg" aria-label="Status">{% for k, l in [('', 'All ' ~ an.roster|length), ('Completed', 'Completed'), ('Completed late', 'Completed late'), ('Stopped', 'Stopped')] %}<a href="?tab=learners{{ '&status=' ~ k if k }}" {% if status == k %}aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+  <span class="muted right">Flags come from activity and scores only, never demographics.</span>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Learner</th><th>Status</th><th style="width:170px">Progress</th><th class="num">Average score</th><th class="num">Hours</th><th>Why flagged</th></tr></thead><tbody>
+{% for r in roster %}<tr><td><a href="?tab=learners&learner={{ r.learner }}">{{ r.learner }}</a></td><td><span class="dot {{ '' if r.status == 'Completed' else ('ring' if r.status == 'Stopped' else 'gray') }}"></span>{{ r.status }}</td>
+<td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="width:90px"><span style="width:{{ r.progress }}%"></span></div><span class="muted">{{ r.progress }}%</span></div></td><td class="num">{{ r.avg_score if r.avg_score is not none else '' }}{{ '%' if r.avg_score is not none }}</td><td class="num">{{ r.hours }}</td><td class="muted">{{ r.flags|join('; ') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
 
 {% elif tab == 'reports' %}
 <p class="lead">The eight standard reports. Each downloads as CSV for the client's tools.</p>

@@ -5,46 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% if p %}{{ p.name }} | {% endif %}{{ config.PRODUCT_NAME }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
 {% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
+{% set ICON = {
+  'programs': 'M3 5h18v14H3zM3 9h18',
+  'portfolio': 'M4 20V11M10 20V5M16 20v-6M2 20h20',
+  'library': 'M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z',
+  'work': 'M9 11l3 3 8-8M20 12v7H4V5h11',
+  'governance': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  'admin': 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4'} %}
+{% macro rail_item(key, label, href) %}<a class="ri" href="{{ href }}" {% if section == key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ICON[key] }}"/></svg>{{ label }}</a>{% endmacro %}
 <div class="shell">
-<aside class="side" aria-label="Navigation">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true">M</span><span>{{ config.PRODUCT_NAME }}<small>by {{ config.COMPANY_NAME }}</small></span></a>
-  <nav aria-label="Workspace" class="nav">
-    <div class="navhead">Workspace</div>
-    <a href="/" {% if section == 'programs' %}aria-current="page"{% endif %}>Programs</a>
-    <a href="/work" {% if section == 'work' %}aria-current="page"{% endif %}>My work</a>
-    <a href="/governance" {% if section == 'governance' %}aria-current="page"{% endif %}>AI governance</a>
-    {% if can('users.manage') %}<a href="/admin" {% if section == 'admin' %}aria-current="page"{% endif %}>Admin</a>{% endif %}
-  </nav>
-  {% if p %}
-  <nav aria-label="Program" class="nav prog">
-    <div class="navhead">Program</div>
-    <a class="pname" href="/p/{{ p.id }}">{{ p.name }}</a>
-    {% for key, label, path, n in sections %}
-      {% set done = n and (stage_idx + 1 > n or p.release_version and n <= 5) %}
-      {% set cur = n and (stage_idx + 1 == n or (n == 4 and stage_idx == 4)) and not (p.release_version and n <= 5) %}
-      <a href="/p/{{ p.id }}{{ path }}" {% if section == key %}aria-current="page"{% endif %} class="{{ 'done' if done }} {{ 'cur' if cur }}">
-        <span class="step" aria-hidden="true">{{ n if n else '' }}</span><span class="lbl">{{ label }}</span>
-        {% if key == 'overview' and pending_client %}<span class="badge" aria-label="{{ pending_client }} client decisions waiting">{{ pending_client }}</span>{% endif %}
-        {% if key == 'develop' and pending_val %}<span class="badge" aria-label="{{ pending_val }} validation decisions waiting">{{ pending_val }}</span>{% endif %}
-        {% if key == 'improve' and tickets_open %}<span class="badge" aria-label="{{ tickets_open }} tickets waiting">{{ tickets_open }}</span>{% endif %}
-      </a>
-    {% endfor %}
-  </nav>
-  {% endif %}
-  <div class="sidefoot">
-    <span>Lightcast <b>{{ 'live' if config.LIGHTCAST_LIVE else 'mock' }}</b></span>
-    <span>Claude <b>{{ 'live' if config.LLM_LIVE else 'mock' }}</b></span>
-  </div>
-</aside>
+<nav class="rail" aria-label="Workspace">
+  <a class="logo" href="/" title="{{ config.PRODUCT_NAME }} by {{ config.COMPANY_NAME }}"><span aria-hidden="true">M</span><span class="sr-only">{{ config.PRODUCT_NAME }} home</span></a>
+  {{ rail_item('programs', 'Programs', '/') }}
+  {{ rail_item('portfolio', 'Portfolio', '/portfolio') }}
+  {{ rail_item('library', 'Library', '/library') }}
+  {{ rail_item('work', 'My work', '/work') }}
+  {{ rail_item('governance', 'AI', '/governance') }}
+  {% if can('users.manage') %}{{ rail_item('admin', 'Admin', '/admin') }}{% endif %}
+  <div class="rfoot"><span>Lightcast<br><b>{{ 'live' if config.LIGHTCAST_LIVE else 'mock' }}</b></span><span>Claude<br><b>{{ 'live' if config.LLM_LIVE else 'mock' }}</b></span></div>
+</nav>
+{% if p %}
+<nav class="pmenu" aria-label="Program">
+  <div class="ptitle"><a href="/p/{{ p.id }}">{{ p.name }}</a><small>{{ profile.ui.track }} | {{ profile.short }} | {{ dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage }}{% if p.release_version %} | release {{ p.release_version }}{% endif %}</small></div>
+  {% set ns = namespace(g='') %}
+  {% for key, label, path, n in sections %}
+    {% if groups and groups[key] != ns.g %}{% set ns.g = groups[key] %}<div class="grp">{{ ns.g }}</div>{% endif %}
+    {% set done = n and (stage_idx + 1 > n or p.release_version and n <= 5) %}
+    {% set cur = n and (stage_idx + 1 == n or (n == 4 and stage_idx == 4)) and not (p.release_version and n <= 5) %}
+    <a class="mi {{ 'done' if done }} {{ 'cur' if cur }}" href="/p/{{ p.id }}{{ path }}" {% if section == key %}aria-current="page"{% endif %}>
+      {% if n %}<span class="step" aria-hidden="true">{{ n }}</span>{% else %}<span class="nostep" aria-hidden="true"></span>{% endif %}<span class="lbl">{{ label }}</span>
+      {% if key == 'overview' and pending_client %}<span class="badge" aria-label="{{ pending_client }} client decisions waiting">{{ pending_client }}</span>{% endif %}
+      {% if key == 'develop' and pending_val %}<span class="badge" aria-label="{{ pending_val }} validation decisions waiting">{{ pending_val }}</span>{% endif %}
+      {% if key == 'improve' and tickets_open %}<span class="badge" aria-label="{{ tickets_open }} tickets waiting">{{ tickets_open }}</span>{% endif %}
+    </a>
+  {% endfor %}
+</nav>
+{% endif %}
 <div class="body">
   <header class="topbar">
-    <div class="crumbs">{% block crumbs %}{% if p %}<a href="/">Programs</a> <span aria-hidden="true">/</span> <a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %} <span aria-hidden="true">/</span> {{ label }}{% endif %}{% endfor %}{% endif %}{% endblock %}</div>
+    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% if p %}<a href="/">Programs</a> <span aria-hidden="true">/</span> <a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %} <span aria-hidden="true">/</span> <span class="here">{{ label }}</span>{% endif %}{% endfor %}{% endif %}{% endblock %}</nav>
     {% if user %}
     <div class="me">
       <span class="avatar" aria-hidden="true">{{ (user.name.split()|map('first')|join(''))[:2]|upper }}</span>
