@@ -5,57 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% if p %}{{ p.name }} | {% endif %}{{ config.PRODUCT_NAME }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
 {% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 {% set ICON = {
-  'programs': 'M3 5h18v14H3zM3 9h18',
-  'portfolio': 'M4 20V11M10 20V5M16 20v-6M2 20h20',
-  'library': 'M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15-3.5 1z',
-  'work': 'M9 11l3 3 8-8M20 12v7H4V5h11',
-  'governance': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
-  'admin': 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4'} %}
-{% macro rail_item(key, label, href) %}<a class="ri" href="{{ href }}" {% if section == key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ICON[key] }}"/></svg>{{ label }}</a>{% endmacro %}
+  'programs': 'M4 5.5h16v13H4zM4 9.5h16M8 5.5v13',
+  'work': 'M5 12.5l4 4 10-10',
+  'portfolio': 'M5 19V12M10 19V6M15 19v-5M20 19V9',
+  'library': 'M5 4.5h4v15H5zM11 4.5h4v15h-4zM17 5.5l3-.8 2.6 14-3 .8z',
+  'governance': 'M12 3.5l7.5 3v5.5c0 4.6-3.2 7.4-7.5 8.5-4.3-1.1-7.5-3.9-7.5-8.5V6.5z',
+  'admin': 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'} %}
+{% macro rail_item(key, label, href) %}<a class="ri" href="{{ href }}" {% if section == key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ICON[key] }}"/></svg><span>{{ label }}</span></a>{% endmacro %}
 <div class="shell">
 <nav class="rail" aria-label="Workspace">
   <a class="logo" href="/" title="{{ config.PRODUCT_NAME }} by {{ config.COMPANY_NAME }}"><span aria-hidden="true">M</span><span class="sr-only">{{ config.PRODUCT_NAME }} home</span></a>
   {{ rail_item('programs', 'Programs', '/') }}
+  {{ rail_item('work', 'My work', '/work') }}
   {{ rail_item('portfolio', 'Portfolio', '/portfolio') }}
   {{ rail_item('library', 'Library', '/library') }}
-  {{ rail_item('work', 'My work', '/work') }}
   {{ rail_item('governance', 'AI', '/governance') }}
   {% if can('users.manage') %}{{ rail_item('admin', 'Admin', '/admin') }}{% endif %}
-  <div class="rfoot"><span>Lightcast<br><b>{{ 'live' if config.LIGHTCAST_LIVE else 'mock' }}</b></span><span>Claude<br><b>{{ 'live' if config.LLM_LIVE else 'mock' }}</b></span></div>
+  <div class="rfoot" title="Data and model connections">
+    <span><i class="{{ 'on' if config.LIGHTCAST_LIVE }}"></i>Lightcast</span>
+    <span><i class="{{ 'on' if config.LLM_LIVE }}"></i>Claude</span>
+  </div>
 </nav>
 {% if p %}
+{% set stage_label = dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage %}
 <nav class="pmenu" aria-label="Program">
-  <div class="ptitle"><a href="/p/{{ p.id }}">{{ p.name }}</a><small>{{ profile.ui.track }} | {{ profile.short }} | {{ dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage }}{% if p.release_version %} | release {{ p.release_version }}{% endif %}</small></div>
+  <a class="ptitle" href="/p/{{ p.id }}"><span class="pname">{{ p.name }}</span><span class="pmeta">{{ profile.ui.track }} | {{ profile.short }}</span></a>
+  <div class="pstage" title="Stage {{ stage_idx + 1 }} of {{ STAGES|length }}">
+    <div class="pstage-row"><span>{{ stage_label }}</span><span class="muted">{{ stage_idx + 1 }}/{{ STAGES|length }}</span></div>
+    <span class="pbar"><i style="width:{{ ((stage_idx + 1) / STAGES|length * 100)|round|int }}%"></i></span>
+  </div>
   {% set ns = namespace(g='') %}
   {% for key, label, path, n in sections %}
     {% if groups and groups[key] != ns.g %}{% set ns.g = groups[key] %}<div class="grp">{{ ns.g }}</div>{% endif %}
     {% set done = n and (stage_idx + 1 > n or p.release_version and n <= 5) %}
     {% set cur = n and (stage_idx + 1 == n or (n == 4 and stage_idx == 4)) and not (p.release_version and n <= 5) %}
-    <a class="mi {{ 'done' if done }} {{ 'cur' if cur }}" href="/p/{{ p.id }}{{ path }}" {% if section == key %}aria-current="page"{% endif %}>
-      {% if n %}<span class="step" aria-hidden="true">{{ n }}</span>{% else %}<span class="nostep" aria-hidden="true"></span>{% endif %}<span class="lbl">{{ label }}</span>
-      {% if key == 'overview' and pending_client %}<span class="badge" aria-label="{{ pending_client }} client decisions waiting">{{ pending_client }}</span>{% endif %}
-      {% if key == 'develop' and pending_val %}<span class="badge" aria-label="{{ pending_val }} validation decisions waiting">{{ pending_val }}</span>{% endif %}
-      {% if key == 'improve' and tickets_open %}<span class="badge" aria-label="{{ tickets_open }} tickets waiting">{{ tickets_open }}</span>{% endif %}
+    {% set badge = pending_client if key == 'overview' else (pending_val if key == 'develop' else (tickets_open if key == 'improve' else 0)) %}
+    <a class="mi {{ 'done' if done }} {{ 'cur' if cur }} {{ 'open' if section == key }}" href="/p/{{ p.id }}{{ path }}" {% if section == key and not (tabs and tab) %}aria-current="page"{% endif %}>
+      {% if n %}<span class="step" aria-hidden="true">{% if done %}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{% else %}{{ n }}{% endif %}</span>{% else %}<span class="nostep" aria-hidden="true"></span>{% endif %}<span class="lbl">{{ label }}</span>
+      {% if badge %}<span class="badge" aria-label="{{ badge }} waiting">{{ badge }}</span>{% endif %}
     </a>
+    {% if section == key and tabs %}
+    <div class="sub">
+      {% for g, items in tab_groups %}
+        {% if g %}<div class="sgrp">{{ g }}</div>{% endif %}
+        {% for k, l in items %}<a href="/p/{{ p.id }}{{ path }}?tab={{ k }}" {% if tab == k %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
   {% endfor %}
 </nav>
 {% endif %}
 <div class="body">
   <header class="topbar">
-    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% if p %}<a href="/">Programs</a> <span aria-hidden="true">/</span> <a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %} <span aria-hidden="true">/</span> <span class="here">{{ label }}</span>{% endif %}{% endfor %}{% endif %}{% endblock %}</nav>
+    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% if p %}<a href="/">Programs</a><span class="sep" aria-hidden="true">/</span><a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %}<span class="sep" aria-hidden="true">/</span>{% if tabs and tab %}<a href="/p/{{ p.id }}{{ path }}">{{ label }}</a>{% for k, l in tabs %}{% if k == tab %}<span class="sep" aria-hidden="true">/</span><span class="here">{{ l }}</span>{% endif %}{% endfor %}{% else %}<span class="here">{{ label }}</span>{% endif %}{% endif %}{% endfor %}{% endif %}{% endblock %}</nav>
     {% if user %}
-    <div class="me">
-      <span class="avatar" aria-hidden="true">{{ (user.name.split()|map('first')|join(''))[:2]|upper }}</span>
-      <span><b>{{ user.name }}</b><small>{{ user.role }}</small></span>
-      <a href="/account">Account</a><a href="/logout">Sign out</a>
-    </div>
+    <button type="button" class="jumpbtn" id="jumpbtn" aria-haspopup="dialog" aria-controls="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Jump to a Program or page</span><kbd>Ctrl K</kbd></button>
+    <details class="me">
+      <summary><span class="avatar" aria-hidden="true">{{ (user.name.split()|map('first')|join(''))[:2]|upper }}</span><span class="who"><b>{{ user.name }}</b><small>{{ user.role }}</small></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></summary>
+      <div class="menu"><a href="/account">Account and password</a><a href="/logout">Sign out</a></div>
+    </details>
     {% endif %}
   </header>
   <main id="main" tabindex="-1">
@@ -63,15 +79,19 @@
     {% if err %}<div class="error" role="alert">{{ err }}</div>{% endif %}
     {% if p %}
       <div class="phead">
-        <div>
-          <div class="eyebrow">Program {{ p.id }} | {{ dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage }} | <span class="pill {{ 'warn' if 'await' in p.status else ('ok' if 'live' in p.status else '') }}">{{ p.status }}</span>{% if p.release_version %} | release {{ p.release_version }}{% endif %}{% if jobs_open %} | <span class="pill">{{ jobs_open }} job(s) running</span>{% endif %}{% if jobs_failed %} | <a class="pill bad" href="/p/{{ p.id }}/audit?tab=activity">{{ jobs_failed }} failed</a>{% endif %}</div>
-          <h1>{% block h1 %}{% for key, label, path, n in sections %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
+        <h1>{% block h1 %}{% for key, label, path, n in sections %}{% if key == section %}{{ label }}{% endif %}{% endfor %}{% endblock %}</h1>
+        <div class="pchips">
+          <span class="pill {{ 'warn' if 'await' in p.status else ('ok' if 'live' in p.status else '') }}">{{ p.status }}</span>
+          {% if p.release_version %}<span class="pill soft">Release {{ p.release_version }}</span>{% endif %}
+          {% if jobs_open %}<span class="pill soft"><span class="spin" aria-hidden="true"></span>{{ jobs_open }} job{{ 's' if jobs_open != 1 }} running</span>{% endif %}
+          {% if jobs_failed %}<a class="pill bad" href="/p/{{ p.id }}/audit?tab=activity">{{ jobs_failed }} failed</a>{% endif %}
         </div>
       </div>
       {% if nxt and nxt.text != 'Nothing waiting.' %}
       <div class="next {{ 'yours' if nxt.yours }}" role="region" aria-label="Next step">
         <span class="nlabel">{{ 'Your next step' if nxt.yours else 'Next step' }}</span>
-        <span class="ntext">{{ nxt.text }}{% if nxt.owner %} <span class="muted">Owner: {{ nxt.owner }}</span>{% endif %}</span>
+        <span class="ntext">{{ nxt.text }}</span>
+        {% if nxt.owner %}<span class="nowner">{{ nxt.owner }}</span>{% endif %}
         {% if nxt.href %}<a class="btn small" href="/p/{{ p.id }}{{ nxt.href }}">{{ 'Open' if nxt.yours else 'View' }}</a>{% endif %}
       </div>
       {% endif %}
@@ -85,6 +105,37 @@
   </main>
 </div>
 </div>
+{% if user %}
+<dialog id="jump" class="jump" aria-label="Jump to">
+  <div class="jhead"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="jq" type="text" placeholder="Type a Program, section or page" autocomplete="off" aria-label="Search places" aria-controls="jlist" aria-autocomplete="list"><kbd>Esc</kbd></div>
+  <ul id="jlist" role="listbox" aria-label="Places"></ul>
+  <p class="jfoot muted">Arrow keys to move, Enter to open</p>
+</dialog>
+<script>
+(function(){
+  var d=document.getElementById('jump'),q=document.getElementById('jq'),ul=document.getElementById('jlist'),items=null,shown=[],at=0,pid={{ p.id if p else 'null' }};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function draw(){
+    var t=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean),out=[];
+    for(var i=0;i<(items||[]).length;i++){var it=items[i],hay=(it.t+' '+(it.s||'')+' '+it.g).toLowerCase();
+      if(!t.length){if(it.g==='Workspace'||(pid&&it.h.indexOf('/p/'+pid+'/')===0&&!it.s)||(pid&&it.h==='/p/'+pid))out.push(it);continue}
+      if(t.every(function(w){return hay.indexOf(w)>-1}))out.push(it)}
+    if(pid&&t.length){var mine=function(it){return it.h.indexOf('/p/'+pid+'/')===0||it.h==='/p/'+pid};out=out.filter(mine).concat(out.filter(function(it){return !mine(it)}))}
+    out=out.slice(0,40);shown=out;at=Math.min(at,Math.max(0,out.length-1));
+    ul.innerHTML=out.length?out.map(function(it,i){return '<li role="option" id="jo'+i+'" aria-selected="'+(i===at)+'"><a href="'+esc(it.h)+'"><b>'+esc(it.t)+'</b><span>'+esc(it.s?it.g+' / '+it.s:it.g)+'</span></a></li>'}).join(''):'<li class="none">No place matches. Try a Program name or a page such as Crosswalk.</li>';
+    q.setAttribute('aria-activedescendant',out.length?'jo'+at:'');
+  }
+  function open(){if(!d.open){d.showModal();q.value='';at=0;draw();q.focus();if(!items){fetch('/jump').then(function(r){return r.json()}).then(function(j){items=j;draw()}).catch(function(){ul.innerHTML='<li class="none">Places could not load. Reload the page and try again.</li>'})}}}
+  document.getElementById('jumpbtn').addEventListener('click',open);
+  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}});
+  q.addEventListener('input',function(){at=0;draw()});
+  q.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){at=Math.min(at+1,shown.length-1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){at=Math.max(at-1,0);draw();e.preventDefault()}else if(e.key==='Enter'&&shown[at]){location.href=shown[at].h}else if(e.key==='Escape'){e.preventDefault();d.close()}});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+  document.addEventListener('click',function(e){document.querySelectorAll('details.me[open]').forEach(function(m){if(!m.contains(e.target))m.open=false})});
+})();
+</script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

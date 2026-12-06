@@ -1,9 +1,19 @@
 {% extends "base.html" %}
+{% block crumbs %}<span class="here">My work</span>{% endblock %}
 {% block body %}
-<h1>My work</h1>
-<p class="lead">Decisions your role makes, assets assigned to you, comments that mention you, and deliverables waiting for your acceptance, across every Program.</p>
-{% if not rows %}<div class="card tint">Nothing waiting for you right now.</div>{% else %}
-<table><thead><tr><th>Type</th><th>Program</th><th>Item</th><th></th></tr></thead><tbody>
-{% for r in rows %}<tr><td><span class="pill {{ 'ok' if r.kind in ('Decision','Acceptance') else 'soft' }}">{{ r.kind }}</span></td><td>{{ r.p.name }}</td><td>{{ r.text }}</td><td><a class="btn small" href="{{ r.href }}">Open</a></td></tr>{% endfor %}
-</tbody></table>{% endif %}
+<div class="head-row"><h1>My work</h1>{% if rows %}<span class="badge">{{ rows|length }}</span>{% endif %}</div>
+<p class="lead">Everything waiting on you across every Program, most urgent first.</p>
+{% if not rows %}
+<div class="queue"><div class="qempty">Nothing needs you right now. Decisions your role makes, assets assigned to you, comments that mention you and deliverables awaiting your acceptance appear here.</div></div>
+{% else %}
+{% if groups|length > 1 %}<nav class="seg" aria-label="Jump to a kind of work" style="margin-bottom:18px">{% for k, rs in groups %}<a href="#w-{{ loop.index }}">{{ k }} <span class="muted">{{ rs|length }}</span></a>{% endfor %}</nav>{% endif %}
+{% for k, rs in groups %}
+<section class="queue" id="w-{{ loop.index }}" aria-labelledby="wh-{{ loop.index }}">
+  <div class="queue-h"><h2 id="wh-{{ loop.index }}">{{ k }}{{ 's' if k in ('Decision','Mention','Ticket','Acceptance') and rs|length != 1 }}</h2><span class="muted">{{ rs|length }}</span></div>
+  {% for r in rs %}
+  <a class="qrow" href="{{ r.href }}"><span class="qp">{{ r.p.name }}</span><span class="qt">{{ r.text }}</span><span class="go">Open</span></a>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endif %}
 {% endblock %}

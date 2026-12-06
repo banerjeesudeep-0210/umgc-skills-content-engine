@@ -48,7 +48,7 @@
   <table><thead><tr><th>Gate</th><th>Status</th><th>Decided by</th></tr></thead><tbody>
   {% for g in gates if ':' not in g.gate_key %}<tr><td>{{ g.label }}</td><td><span class="pill {{ 'ok' if g.status=='approved' else ('warn' if g.status=='pending' else 'bad') }}">{{ g.status }}</span></td><td class="muted">{{ g.decided_by or g.owner_role }}</td></tr>{% else %}<tr><td colspan="3" class="muted">Gates open as the work reaches them.</td></tr>{% endfor %}</tbody></table>
   <h2>Recent activity</h2>
-  <table><tbody>{% for e in events %}<tr><td class="muted" style="white-space:nowrap">{{ e.at.strftime('%m-%d %H:%M') }}</td><td>{{ e.actor }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table>
+  <table><tbody>{% for e in events[:8] %}<tr><td class="muted" style="white-space:nowrap">{{ e.at.strftime('%m-%d %H:%M') }}</td><td>{{ e.actor }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table>
   <p><a href="/p/{{ p.id }}/audit">Full activity log</a></p>
 </div>
 </div>

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy import func, select
 
 from ... import analytics, auth, governance, library, methodology, rbac
@@ -38,7 +38,8 @@ def home(request: Request):
                     "val": s.query(Gate).filter(Gate.program_id == p.id, Gate.status == "pending", Gate.kind == "validation").count(),
                 }
             )
-    return page(request, "home.html", section="programs", rows=rows)
+    queue = work_rows(U(request))
+    return page(request, "home.html", section="programs", rows=rows, queue=queue[:5], queue_n=len(queue))
 
 
 @router.get("/programs/new", response_class=HTMLResponse)
@@ -79,9 +80,11 @@ async def new_submit(request: Request):
     return back(f"/p/{pid}", msg="Program created. Add sources in Skills Studio; workers are drafting the skills map.")
 
 
-@router.get("/work", response_class=HTMLResponse)
-def my_work(request: Request):
-    u = U(request)
+WORK_ORDER = ["Decision", "Acceptance", "Returned to you", "Assigned", "Mention", "Ticket"]
+
+
+def work_rows(u):
+    """Everything waiting on this person across every Program they can see, most urgent kind first."""
     rows = []
     first = u.name.split(" ")[0].lower()
     with session() as s:
@@ -113,7 +116,40 @@ def my_work(request: Request):
                         rows.append(
                             {"kind": "Acceptance", "p": p, "text": f"{d['code']} {d['name']} (due {d['rounds'][-1]['due']})", "href": f"/p/{p.id}/quality?tab=deliverables"}
                         )
-    return page(request, "work.html", section="work", rows=rows)
+    rows.sort(key=lambda r: WORK_ORDER.index(r["kind"]) if r["kind"] in WORK_ORDER else 99)
+    return rows
+
+
+@router.get("/work", response_class=HTMLResponse)
+def my_work(request: Request):
+    rows = work_rows(U(request))
+    groups = [(k, [r for r in rows if r["kind"] == k]) for k in WORK_ORDER]
+    return page(request, "work.html", section="work", rows=rows, groups=[(k, rs) for k, rs in groups if rs])
+
+
+@router.get("/jump")
+def jump(request: Request):
+    """Every place a person can go, for the Jump to search: workspace pages, then each visible Program's sections and pages."""
+    from ..core import SECTIONS, section_tabs
+
+    u = U(request)
+    out = [{"t": "Programs", "g": "Workspace", "h": "/"}, {"t": "My work", "g": "Workspace", "h": "/work"}]
+    out += [{"t": "Portfolio", "g": "Workspace", "h": "/portfolio"}, {"t": "Library", "g": "Workspace", "h": "/library"}]
+    out += [{"t": "AI governance", "g": "Workspace", "h": "/governance"}, {"t": "Account", "g": "Workspace", "h": "/account"}]
+    if can(request, "users.manage"):
+        out.append({"t": "Admin", "g": "Workspace", "h": "/admin"})
+    vis = visible_program_ids(u)
+    with session() as s:
+        for p in s.execute(select(Program).order_by(Program.id.desc())).scalars():
+            if vis is not None and p.id not in vis:
+                continue
+            prof = methodology.definition(s, p)
+            for key, label, path, _n in SECTIONS:
+                sl = methodology.section_label(prof, key, label)
+                out.append({"t": sl, "g": p.name, "h": f"/p/{p.id}{path}"})
+                for k, tl in section_tabs(key, prof):
+                    out.append({"t": tl, "g": p.name, "s": sl, "h": f"/p/{p.id}{path}?tab={k}"})
+    return JSONResponse(out)
 
 
 @router.get("/portfolio", response_class=HTMLResponse)

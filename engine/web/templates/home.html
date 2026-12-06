@@ -1,19 +1,30 @@
 {% extends "base.html" %}
+{% block crumbs %}<span class="here">Programs</span>{% endblock %}
 {% block body %}
-<div class="row"><h1>Programs</h1>
-  {% if can('program.create') %}<span class="right row"><form method="post" action="/programs/sample"><button class="sec">Start the 8-week sample Program</button></form><a class="btn" href="/programs/new">New Program</a></span>{% endif %}</div>
-<p class="lead">Each Program is one Statement of Work: set it up, build the skills map, design, develop, assure quality, release, then measure and improve for 12 months.</p>
+<div class="head-row"><h1>Programs</h1>
+  {% if can('program.create') %}<span class="right row"><form method="post" action="/programs/sample"><button class="sec">Start the 8-week sample</button></form><a class="btn" href="/programs/new">New Program</a></span>{% endif %}</div>
+<p class="lead">Each Program is one Statement of Work, from skills map to release and 12 months of improvement.</p>
+
+<section class="queue" aria-labelledby="qh">
+  <div class="queue-h"><h2 id="qh">Waiting on you</h2>{% if queue_n %}<span class="badge">{{ queue_n }}</span>{% endif %}{% if queue_n > queue|length %}<a class="right" href="/work">See all {{ queue_n }}</a>{% elif queue_n %}<a class="right" href="/work">Open My work</a>{% endif %}</div>
+  {% for r in queue %}
+  <a class="qrow" href="{{ r.href }}"><span class="pill {{ 'ok' if r.kind in ('Decision','Acceptance') else 'soft' }}">{{ r.kind }}</span><span><span class="qt">{{ r.text }}</span><span class="qp">{{ r.p.name }}</span></span><span class="go">Open</span></a>
+  {% else %}
+  <div class="qempty">Nothing needs you right now. Decisions, assignments and mentions appear here the moment they arrive.</div>
+  {% endfor %}
+</section>
+
 {% if not rows %}
-<div class="card tint mt"><h3>No Programs yet</h3><p>{% if can('program.create') %}Start the sample (Cybersecurity Operations Foundations, 8 weeks) to see the full workflow, or create a Program from a Statement of Work.{% else %}A Magic Project Manager or Learning Experience Architect creates Programs. You will see them here.{% endif %}</p></div>
+<div class="card tint"><h3>No Programs yet</h3><p>{% if can('program.create') %}Start the sample (Cybersecurity Operations Foundations, 8 weeks) to see the full workflow, or create a Program from a Statement of Work.{% else %}A Magic Project Manager or Learning Experience Architect creates Programs. You will see them here.{% endif %}</p></div>
 {% else %}
-<div class="tablewrap mt" style="max-height:none"><table>
-<thead><tr><th>Program</th><th>Duration</th><th>Stage</th><th>Next step</th><th>Waiting on client</th><th>Validation decisions</th><th>Next milestone</th></tr></thead>
-<tbody>{% for r in rows %}{% set p = r.p %}
-<tr><td><a href="/p/{{ p.id }}"><b>{{ p.name }}</b></a><div class="muted">Statement of Work {{ r.spec.task_order.number }} | {{ r.spec.program.subject_area or r.spec.program.occupation }}</div></td>
-<td>{{ r.spec.program.duration_weeks }} weeks<div class="muted">{{ r.spec.program.weekly_hours }} h/week, {{ r.spec.program.courses }} Courses</div></td>
-<td>{{ dict(STAGES)[p.stage] }}<div><span class="pill {{ 'warn' if 'await' in p.status else ('ok' if 'live' in p.status else '') }}">{{ p.status }}</span></div></td>
-<td style="max-width:340px">{{ r.nxt.text }}{% if r.nxt.yours %} <span class="pill ok">you</span>{% endif %}</td>
-<td class="num">{{ r.client }}</td><td class="num">{{ r.val }}</td>
-<td>{% if r.next_ms %}{{ r.next_ms.name }}<div class="muted">{{ r.next_ms.due }}</div>{% else %}<span class="muted">All milestones past</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<h2>All Programs <span class="muted">{{ rows|length }}</span></h2>
+<div class="tablewrap" style="max-height:none"><table class="plist">
+<thead><tr><th>Program</th><th>Stage</th><th>Next step</th><th class="num">Open decisions</th><th>Next milestone</th></tr></thead>
+<tbody>{% for r in rows %}{% set p = r.p %}{% set si = stage_index(p.stage) %}
+<tr><td><a class="pname" href="/p/{{ p.id }}">{{ p.name }}</a><span class="muted">SOW {{ r.spec.task_order.number }} | {{ r.spec.program.duration_weeks }} weeks | {{ r.spec.program.courses }} Courses</span></td>
+<td class="nowrap">{{ dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage }}<span class="pbar mini" title="Stage {{ si + 1 }} of {{ STAGES|length }}"><i style="width:{{ ((si + 1) / STAGES|length * 100)|round|int }}%"></i></span></td>
+<td style="max-width:420px">{% if r.nxt.yours %}<span class="pill ok">You</span> {% endif %}{{ r.nxt.text }}</td>
+<td class="num">{% if r.client + r.val %}<b>{{ r.client + r.val }}</b>{% else %}<span class="muted">0</span>{% endif %}</td>
+<td class="nowrap">{% if r.next_ms %}{{ r.next_ms.name }}<span class="muted">{{ r.next_ms.due }}</span>{% else %}<span class="muted">Milestones complete</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% endif %}
 {% endblock %}

@@ -43,6 +43,7 @@ T.env.globals.update(
     LABELS=rbac.LABELS,
     PERMS=rbac.PERMS,
     CRITERIA=quality.CRITERIA,
+    stage_index=lambda st: [k for k, _ in STAGES].index(st) if st in dict(STAGES) else 0,
     AT_TESTS=quality.AT_TESTS,
 )
 
@@ -83,18 +84,46 @@ SECTIONS = [
     ("audit", "Audit", "/audit", None),
 ]
 SECTION_GROUP = {
-    "overview": "Define",
-    "setup": "Define",
-    "skills": "Define",
-    "design": "Design",
-    "develop": "Build",
-    "quality": "Release",
+    "overview": "Plan",
+    "setup": "Plan",
+    "skills": "Make",
+    "design": "Make",
+    "develop": "Make",
+    "quality": "Make",
     "learner": "Run",
     "insights": "Run",
     "improve": "Run",
     "trace": "Evidence",
     "audit": "Evidence",
 }
+
+# Sections with more than five pages show them in named groups in the Program menu, so every page stays one click away
+# without a long flat list. Keys a methodology adds land in the group that names them; anything unnamed joins the last group.
+TAB_GROUPS = {
+    "skills": [("Define", ["outcomes", "cbe", "competencies"]), ("Map", ["sources", "map", "tasks"]), ("Approve", ["validation"])],
+    "design": [
+        ("Structure", ["courses", "modules", "objectives", "assessments"]),
+        ("Method", ["competency_map", "sequence", "alignment", "bloom", "mastery", "equivalency"]),
+        ("Time and interaction", ["timemap", "interaction"]),
+        ("Checks", ["coverage", "reuse", "gate"]),
+    ],
+    "develop": [("Plan", ["outline", "weekly"]), ("Build", ["board", "templates", "credential", "kit", "diagnostics"]), ("Review", ["reviews", "comments", "guides"])],
+    "quality": [("Assure", ["qa", "a11y", "sampling", "gate_check"]), ("Accept and release", ["deliverables", "releases", "catalog"])],
+    "insights": [("Performance", ["dashboard", "course", "path"]), ("Learners and reports", ["learners", "demographics", "reports"])],
+}
+
+
+def grouped_tabs(section, tabs):
+    """[(group label or '', [(key, label), ...]), ...] in the methodology's own order within each group."""
+    spec = TAB_GROUPS.get(section)
+    if not spec or len(tabs) <= 5:
+        return [("", list(tabs))]
+    out = [(g, [t for t in tabs if t[0] in keys]) for g, keys in spec]
+    named = {k for _, keys in spec for k in keys}
+    rest = [t for t in tabs if t[0] not in named]
+    if rest:
+        out[-1] = (out[-1][0], out[-1][1] + rest)
+    return [(g, ts) for g, ts in out if ts]
 TABS = {
     "setup": [("spec", "Program specification"), ("methodology", "Methodology profile"), ("team", "Team and SMEs"), ("schedule", "Schedule and milestones")],
     "skills": [("sources", "Sources"), ("map", "Skills map"), ("competencies", "Competencies"), ("validation", "Validation and Gate 1")],
@@ -249,7 +278,8 @@ def pctx(request, pid, section, tab=None, **kw):
             p=p,
             section=section,
             tab=tab,
-            tabs=section_tabs(section, profile),
+            tabs=(tabs_ := section_tabs(section, profile)),
+            tab_groups=grouped_tabs(section, tabs_),
             profile=profile,
             mv=_method_view(s, pid, section, tab, profile, request),
             sections=secs,

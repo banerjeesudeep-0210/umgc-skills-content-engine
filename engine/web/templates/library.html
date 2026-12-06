@@ -10,9 +10,9 @@
 <div class="split" style="grid-template-columns:180px minmax(0,1fr) 300px">
 <nav aria-label="Filters" style="font-size:12.5px">
   {% macro fl(param, val, label, n, cur) %}<a href="?q={{ q|urlencode }}&{{ param }}={{ '' if cur == val else val }}{% for k2, v2 in [('kind', kind), ('program', program), ('health', health)] if k2 != param and v2 %}&{{ k2 }}={{ v2 }}{% endfor %}" class="row facet" style="padding:3px 0;color:#1B1924;gap:8px;flex-wrap:nowrap" title="{{ label }}"><input type="checkbox" {% if cur == val %}checked{% endif %} tabindex="-1" aria-hidden="true"><span class="lbl">{{ label }}</span><span class="muted">{{ n }}</span></a>{% endmacro %}
-  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:4px 0">Type</div>{% for k2, n in facets.kind|dictsort %}{{ fl('kind', k2, k2, n, kind) }}{% endfor %}
-  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:14px 0 4px">Program</div>{% for k2, n in facets.program|dictsort %}{{ fl('program', k2[0], k2[1], n, program) }}{% endfor %}
-  <div class="grp muted" style="font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;margin:14px 0 4px">Health</div>{% for k2, n in facets.health|dictsort %}{{ fl('health', k2, {'ok':'Healthy','watch':'Watch','issue':'Content issue','learner':'Learner-driven','in build':'In build'}.get(k2, k2), n, health) }}{% endfor %}
+  <div class="grp muted" style="font-weight:600;font-size:13px;color:var(--muted);margin:4px 0">Type</div>{% for k2, n in facets.kind|dictsort %}{{ fl('kind', k2, k2, n, kind) }}{% endfor %}
+  <div class="grp muted" style="font-weight:600;font-size:13px;color:var(--muted);margin:14px 0 4px">Program</div>{% for k2, n in facets.program|dictsort %}{{ fl('program', k2[0], k2[1], n, program) }}{% endfor %}
+  <div class="grp muted" style="font-weight:600;font-size:13px;color:var(--muted);margin:14px 0 4px">Health</div>{% for k2, n in facets.health|dictsort %}{{ fl('health', k2, {'ok':'Healthy','watch':'Watch','issue':'Content issue','learner':'Learner-driven','in build':'In build'}.get(k2, k2), n, health) }}{% endfor %}
 </nav>
 <div class="box"><table class="dense" style="table-layout:fixed">
 <thead><tr><th style="width:28%">Title</th><th style="width:14%">Type</th><th>Skills (Lightcast)</th><th style="width:19%">Program</th><th style="width:15%">Health</th></tr></thead>
