@@ -15,8 +15,8 @@
 <h2>Review window 4: Client accepts the QA report</h2>
 {{ gatebox(gates.get('client.qa'), p, '/p/' ~ p.id ~ '/quality?tab=qa', can('gate.client')) }}
 <h2>Release standard (100 points, release at 85)</h2>
-<div class="tablewrap"><table><thead><tr><th>Course</th>{% for d in qa.release_scores[0].dimensions %}<th>{{ d.dimension }} ({{ d.weight }})</th>{% endfor %}<th>Score</th><th>Release</th></tr></thead><tbody>
-{% for x in qa.release_scores %}<tr><td>{{ x.course }}</td>{% for d in x.dimensions %}<td class="num">{{ d.points }} <span class="muted">({{ d.rating }}/4)</span></td>{% endfor %}<td class="num"><b>{{ x.score }}</b></td><td><span class="pill {{ 'ok' if x.release else 'bad' }}">{{ 'release' if x.release else 'hold' }}</span></td></tr>{% endfor %}</tbody></table></div>
+<div class="tablewrap"><table class="rstd"><thead><tr><th>Course</th>{% for d in qa.release_scores[0].dimensions %}<th>{{ d.dimension }} ({{ d.weight }})</th>{% endfor %}<th>Score</th><th>Release</th></tr></thead><tbody>
+{% for x in qa.release_scores %}<tr><td>{{ x.course }}</td>{% for d in x.dimensions %}<td><span class="sc"><span>{{ d.points }} / {{ d.weight }}</span><span class="bar"><span style="width:{{ (100 * d.points / (d.weight or 1))|round }}%"></span></span></span></td>{% endfor %}<td class="num"><b>{{ x.score }}</b></td><td><span class="pill {{ 'ok' if x.release else 'bad' }}">{{ 'release' if x.release else 'hold' }}</span></td></tr>{% endfor %}</tbody></table></div>
 <div class="grid2">
 <div><h2>Declared against evidenced skills (Lightcast)</h2>
 <table><thead><tr><th>Course</th><th>Declared</th><th>Evidenced</th><th>Declared, no evidence</th></tr></thead><tbody>{% for c in qa.course_skill_map %}<tr><td>{{ c.course_id }}</td><td class="num">{{ c.declared }}</td><td class="num">{{ c.declared_and_evidenced }}</td><td>{{ c.declared_no_evidence|join(', ') or 'none' }}</td></tr>{% endfor %}</tbody></table></div>

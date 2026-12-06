@@ -57,20 +57,38 @@
 {% endif %}
 
 {% elif tab == 'board' %}
-<form method="get" class="row" style="margin-bottom:12px"><input type="hidden" name="tab" value="board">
-  <label for="fc" class="sr-only">Course</label><select id="fc" name="course"><option value="">All Courses</option>{% for cid, cn in courses %}<option value="{{ cid }}" {{ 'selected' if cid == course }}>{{ cid }} {{ cn[:40] }}</option>{% endfor %}</select>
-  <label for="fs" class="sr-only">State</label><select id="fs" name="state"><option value="">Any state</option>{% for s_ in ['queued','drafted','checked','g1','g2','g3','g4','g5','author','validated'] %}<option {{ 'selected' if s_ == state }}>{{ s_ }}</option>{% endfor %}</select>
-  <button class="sec small">Filter</button><a class="btn ghost right" href="/p/{{ p.id }}/develop/tracker.csv">Export tracker for Smartsheet (CSV)</a></form>
-{% if not assets %}<div class="card tint">{% if state or course %}No assets match.{% else %}Assets are planned when the client approves the Blueprint at Gate 2. Workers then draft them: the prototype Module first, then Sprint 1 and Sprint 2.{% endif %}</div>
+{% set SL = {'queued':'AI drafting','drafted':'Checks running','checked':'Checked','g1':'Gate 1 SME accuracy','g2':'Gate 2 Instructional fit','g3':'Gate 3 Accessibility','g4':'Gate 4 Bias','g5':'Gate 5 Editorial','author':'With author','validated':'Validated'} %}
+{% set PIPE = [('AI drafting', ['queued'], 'pq'), ('Checks running', ['drafted','checked'], 'pc'), ('Validation gates', ['g1','g2','g3','g4','g5'], 'pg'), ('With author', ['author'], 'pa'), ('Validated', ['validated'], 'pv')] %}
+{% macro ini(nm) %}{% if not nm or nm.startswith('[') %}<span class="av none" title="Unassigned">?</span>{% else %}<span class="av" title="{{ nm }}">{{ (nm.split()|map('first')|join(''))[:2]|upper }}</span>{% endif %}{% endmacro %}
+{% macro fq(over) %}{% set cur = {'tab': 'board', 'course': course, 'state': state} %}{% set _ = cur.update(over) %}?{% for k2, v2 in cur.items() if v2 %}{{ '&' if not loop.first }}{{ k2 }}={{ v2|urlencode }}{% endfor %}{% endmacro %}
+{% if not all_assets %}<div class="card tint">Assets are planned when the client approves the Blueprint at Gate 2. Workers then draft them: the prototype Module first, then Sprint 1 and Sprint 2.</div>
 {% else %}
-<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Asset</th><th>Type</th><th>Course</th><th>Sprint</th><th>Rev</th><th>State</th><th>Owners</th><th>Working draft</th><th>Comments</th><th></th></tr></thead><tbody>
+<section class="pipe" aria-label="Build pipeline">
+  <div class="row"><h2>{{ all_assets|length }} assets through the build pipeline</h2><a class="right small-link" href="/p/{{ p.id }}/develop/tracker.csv">Export tracker for Smartsheet (CSV)</a></div>
+  <div class="pipe-bar" role="img" aria-label="{% for l, sts, c in PIPE %}{{ l }} {{ all_assets|selectattr('state','in',sts)|list|length }}{{ ', ' if not loop.last }}{% endfor %}">{% for l, sts, c in PIPE %}{% set n = all_assets|selectattr('state','in',sts)|list|length %}{% if n %}<i class="{{ c }}" style="flex:{{ n }}"></i>{% endif %}{% endfor %}</div>
+  <div class="pipe-legend">{% for l, sts, c in PIPE %}{% set n = all_assets|selectattr('state','in',sts)|list|length %}<span><i class="{{ c }}"></i>{{ l }} <b>{{ n }}</b></span>{% endfor %}</div>
+</section>
+<div class="lib-filters board-filters">
+  <details class="fchip {{ 'on' if course }}"><summary>Course: <b>{% if course %}{{ course }}{% else %}All{% endif %}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="fmenu" role="menu"><a role="menuitem" href="{{ fq({'course': ''}) }}" {% if not course %}aria-current="true"{% endif %}><span>All Courses</span></a>{% for cid, cn in courses %}<a role="menuitem" href="{{ fq({'course': cid}) }}" {% if cid == course %}aria-current="true"{% endif %}><span>{{ cid }} {{ cn.split(': ', 1)[-1][:44] }}</span><small>{{ all_assets|selectattr('course_id','equalto',cid)|list|length }}</small></a>{% endfor %}</div></details>
+  <details class="fchip {{ 'on' if state }}"><summary>State: <b>{{ SL.get(state, 'Any') if state else 'Any' }}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="fmenu" role="menu"><a role="menuitem" href="{{ fq({'state': ''}) }}" {% if not state %}aria-current="true"{% endif %}><span>Any state</span></a>{% for s_, l_ in SL.items() %}{% set n = all_assets|selectattr('state','equalto',s_)|list|length %}{% if n %}<a role="menuitem" href="{{ fq({'state': s_}) }}" {% if s_ == state %}aria-current="true"{% endif %}><span>{{ l_ }}</span><small>{{ n }}</small></a>{% endif %}{% endfor %}</div></details>
+  {% if state or course %}<a class="lib-clear" href="?tab=board">Clear all</a>{% endif %}
+  <span class="right muted">{{ assets|length }} of {{ all_assets|length }} assets</span>
+</div>
+{% if not assets %}<div class="lib-list"><div class="lib-empty"><b>No assets match.</b><span><a href="?tab=board">Clear the filters</a> to see every asset.</span></div></div>
+{% else %}
+<div class="tablewrap" style="max-height:none"><table class="board"><thead><tr><th>Asset</th><th>Course</th><th>State</th><th class="num">Rev</th><th>Owners</th><th>Live editing</th><th class="num">Comments</th><th></th></tr></thead><tbody>
 {% for a in assets %}{% set o = a.owners or {} %}{% set nc = comments|selectattr('asset','equalto',a.asset_id)|selectattr('status','equalto','open')|list|length %}
-<tr><td><a href="/p/{{ p.id }}/asset/{{ a.asset_id }}"><b>{{ a.asset_id }}</b></a> {{ a.title }}{% if a.prototype %} <span class="pill soft">prototype</span>{% endif %}</td><td>{{ a.type }}</td><td>{{ a.course_id }}</td><td>{{ a.sprint }}</td><td class="num">{{ a.revision }}</td>
-<td><span class="pill {{ 'ok' if a.state=='validated' else ('warn' if a.state in ('author','g1','g2','g3','g4','g5') else '') }}">{{ {'author':'with author','queued':'AI drafting','drafted':'checks running','checked':'checked'}.get(a.state, a.state) }}</span></td>
-<td class="muted">{{ o.author or '-' }} / {{ o.sme or '-' }}</td>
-<td>{% if a.draft %}<span class="pill soft">{{ (a.draft.editors or [a.draft.edited_by])|join(', ') }}</span>{% endif %}</td><td class="num">{{ nc or '' }}</td>
-<td><a class="btn small {{ '' if a.state == 'author' else 'sec' }}" href="/p/{{ p.id }}/edit/{{ a.asset_id }}">{{ 'Edit' if can('content.edit') else 'Open' }}</a></td></tr>{% endfor %}</tbody></table></div>
-{% endif %}
+<tr><td><a class="bt" href="/p/{{ p.id }}/asset/{{ a.asset_id }}">{{ a.asset_id }}  {{ a.title }}</a><span class="muted">{{ a.type|capitalize }}{% if a.prototype %} | <span class="pill soft">Prototype</span>{% endif %}</span></td>
+<td class="nowrap muted">{{ a.course_id }} | Sprint {{ a.sprint }}</td>
+<td><span class="pill {{ 'ok' if a.state=='validated' else ('warn' if a.state == 'author' else 'soft') }}">{{ SL.get(a.state, a.state) }}</span></td>
+<td class="num muted">r{{ a.revision }}</td>
+<td><span class="avs">{{ ini(o.author) }}{{ ini(o.sme) }}</span></td>
+<td>{% if a.draft %}<span class="pill">Editing: {{ (a.draft.editors or [a.draft.edited_by])|join(', ') }}</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+<td class="num">{% if nc %}<span class="cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg>{{ nc }}</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+<td class="num"><a class="btn small {{ '' if a.state == 'author' else 'sec' }}" href="/p/{{ p.id }}/edit/{{ a.asset_id }}">{{ 'Edit' if can('content.edit') else 'Open' }}</a></td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endif %}
 
 {% elif tab == 'reviews' %}
 <h2>Client review windows</h2>

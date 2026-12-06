@@ -3,16 +3,27 @@
 {% block body %}
 {% if tab == 'tickets' %}
 <p class="lead">Three triggers: periodic (quarterly Lightcast refresh), event-triggered (a person reports a change) and data-informed (thresholds on live data). AI drafts the proposal; people decide. Routine changes run under standing approval; material changes need a client approver.</p>
-<table><thead><tr><th>Ticket</th><th>Trigger</th><th>Signal</th><th>Target</th><th>Proposed response</th><th>Class</th><th>Status</th><th>Decision</th></tr></thead><tbody>
-{% for t in tickets|reverse %}<tr><td>{{ t.ticket_id }}<div class="muted">rel {{ t.release }}</div></td><td>{{ t.trigger }}</td><td><b>{{ t.signal }}</b><div class="muted">{{ t.detail }}</div></td>
-<td>{% if t.target_asset %}<a href="/p/{{ p.id }}/asset/{{ t.target_asset }}">{{ t.target_asset }}</a>{% else %}Program{% endif %}</td><td style="min-width:220px">{{ t.ai_proposed_response }}</td><td>{{ t.change_class }}</td>
-<td><span class="pill {{ 'warn' if t.status=='proposed' else ('ok' if 'released' in t.status else '') }}">{{ t.status }}</span></td>
-<td>{% if t.status == 'proposed' and (can('ticket.routine') or can('ticket.material')) %}<form method="post" action="/p/{{ p.id }}/ticket" style="min-width:220px"><input type="hidden" name="ticket_id" value="{{ t.ticket_id }}">
-<label class="sr-only" for="cc-{{ t.ticket_id }}">Change class</label><select id="cc-{{ t.ticket_id }}" name="change_class"><option {{ 'selected' if t.change_class=='routine' }}>routine</option><option {{ 'selected' if t.change_class=='material' }}>material</option></select>
-<label class="sr-only" for="tn-{{ t.ticket_id }}">Note</label><input id="tn-{{ t.ticket_id }}" name="note" placeholder="Note" class="w100" style="margin:4px 0"><button class="small" name="decision" value="approve">Approve</button> <button class="small sec" name="decision" value="reject">Reject</button></form>
-{% if not can('ticket.material') %}<div class="muted">Material changes need a client approver.</div>{% endif %}
-{% elif t.decision %}<span class="muted">{{ t.decision.by }} ({{ t.decision.role }}), {{ t.decision.at }}</span>{% endif %}</td></tr>
-{% else %}<tr><td colspan="8" class="muted">No tickets yet.</td></tr>{% endfor %}</tbody></table>
+{% set open_t = tickets|selectattr('status','equalto','proposed')|list %}
+<div class="stats"><div><div class="v">{{ open_t|length }}</div><div class="l">Waiting for a decision</div></div><div><div class="v">{{ open_t|selectattr('change_class','equalto','material')|list|length }}</div><div class="l">Material: a client approves</div></div><div><div class="v">{{ open_t|selectattr('change_class','equalto','routine')|list|length }}</div><div class="l">Routine: standing approval</div></div><div><div class="v">{{ tickets|length - open_t|length }}</div><div class="l">Decided</div></div></div>
+{% for t in tickets|reverse %}
+<article class="ticket {{ 'open' if t.status == 'proposed' }}" aria-labelledby="tk-{{ t.ticket_id }}">
+  <header class="tk-top"><span class="tk-id">{{ t.ticket_id }}</span><span class="pill">{{ t.trigger|capitalize }}</span><span class="pill {{ 'warn' if t.change_class == 'material' else 'soft' }}">{{ t.change_class|capitalize }}</span><span class="muted">Release {{ t.release }}</span>
+    <span class="right pill {{ 'warn' if t.status=='proposed' else ('ok' if 'released' in t.status else '') }}">{{ 'Waiting for a decision' if t.status == 'proposed' else t.status|capitalize }}</span></header>
+  <div class="tk-body">
+    <div><h3 id="tk-{{ t.ticket_id }}">{{ t.signal }}</h3><p class="muted">{{ t.detail }}</p>
+      <p class="tk-tgt">Target: {% if t.target_asset %}<a href="/p/{{ p.id }}/asset/{{ t.target_asset }}">{{ t.target_asset }}</a>{% else %}Program-wide{% endif %}</p></div>
+    <div class="tk-prop"><span>Proposed response (AI draft)</span><p>{{ t.ai_proposed_response }}</p></div>
+  </div>
+  {% if t.status == 'proposed' and (can('ticket.routine') or can('ticket.material')) %}
+  <form method="post" action="/p/{{ p.id }}/ticket" class="tk-act"><input type="hidden" name="ticket_id" value="{{ t.ticket_id }}">
+    <label class="sr-only" for="cc-{{ t.ticket_id }}">Change class</label><select id="cc-{{ t.ticket_id }}" name="change_class"><option value="routine" {{ 'selected' if t.change_class=='routine' }}>Class: routine</option><option value="material" {{ 'selected' if t.change_class=='material' }}>Class: material</option></select>
+    <label class="sr-only" for="tn-{{ t.ticket_id }}">Note</label><input id="tn-{{ t.ticket_id }}" name="note" placeholder="Add a note for the record">
+    <button class="sec" name="decision" value="reject">Reject</button><button name="decision" value="approve">Approve</button>
+    {% if not can('ticket.material') %}<span class="muted tk-note">Material changes need a client approver.</span>{% endif %}
+  </form>
+  {% elif t.decision %}<footer class="tk-done muted">Decided by {{ t.decision.by }} ({{ t.decision.role }}), {{ t.decision.at }}</footer>{% endif %}
+</article>
+{% else %}<div class="lib-list"><div class="lib-empty"><b>No tickets yet.</b><span>Tickets appear when a threshold trips on live data, a person reports a change, or the quarterly Lightcast refresh finds a shift.</span></div></div>{% endfor %}
 {% if can('event.raise') %}<details class="mt"><summary>Raise an event-triggered ticket</summary><form method="post" action="/p/{{ p.id }}/event" class="card mt">
 <div class="field"><label for="et">Event</label><input id="et" name="title" class="w100" required placeholder="e.g. Security+ objective update"></div>
 <div class="field"><label for="ed">What changed</label><textarea id="ed" name="detail" rows="2"></textarea></div>

@@ -43,6 +43,7 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         has_bp = bool(bp)
         sp = specmod.get_spec(s, pid)
     claim(request, grid)
+    all_assets = assets
     if state:
         assets = [a for a in assets if a.get("state") == state]
     if course:
@@ -55,6 +56,7 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         "develop.html",
         tab=tab,
         assets=assets,
+        all_assets=all_assets,
         vg=vg,
         ug=ug,
         gate=gate,

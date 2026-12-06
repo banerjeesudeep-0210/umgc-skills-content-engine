@@ -9,14 +9,23 @@
   <div><div class="v">{{ workers|length }}</div><div class="l">workers registered</div></div>
   <div><div class="v">{{ q.get('queued', 0) }} / {{ q.get('running', 0) }} / {{ q.get('failed', 0) }}</div><div class="l">jobs queued / running / failed</div></div>
 </div>
-<h2>Users</h2>
-<table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Expertise and credentials</th><th>Last sign-in</th><th>Status</th><th>Change</th></tr></thead><tbody>
-{% for u in users %}<tr><td><b>{{ u.name }}</b><div class="muted">{{ u.email }}</div></td><td>{{ u.username }}</td><td>{{ u.role }}</td><td class="muted">{{ u.expertise }}</td><td class="muted">{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else 'never' }}</td>
-<td><span class="pill {{ 'ok' if u.active else 'bad' }}">{{ 'active' if u.active else 'deactivated' }}</span>{% if u.must_change %} <span class="pill warn">must set password</span>{% endif %}</td>
-<td><form method="post" action="/admin/users/{{ u.id }}" class="inline"><label class="sr-only" for="r{{ u.id }}">Role</label><select id="r{{ u.id }}" name="role">{% for r in ROLES %}<option {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}</select>
-<label class="sr-only" for="a{{ u.id }}">Status</label><select id="a{{ u.id }}" name="active"><option value="yes" {{ 'selected' if u.active }}>active</option><option value="no" {{ 'selected' if not u.active }}>deactivated</option></select>
-<label class="sr-only" for="pw{{ u.id }}">Temporary password</label><input id="pw{{ u.id }}" name="reset" type="password" placeholder="New temporary password" autocomplete="new-password" style="width:170px"><button class="small sec">Save</button></form></td></tr>{% endfor %}</tbody></table>
-<details class="mt" open><summary>Create an account</summary>
+<div class="row adm-head"><h2>People <span class="muted">{{ users|length }}</span></h2>
+  <span class="right row"><label for="uf" class="sr-only">Find a person</label><input id="uf" type="search" placeholder="Find a person, role or username" oninput="var q=this.value.toLowerCase();document.querySelectorAll('.adm-row').forEach(function(r){r.hidden=q&&r.dataset.k.indexOf(q)<0})">
+  <a class="btn" href="#new-account" onclick="document.getElementById('new-account').open=true">Create account</a></span></div>
+<div class="tablewrap" style="max-height:none"><table class="adm"><thead><tr><th>Person</th><th>Role</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr class="adm-row" data-k="{{ (u.name ~ ' ' ~ u.username ~ ' ' ~ u.role ~ ' ' ~ (u.email or ''))|lower }}">
+<td><span class="adm-p"><span class="avatar {{ 'cl' if u.role.startswith('Client') }}" aria-hidden="true">{{ (u.name.split()|map('first')|join(''))[:2]|upper }}</span><span><b>{{ u.name }}</b><small>{{ u.username }}{% if u.email %} | {{ u.email }}{% endif %}</small>{% if u.expertise %}<small>{{ u.expertise }}</small>{% endif %}</span></span></td>
+<td><span class="pill">{{ u.role }}</span></td>
+<td class="muted nowrap">{{ u.last_login.strftime('%b %d, %H:%M') if u.last_login else 'Never' }}</td>
+<td class="nowrap"><span class="pill {{ 'soft' if u.active else 'bad' }}">{{ 'Active' if u.active else 'Deactivated' }}</span>{% if u.must_change %} <span class="pill warn">Must set password</span>{% endif %}</td>
+<td class="num"><details class="adm-m"><summary class="btn sec small">Manage</summary>
+  <form method="post" action="/admin/users/{{ u.id }}" class="adm-form">
+    <div class="field"><label for="r{{ u.id }}">Role</label><select id="r{{ u.id }}" name="role" class="w100">{% for r in ROLES %}<option {{ 'selected' if r == u.role }}>{{ r }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="a{{ u.id }}">Status</label><select id="a{{ u.id }}" name="active" class="w100"><option value="yes" {{ 'selected' if u.active }}>Active</option><option value="no" {{ 'selected' if not u.active }}>Deactivated</option></select></div>
+    <div class="field"><label for="pw{{ u.id }}">New temporary password</label><input id="pw{{ u.id }}" name="reset" type="password" placeholder="Leave blank to keep" autocomplete="new-password" class="w100"></div>
+    <button class="w100">Save changes</button>
+  </form></details></td></tr>{% endfor %}</tbody></table></div>
+<details class="mt" id="new-account"><summary>Create an account</summary>
 <form method="post" action="/admin/users" class="card mt">
 <div class="grid3">
 <div class="field"><label for="nn">Full name</label><input id="nn" name="name" class="w100" required></div>
