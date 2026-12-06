@@ -137,7 +137,7 @@ def _learner_ctx(s, pid, lid):
                     seen = True
     return {
         "p": p, "spec": sp, "weeks": weeks, "cur_week": cur_week, "cur_mod": cur_mod, "released": released, "learner": lid, "row": row, "graph": g,
-        "roster": [x["learner"] for x in roster[:40]], "comps": comps, "up_next": up_next, "n_modules": len(order), "n_done": n_done,
+        "roster": sorted({x["learner"] for x in roster[:40]} | ({lid} if lid else set())), "comps": comps, "up_next": up_next, "n_modules": len(order), "n_done": n_done,
         "first_name": {"L": "Jordan"}.get((lid or "L")[0], "there"),
     }
 
