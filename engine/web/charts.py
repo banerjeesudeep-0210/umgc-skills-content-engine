@@ -201,7 +201,7 @@ def spark(vals: list[float], target: float = 70) -> Markup:
     step = 130 / max(1, len(vals) - 1)
     pts = " ".join(f"{6 + i * step:.0f},{y(v):.1f}" for i, v in enumerate(vals))
     svg = (
-        f'<svg width="150" height="44" viewBox="0 0 150 44" role="img" aria-label="Trend, latest {vals[-1]} percent against {target} percent">'
+        f'<svg class="spark" width="150" height="44" viewBox="0 0 150 44" preserveAspectRatio="none" role="img" aria-label="Trend, latest {vals[-1]} percent against {target} percent">'
         f'<line x1="0" x2="150" y1="{y(target):.1f}" y2="{y(target):.1f}" stroke="{TXT}" stroke-dasharray="3 3"/>'
         f'<polyline points="{pts}" fill="none" stroke="{P}" stroke-width="2"/><circle cx="{6 + (len(vals) - 1) * step:.0f}" cy="{y(vals[-1]):.1f}" r="3" fill="{P}"/></svg>'
     )

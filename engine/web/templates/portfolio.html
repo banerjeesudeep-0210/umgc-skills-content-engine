@@ -3,7 +3,7 @@
 {% block body %}
 <div class="phead"><div><h1>Portfolio</h1><div class="muted">Every Program under the contract. Completion is measured at 100 and 150 percent of expected time against the target.</div></div>
 <div class="actions"><a class="btn sec" href="/work">My work</a>{% if can('program.create') %}<a class="btn" href="/programs/new">New Program</a>{% endif %}</div></div>
-<div class="kpis">
+<div class="kpis compact">
   <div><div class="k">Programs</div><div class="v">{{ k.programs }}</div><div class="l">{{ k.live }} live</div></div>
   <div><div class="k">Learners measured</div><div class="v">{{ k.learners }}</div><div class="l">latest release of each live Program</div></div>
   <div class="strong"><div class="k">Completion within 150%</div><div class="v">{{ k.w150 if k.w150 is not none else 'n/a' }}{{ '%' if k.w150 is not none }}</div><div class="l">weighted by learners</div></div>
@@ -12,19 +12,20 @@
   <div><div class="k">Open tickets</div><div class="v">{{ k.open }}</div><div class="l">waiting for a decision</div></div>
 </div>
 <form method="get" class="row" style="margin:6px 0 10px"><label for="pt">Program type</label><select id="pt" name="type" onchange="this.form.submit()"><option value="">All types</option>{% for kk, l in types.items() %}<option value="{{ kk }}" {{ 'selected' if type == kk }}>{{ l }}</option>{% endfor %}</select><noscript><button class="btn sec">Filter</button></noscript></form>
-<div class="box"><table>
-<thead><tr><th>Program</th><th>Type</th><th>Stage</th><th title="Release checklist criteria met when the latest release was built">Release gate</th><th class="num">Learners</th><th class="num">Within 100%</th><th class="num">Within 150%</th><th>Trend vs target</th><th>Status</th><th class="num">Content issues</th><th class="num">Open tickets</th></tr></thead>
-<tbody>{% for r in rows %}<tr><td><a href="/p/{{ r.p.id }}/insights"><b style="font-weight:600">{{ r.p.name }}</b></a><div class="muted">{{ r.nxt.text[:70] }}</div></td>
-<td class="muted">{{ r.type }}</td><td class="muted">{{ dict(STAGES)[r.p.stage] if r.p.stage in dict(STAGES) else r.p.stage }}</td>
-<td><a href="/p/{{ r.p.id }}/quality?tab=gate_check" title="{{ r.gate_name }}">{% if r.gate %}{{ r.gate.passed }} of {{ r.gate.total }}{% elif r.p.release_version %}<span class="muted">Not recorded</span>{% else %}<span class="muted">Not released</span>{% endif %}</a>{% if r.signed %} <span class="pill ok">signed</span>{% endif %}</td>
-<td class="num">{{ r.learners or '' }}</td><td class="num">{{ r.w100 if r.w100 is not none else '' }}{{ '%' if r.w100 is not none }}</td>
-<td class="num">{% if r.w150 is not none %}<b>{{ r.w150 }}%</b>{% endif %}</td><td>{{ r.trend or '' }}</td>
-<td><span class="dot {{ '' if r.state == 'Meets target' else ('ring' if r.state == 'Below target' else 'gray') }}"></span>{{ r.state }}</td>
-<td class="num">{{ r.issues or '' }}</td><td class="num">{{ r.open or '' }}</td></tr>{% else %}<tr><td colspan="11" class="muted">No Programs yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="box"><table class="dense" style="table-layout:fixed">
+<thead><tr><th style="width:23%">Program</th><th style="width:12%">Type</th><th style="width:10%">Stage</th><th style="width:9%" title="Release checklist criteria met when the latest release was built">Release gate</th><th class="num" style="width:7%">Learners</th><th class="num" style="width:11%" title="Completion within 150 percent of expected time, then within 100 percent">Completion</th><th style="width:9%">Trend</th><th style="width:9%">Status</th><th class="num" style="width:5%" title="Content issues">Issues</th><th class="num" style="width:5%" title="Open tickets">Tickets</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a class="clip" href="/p/{{ r.p.id }}/insights" title="{{ r.p.name }}{% if r.nxt.text %} | Next: {{ r.nxt.text }}{% endif %}" style="font-weight:600">{{ r.p.name }}</a></td>
+<td class="muted"><span class="clip" title="{{ r.type }}">{{ r.type }}</span></td><td class="muted"><span class="clip">{{ dict(STAGES)[r.p.stage] if r.p.stage in dict(STAGES) else r.p.stage }}</span></td>
+<td class="nowrap"><a href="/p/{{ r.p.id }}/quality?tab=gate_check" title="{{ r.gate_name }}">{% if r.gate %}{{ r.gate.passed }} of {{ r.gate.total }}{% elif r.p.release_version %}<span class="muted">Not recorded</span>{% else %}<span class="muted">Not released</span>{% endif %}</a>{% if r.signed %} <span class="pill ok" title="Signed off">&#10003;</span>{% endif %}</td>
+<td class="num">{{ r.learners or '' }}</td>
+<td class="num nowrap" title="Within 150 percent of expected time | within 100 percent">{% if r.w150 is not none %}<b>{{ r.w150 }}%</b> <span class="muted">| {{ r.w100 }}%</span>{% endif %}</td><td class="trend">{{ r.trend or '' }}</td>
+<td class="nowrap"><span class="dot {{ '' if r.state == 'Meets target' else ('ring' if r.state == 'Below target' else 'gray') }}"></span>{{ r.state }}</td>
+<td class="num">{{ r.issues or '' }}</td><td class="num">{{ r.open or '' }}</td></tr>{% else %}<tr><td colspan="10" class="muted">No Programs yet.</td></tr>{% endfor %}</tbody></table></div>
 <div class="grid2 mt">
   <div class="card"><h2 style="margin-top:0">Where to act</h2>
-    {% for a in act %}<div class="evid" style="align-items:flex-start"><span style="color:inherit;flex:1"><span class="dot"></span><a href="/p/{{ a.program.id }}/insights?tab=path&node={{ a.node.id }}"><b style="font-weight:600">{{ a.program.name }}</b>: {{ a.node.id }} {{ a.node.title }}</a><div class="muted" style="margin-left:14px">{{ a.node.signals|join('; ') }}</div></span><span class="pill bad">{{ a.node.confidence }}</span></div>
-    {% else %}<p class="muted">No likely content issues across live Programs.</p>{% endfor %}</div>
+    {% for a in act[:6] %}<div class="evid" style="align-items:center"><span style="color:inherit;flex:1;min-width:0"><a class="clip" href="/p/{{ a.program.id }}/insights?tab=path&node={{ a.node.id }}" title="{{ a.node.signals|join('; ') }}"><b style="font-weight:600">{{ a.program.name }}</b>: {{ a.node.id }} {{ a.node.title }}</a><span class="clip muted" title="{{ a.node.signals|join('; ') }}">{{ a.node.signals|join('; ') }}</span></span><span class="pill bad">{{ a.node.confidence }}</span></div>
+    {% else %}<p class="muted">No likely content issues across live Programs.</p>{% endfor %}
+    {% if act|length > 6 %}<p class="muted mt">{{ act|length - 6 }} more in each Program's Insights.</p>{% endif %}</div>
   <div class="card"><h2 style="margin-top:0">How the numbers are measured</h2>
     <div class="evid"><span>Completer</span><span style="text-align:right">All required Modules, the summative pass mark, the capstone</span></div>
     <div class="evid"><span>Within 150%</span><span style="text-align:right">Finished within 1.5 times the expected learner hours</span></div>

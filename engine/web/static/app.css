@@ -86,7 +86,7 @@ h3{font-size:13.5px;font-weight:600;margin:14px 0 6px;color:var(--text)}
 .stats,.band,.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:4px 0 16px}
 .stats>div,.band>div,.kpis>div{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
 .band>div:first-child,.kpis>div.strong{border-color:var(--purple)}
-.stats .v,.band .v,.kpis .v{font-size:21px;font-weight:600;color:var(--text);line-height:1.2;margin:2px 0}
+.stats .v,.band .v,.kpis .v{font-size:19px;font-weight:600;color:var(--text);line-height:1.2;margin:2px 0}
 .stats .l,.band .l,.kpis .l{font-size:12px;color:var(--muted)}
 .kpis .k{font-size:12px;color:var(--muted)}
 .kv{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;font-size:13px}.kv>div:nth-child(odd){color:var(--muted)}
@@ -214,3 +214,19 @@ table.grid td[data-editor]::after{content:attr(data-editor);position:absolute;to
 .doc-view{max-width:900px}
 .doc-view h2{border-top:1px solid var(--rule);padding-top:14px}
 footer.foot{margin-top:40px;color:var(--muted);font-size:11.5px}
+
+/* dense lists (Portfolio, Library): one line per row, smaller type, long values clipped with the full text on hover */
+table.dense{font-size:12.5px}
+table.dense th{padding:7px 10px;font-size:10.5px}
+table.dense td{padding:6px 10px;vertical-align:middle}
+table.dense tr:hover td{background:var(--p50)}
+.nowrap{white-space:nowrap}
+.clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis.compact{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:2px 0 12px}
+.kpis.compact>div{padding:9px 12px}
+.kpis.compact .v{font-size:17px;margin:1px 0}
+.kpis.compact .k,.kpis.compact .l{font-size:11.5px}
+.more{color:var(--muted);font-size:11px;white-space:nowrap}
+table.dense svg.spark{width:100%;max-width:120px;height:22px;display:block}
+table.dense td.trend{overflow:hidden}
+.facet span.lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
