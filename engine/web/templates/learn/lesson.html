@@ -1,0 +1,84 @@
+{% extends "learn/base.html" %}
+{% set I = {'check':'M5 12.5l4 4 10-10','play':'M9 6.5v11l9-5.5z','back':'M15 6l-6 6 6 6','circle':'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z','lock':'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z','spark':'M12 4l1.8 4.6L18.5 10l-4.7 1.6L12 16l-1.8-4.4L5.5 10l4.7-1.4z','send':'M5 12h14M13 6l6 6-6 6','img':'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4','vid':'M4 6h12v12H4zM16 10l4-2v8l-4-2'} %}
+{% macro ic(k, cls='') %}<svg class="ic {{ cls }}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ I[k] }}"/></svg>{% endmacro %}
+{% block title %}{{ at.mod.title if at else module_id }}{% endblock %}
+{% block mainclass %}lx-lesson{% endblock %}
+{% block body %}
+{% set screens = (content.screens if content else []) or [] %}
+{% set total = screens|length + 1 %}
+{% set sc = screens[screen] if screen < screens|length else None %}
+<nav class="lx-ol" aria-label="Week outline">
+  <a class="lx-back" href="/p/{{ p.id }}/learn{{ as_q }}">{{ ic('back') }}Course home</a>
+  {% if at %}<span class="lx-cap">Week {{ at.week.n }} | {{ at.week.name }}</span>
+  <ul>
+  {% for m in at.week.mods %}
+    <li class="{{ m.status }} {{ 'here' if m.module_id == module_id }}">
+      {% if m.status in ('done','cur','todo') %}<a href="/p/{{ p.id }}/learn/m/{{ m.module_id }}{{ as_q }}" {% if m.module_id == module_id %}aria-current="page"{% endif %}>{% else %}<span class="lx-off">{% endif %}
+      {% if m.status == 'done' %}{{ ic('check','ok') }}{% elif m.module_id == module_id or m.status == 'cur' %}{{ ic('play','ok') }}{% elif m.status == 'locked' %}{{ ic('lock') }}{% else %}{{ ic('circle') }}{% endif %}
+      <span>{{ m.module_id }}  {{ m.title.split(': ', 1)[-1] }}</span>
+      {% if m.status in ('done','cur','todo') %}</a>{% else %}</span>{% endif %}
+      {% if m.module_id == module_id and screens %}
+      <ol class="lx-screens">{% for x in screens %}<li><a href="?screen={{ loop.index0 }}{{ '&as=' ~ learner if learner }}" {% if loop.index0 == screen %}aria-current="step"{% endif %} class="{{ 'seen' if loop.index0 < screen }}">{{ x.heading }}</a></li>{% endfor %}<li><a href="?screen={{ screens|length }}{{ '&as=' ~ learner if learner }}" {% if screen >= screens|length %}aria-current="step"{% endif %}>Practice and summary</a></li></ol>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>{% endif %}
+</nav>
+
+<article class="lx-read" aria-labelledby="lh">
+  {% if not content %}
+  <div class="lx-col"><h1 id="lh">This Module is not released yet</h1><p class="muted">It appears here once it clears validation. <a href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a></p></div>
+  {% else %}
+  <div class="lx-col">
+    <div class="lx-seg" role="progressbar" aria-valuemin="1" aria-valuemax="{{ total }}" aria-valuenow="{{ [screen + 1, total]|min }}" aria-label="Screen progress">{% for k in range(total) %}<i class="{{ 'on' if k <= screen }}"></i>{% endfor %}</div>
+    <span class="lx-cap lx-purple">Module {{ module_id }} | Screen {{ [screen + 1, total]|min }} of {{ total }}</span>
+    {% if sc %}
+      <h1 id="lh">{{ sc.heading }}</h1>
+      {% if screen == 0 %}<p class="lx-kicker">{{ at.mod.title.split(': ', 1)[-1] if at else '' }}</p>{% endif %}
+      {% for b in sc.blocks %}<p>{{ b.text }}{% for c in b.citations %} <span class="cite" title="Source">{{ c }}</span>{% endfor %}</p>{% endfor %}
+      {% if sc.media %}<figure class="lx-fig"><span class="lx-fig-ic">{{ ic('vid' if sc.media.type in ('video','animation') else 'img') }}</span><figcaption><b>{{ sc.media.type|capitalize }}</b>{{ sc.media.alt }}</figcaption></figure>{% endif %}
+    {% else %}
+      <h1 id="lh">Practice and summary</h1>
+      {% if content.practice %}
+      <section class="lx-check" aria-labelledby="ph"><div class="row"><span class="pill soft">Practice</span><span class="muted">Not graded</span></div>
+        <h2 id="ph" class="sr-only">Practice</h2>
+        <ol>{% for pr in content.practice %}<li>{{ pr.prompt }}</li>{% endfor %}</ol></section>
+      {% endif %}
+      {% if content.summary %}<h2>Summary</h2><p>{{ content.summary }}</p>{% endif %}
+    {% endif %}
+    <div class="lx-pager">
+      {% if screen > 0 %}<a class="btn sec" href="?screen={{ screen - 1 }}{{ '&as=' ~ learner if learner }}">Previous</a>{% else %}<span></span>{% endif %}
+      <span class="muted">Screen {{ [screen + 1, total]|min }} of {{ total }}</span>
+      {% if screen < screens|length %}<a class="btn" href="?screen={{ screen + 1 }}{{ '&as=' ~ learner if learner }}">Next screen</a>
+      {% else %}{% set nx = (at.week.mods|selectattr('module_id','ne',module_id)|selectattr('status','in',['cur','todo'])|list) if at else [] %}{% if nx %}<a class="btn" href="/p/{{ p.id }}/learn/m/{{ nx[0].module_id }}{{ as_q }}">Next Module</a>{% else %}<a class="btn" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>{% endif %}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</article>
+
+<aside class="lx-tutor" id="tutor" aria-labelledby="th">
+  <div class="row">{{ ic('spark','ok') }}<h2 id="th">Study assistant</h2></div>
+  <div class="seg lx-mode" role="group" aria-label="Answer style"><button type="button" aria-pressed="true" data-mode="socratic">Hints</button><button type="button" aria-pressed="false" data-mode="explain">Explain</button></div>
+  <div id="chat" class="lx-chat" aria-live="polite"><p class="muted">Ask about anything in this Module. You get hints first, with the screen the answer came from.</p></div>
+  <form class="lx-q" id="tq"><label for="t-q" class="sr-only">Your question</label><input id="t-q" placeholder="Ask a question" autocomplete="off"><button type="submit" class="icon" aria-label="Send">{{ ic('send') }}</button></form>
+  <p class="muted lx-fine">Answers come only from released course material. Graded work is never answered.</p>
+</aside>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var mode='socratic',log=document.getElementById('chat'),q=document.getElementById('t-q');
+  document.querySelectorAll('.lx-mode button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.mode;document.querySelectorAll('.lx-mode button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})})});
+  function e(s){return String(s||'').replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  document.getElementById('tq').addEventListener('submit',async function(ev){ev.preventDefault();var t=q.value.trim();if(!t)return;
+    if(log.querySelector('p.muted'))log.innerHTML='';
+    log.insertAdjacentHTML('beforeend','<div class="me">'+e(t)+'</div>');q.value='';
+    var pend=document.createElement('div');pend.className='ai pending';pend.textContent='Thinking';log.appendChild(pend);log.scrollTop=log.scrollHeight;
+    try{var r=await fetch('/p/{{ p.id }}/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t,mode:mode,module:{{ module_id|tojson }}})});var d=await r.json();
+      var src=(d.sources||[]).map(function(s){return 'Module '+s.module+', '+s.section}).join(' | ');
+      pend.className='ai';pend.innerHTML='<div>'+e(d.answer)+'</div>'+(src?'<small>From '+e(src)+'</small>':'');
+    }catch(err){pend.className='ai';pend.textContent='The assistant could not answer just now. Try again in a moment.'}
+    log.scrollTop=log.scrollHeight;});
+})();
+</script>
+{% endblock %}

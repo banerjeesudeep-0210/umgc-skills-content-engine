@@ -1,27 +1,24 @@
 {% extends "base.html" %}
 {% block body %}
 {% if tab == 'preview' %}
-<p class="lead">What a learner sees, from released and validated Modules. In production the delivery platform shows this inside the LMS through LTI 1.3; this preview runs the same content and the same tutor.</p>
-{% if not cur %}<div class="card tint">The preview fills as Modules clear the five validation gates.</div>{% else %}
-{% set screens = cur.content.screens or [] %}{% set sc = screens[screen] if screen < screens|length else None %}
-<div class="learner">
-  <nav class="lnav" aria-label="Modules">
-    {% if bp %}{% for c in bp.courses %}<div style="margin:8px 0 4px"><b>{{ c.course_id }}</b> {{ c.name }}</div>
-      {% for m in c.modules %}{% set ok = mods|selectattr(0,'equalto',m.module_id)|list %}<div style="padding:2px 0 2px 8px">{% if ok %}<a href="?tab=preview&module={{ m.module_id }}" {% if m.module_id == cur.ref %}aria-current="page" style="font-weight:600"{% endif %}>{{ m.module_id }} {{ m.title[:34] }}</a>{% else %}<span class="muted">{{ m.module_id }} {{ m.title[:30] }} (not yet released)</span>{% endif %}</div>{% endfor %}{% endfor %}{% endif %}
-    <div class="note mt"><b>Your pace</b><br>Plan {{ spec.program.weekly_hours }} hours a week. Progress saves as you go.</div>
-  </nav>
-  <div class="lmain">
-    <div class="muted">Module {{ cur.ref }} | screen {{ screen + 1 }} of {{ screens|length }}</div>
-    <h2 style="margin-top:4px">{{ cur.title }}</h2>
-    {% if sc %}<h3>{{ sc.heading }}</h3>{% for b in sc.blocks %}<p>{{ b.text }}{% for c in b.citations %}<span class="cite">{{ c }}</span>{% endfor %}</p>{% endfor %}
-      {% if sc.media %}<div class="note">[{{ sc.media.type }}] {{ sc.media.alt }}</div>{% endif %}
-    {% else %}{% if cur.content.practice %}<h3>Practice</h3><ol>{% for pr in cur.content.practice %}<li>{{ pr.prompt }}</li>{% endfor %}</ol>{% endif %}<h3>Summary</h3><p>{{ cur.content.summary }}</p>{% endif %}
-    <div class="row mt">{% if screen > 0 %}<a class="btn sec" href="?tab=preview&module={{ cur.ref }}&screen={{ screen - 1 }}">Previous</a>{% endif %}
-    {% if screen < screens|length %}<a class="btn" href="?tab=preview&module={{ cur.ref }}&screen={{ screen + 1 }}">Next</a>{% endif %}</div>
-    <div class="card tint mt"><b>Recommended next</b><br>{% set nxt_m = mods|rejectattr(0,'equalto',cur.ref)|list %}{% if nxt_m %}Continue with <a href="?tab=preview&module={{ nxt_m[0][0] }}">{{ nxt_m[0][0] }} {{ nxt_m[0][1] }}</a>, or practice the items you missed.{% else %}You are at the end of the released content.{% endif %}</div>
+<section class="launch">
+  <div class="launch-text">
+    <h2>See the course exactly as a learner does</h2>
+    <p>The learner view opens full screen, without the studio around it: course home, lesson player with the study assistant, and the learner's own progress page. Pick any learner from the cohort to preview their place in the course.</p>
+    <div class="row"><a class="btn" href="/p/{{ p.id }}/learn">Open learner view</a><a class="btn sec" href="/p/{{ p.id }}/learn/progress">Open a learner's progress</a></div>
+    <p class="muted">In production, learners reach this through the delivery platform (LMS) with LTI 1.3 single sign-on. They do not sign in to the studio.</p>
   </div>
-  <div class="ltutor">{% include "_tutor.html" %}</div>
-</div>{% endif %}
+  <ol class="launch-steps">
+    <li><b>Course home</b><span>Where to resume, the course week by week, skills progress</span></li>
+    <li><b>Lesson player</b><span>Screen-by-screen reading, sources, practice, study assistant</span></li>
+    <li><b>My progress</b><span>Completion rules, scores against the class, next best step</span></li>
+  </ol>
+</section>
+{% if not cur %}<div class="card tint mt">Modules appear in the learner view as they clear the five validation gates.</div>{% else %}
+<h2>Released Modules <span class="muted">{{ mods|length }}</span></h2>
+<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Module</th><th>Title</th><th></th></tr></thead><tbody>
+{% for ref, title, key in mods %}<tr><td class="nowrap">{{ ref }}</td><td>{{ title }}</td><td class="num"><a href="/p/{{ p.id }}/learn/m/{{ ref }}">Open in learner view</a></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
 
 {% elif tab == 'tutor' %}
 <div class="grid2"><div class="card">{% include "_tutor.html" %}</div>

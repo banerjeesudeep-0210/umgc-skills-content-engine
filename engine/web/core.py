@@ -20,8 +20,23 @@ from ..orchestrator import GATES, STAGES, VALIDATION_GATES
 
 HERE = Path(__file__).parent
 T = Jinja2Templates(directory=str(HERE / "templates"))
+
+
+def _asset_version() -> str:
+    """Changes whenever a stylesheet or script in /static changes, so browsers never keep an old look after a deploy."""
+    import hashlib
+
+    h = hashlib.sha1()
+    for f in sorted((HERE / "static").glob("*.*")):
+        if f.suffix in (".css", ".js", ".svg"):
+            h.update(f.read_bytes())
+    return h.hexdigest()[:10]
+
+
+ASSET_V = _asset_version()
 T.env.globals.update(
     config=config,
+    ASSET_V=ASSET_V,
     STAGES=STAGES,
     VALIDATION_GATES=VALIDATION_GATES,
     GATES=GATES,

@@ -27,3 +27,9 @@ Mode: Operate. A working production tool for Magic teams and client approvers; b
 
 ## Sign-in
 Drenched Magic purple brand field with the dotted-ring motif (the only place the ring appears), the three-stage product line, and a quiet form on the neutral ground.
+
+## Figma
+Design source: "Skills Content Studio - Product Screens" (Figma, drafts). Foundations page holds the variables (color, space, radius), Poppins text styles, the surface elevation style and the shared components (buttons, pills, KPI tile, rail, top bar, next-step bar). Studio screens: Library, Insights. Learner mode: course home, lesson player.
+
+## Learner view
+Full screen at /p/{id}/learn, no studio chrome: course home, lesson player (outline, reading column, study assistant) and My progress. Staff preview any learner from the cohort; in production learners arrive from the LMS through LTI 1.3.

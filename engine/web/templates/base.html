@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v={{ ASSET_V }}">
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -65,7 +65,7 @@
 {% endif %}
 <div class="body">
   <header class="topbar">
-    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% if p %}<a href="/">Programs</a><span class="sep" aria-hidden="true">/</span><a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %}<span class="sep" aria-hidden="true">/</span>{% if tabs and tab %}<a href="/p/{{ p.id }}{{ path }}">{{ label }}</a>{% for k, l in tabs %}{% if k == tab %}<span class="sep" aria-hidden="true">/</span><span class="here">{{ l }}</span>{% endif %}{% endfor %}{% else %}<span class="here">{{ label }}</span>{% endif %}{% endif %}{% endfor %}{% endif %}{% endblock %}</nav>
+    <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% if p %}<a href="/">Programs</a><span class="sep" aria-hidden="true">/</span><a href="/p/{{ p.id }}">{{ p.name }}</a>{% for key, label, path, n in sections %}{% if key == section and key != 'overview' %}<span class="sep" aria-hidden="true">/</span>{% if tabs and tab %}<a href="/p/{{ p.id }}{{ path }}">{{ label }}</a>{% for k, l in tabs %}{% if k == tab %}<span class="sep" aria-hidden="true">/</span><span class="here">{{ l }}</span>{% endif %}{% endfor %}{% else %}<span class="here">{{ label }}</span>{% endif %}{% endif %}{% endfor %}{% else %}{% set WS = {'programs':'Programs','work':'My work','portfolio':'Portfolio','library':'Library','governance':'AI governance','admin':'Admin'} %}{% if request.url.path == '/programs/new' %}<a href="/">Programs</a><span class="sep" aria-hidden="true">/</span><span class="here">New Program</span>{% elif request.url.path == '/account' %}<span class="here">Your account</span>{% else %}<span class="here">{{ WS.get(section, '') }}</span>{% endif %}{% endif %}{% endblock %}</nav>
     {% if user %}
     <button type="button" class="jumpbtn" id="jumpbtn" aria-haspopup="dialog" aria-controls="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Jump to a Program or page</span><kbd>Ctrl K</kbd></button>
     <details class="me">

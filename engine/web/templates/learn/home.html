@@ -1,0 +1,84 @@
+{% extends "learn/base.html" %}
+{% set I = {'check':'M5 12.5l4 4 10-10','play':'M9 6.5v11l9-5.5z','down':'M6 9l6 6 6-6','chev':'M9 6l6 6-6 6','lock':'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z','circle':'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z','spark':'M12 4l1.8 4.6L18.5 10l-4.7 1.6L12 16l-1.8-4.4L5.5 10l4.7-1.4z','send':'M5 12h14M13 6l6 6-6 6'} %}
+{% macro ic(k, cls='') %}<svg class="ic {{ cls }}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ I[k] }}"/></svg>{% endmacro %}
+{% block body %}
+{% if not weeks %}
+<section class="lx-hero"><div><h1>Your course is being built</h1><p>Modules appear here as soon as they are released.</p></div></section>
+{% else %}
+<section class="lx-hero" aria-labelledby="welcome">
+  <div class="lx-hero-text">
+    <h1 id="welcome">Welcome back{% if learner %}, {{ learner }}{% endif %}</h1>
+    <p>{% if cur_week %}You are in week {{ cur_week.n }} of {{ weeks|length }}. {% endif %}Plan about {{ spec.program.weekly_hours }} hours a week; your progress saves as you go.</p>
+    <dl class="lx-stats">
+      <div><dt>Modules done</dt><dd>{{ n_done }} of {{ n_modules }}</dd></div>
+      <div><dt>Average score</dt><dd>{{ row.avg_score if row and row.avg_score is not none else 'n/a' }}{{ '%' if row and row.avg_score is not none }}</dd></div>
+      <div><dt>Status</dt><dd>{{ row.status if row else 'Not started' }}</dd></div>
+    </dl>
+  </div>
+  {% if cur_mod %}
+  <div class="lx-continue">
+    <span class="lx-cap">{{ 'Continue where you left off' if n_done else 'Start here' }}</span>
+    <div class="lx-cont-row"><span class="lx-tile">{{ ic('play') }}</span><div><span class="lx-cap lx-purple">Module {{ cur_mod.module_id }}</span><b>{{ cur_mod.title.split(': ', 1)[-1] }}</b><small>{{ cur_mod.minutes or '' }}{{ ' minutes' if cur_mod.minutes }}{% if cur_week %} | Week {{ cur_week.n }}{% endif %}</small></div></div>
+    <span class="lx-bar lg"><i style="width:{{ (100 * cur_week.done / (cur_week.mods|length or 1))|round|int if cur_week else 0 }}%"></i></span>
+    {% if cur_mod.status in ('cur','done','todo') and cur_mod.module_id in released %}<a class="btn lx-go" href="/p/{{ p.id }}/learn/m/{{ cur_mod.module_id }}{{ as_q }}">{{ 'Resume lesson' if n_done else 'Start the course' }}</a>{% else %}<span class="muted">This Module is not released yet.</span>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<div class="lx-cols">
+  <section aria-labelledby="course-h">
+    <h2 id="course-h">Your course</h2>
+    <div class="lx-outline">
+      {% for w in weeks %}
+      <details class="lx-week {{ w.status }}" {% if w.status == 'cur' %}open{% endif %}>
+        <summary>
+          <span class="lx-node">{% if w.status == 'done' %}{{ ic('check') }}{% else %}{{ w.n }}{% endif %}</span>
+          <span class="lx-wk"><b>{{ w.name }}</b><small>Week {{ w.n }} | {{ w.mods|length }} Modules{% if w.hours %} | {{ w.hours }} hours{% endif %}</small></span>
+          {% if w.status == 'cur' %}<span class="lx-wprog"><span class="lx-bar"><i style="width:{{ (100 * w.done / (w.mods|length or 1))|round|int }}%"></i></span>{{ w.done }} of {{ w.mods|length }}</span>
+          {% elif w.status == 'done' %}<span class="pill soft">Done</span>
+          {% else %}<span class="muted">Upcoming</span>{% endif %}
+          {{ ic('down', 'lx-chev') }}
+        </summary>
+        <ul class="lx-mods">
+          {% for m in w.mods %}
+          <li class="{{ m.status }}">
+            {% if m.status in ('done','cur','todo') %}<a href="/p/{{ p.id }}/learn/m/{{ m.module_id }}{{ as_q }}">{% else %}<span class="lx-off" title="Not released yet">{% endif %}
+              {% if m.status == 'done' %}{{ ic('check','ok') }}{% elif m.status == 'cur' %}{{ ic('play','ok') }}{% elif m.status == 'locked' %}{{ ic('lock') }}{% else %}{{ ic('circle') }}{% endif %}
+              <span class="t">{{ m.module_id }}  {{ m.title.split(': ', 1)[-1] }}</span>
+              <span class="d">{% if m.status == 'locked' %}Not released yet{% else %}{{ m.minutes or '' }}{{ ' min' if m.minutes }}{% endif %}</span>
+            {% if m.status in ('done','cur','todo') %}</a>{% else %}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="lx-side">
+    <h2>Your skills</h2>
+    <div class="lx-card">
+      {% for c in comps %}
+      <div class="lx-skill">
+        <div class="row"><span class="t">{{ c.name }}</span><span class="muted right">{{ c.pct }}%</span></div>
+        <span class="lx-bar"><i style="width:{{ c.pct }}%"></i></span>
+        <small>{% if c.started %}{{ c.mastered }} of {{ c.total }} skills mastered{% if c.developing %}, {{ c.developing }} developing{% endif %}{% else %}Starts in week {{ c.week }}{% endif %}</small>
+      </div>
+      {% else %}<p class="muted">Skills show here after your first knowledge check.</p>{% endfor %}
+      <a class="lx-link" href="/p/{{ p.id }}/learn/progress{{ as_q }}">See my progress {{ ic('chev') }}</a>
+    </div>
+    <div class="lx-card ink">
+      <div class="row">{{ ic('spark', 'lav') }}<b>Study assistant</b></div>
+      <p>Answers from your released course material and shows the Module it used. Hints first, never the graded answer.</p>
+      {% if cur_mod and cur_mod.module_id in released %}<a class="lx-ask" href="/p/{{ p.id }}/learn/m/{{ cur_mod.module_id }}{{ as_q }}#tutor"><span>Ask about anything in your course</span>{{ ic('send') }}</a>{% endif %}
+    </div>
+    {% if up_next %}
+    <div class="lx-card">
+      <h3>Up next</h3>
+      {% for m in up_next %}<div class="lx-next"><span class="lx-node sm">{{ m.week }}</span><div><span class="t">{{ m.module_id }} {{ m.title.split(': ', 1)[-1] }}</span><small>Week {{ m.week }}{% if m.minutes %} | {{ m.minutes }} min{% endif %}</small></div></div>{% endfor %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

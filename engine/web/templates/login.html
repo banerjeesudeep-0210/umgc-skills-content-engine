@@ -3,7 +3,7 @@
 <title>Sign in | {{ config.PRODUCT_NAME }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/login.css"></head>
+<link rel="stylesheet" href="/static/app.css?v={{ ASSET_V }}"><link rel="stylesheet" href="/static/login.css?v={{ ASSET_V }}"></head>
 <body class="signin">
 <aside class="sx-brand" aria-label="{{ config.PRODUCT_NAME }}">
   <div class="sx-logo"><span class="sx-mark" aria-hidden="true">M</span><span><b>{{ config.PRODUCT_NAME }}</b><small>by {{ config.COMPANY_NAME }}</small></span></div>
@@ -16,7 +16,7 @@
     </ol>
   </div>
   <p class="sx-foot">Every save, comment and decision is on the record with a name and a role.</p>
-  <img class="sx-ring" src="/static/ring.svg" alt="" aria-hidden="true">
+  <img class="sx-ring" src="/static/ring.svg?v={{ ASSET_V }}" alt="" aria-hidden="true">
 </aside>
 <main id="main" class="sx-form">
   <div class="sx-card">

@@ -350,3 +350,70 @@ table.plist .pname:hover{color:var(--purple)}
 .queue .qrow:has(> .pill){grid-template-columns:150px minmax(0,1fr) auto}
 .me summary{color:var(--text);font-weight:400}
 .stats{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.launch{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px 32px;border-radius:16px;background:var(--ink);color:#fff;margin-bottom:8px}
+.launch h2{color:#fff;margin:0 0 8px;font-size:20px}
+.launch p{color:#D9D6E2;max-width:62ch}
+.launch .muted{color:#A9A6B4}
+.launch .btn.sec{background:transparent;color:#fff;border-color:#5C5C66}.launch .btn.sec:hover{border-color:var(--lav);background:rgba(255,255,255,.06)}
+.launch .btn:not(.sec){background:#fff;color:var(--ink);border-color:#fff;font-weight:600}.launch .btn:not(.sec):hover{background:var(--lav);border-color:var(--lav)}
+.launch-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:l}
+.launch-steps li{counter-increment:l;display:grid;grid-template-columns:32px 1fr;column-gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06)}
+.launch-steps li::before{content:counter(l);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--purple);display:grid;place-items:center;font-size:12.5px;font-weight:600}
+.launch-steps b{font-weight:600}.launch-steps span{font-size:12.5px;color:#BDBAC7}
+@media(max-width:1100px){.launch{grid-template-columns:1fr}}
+
+/* Library */
+.lib-search{background:#fff;border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;margin-bottom:20px}
+.lib-q{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:4px 4px 4px 16px}
+.lib-q:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px var(--p100);background:#fff}
+.lib-q svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;flex:0 0 20px}
+.lib-q input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;padding:9px 0;box-shadow:none}
+.lib-q input:focus{box-shadow:none}
+.lib-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fchip{position:relative}
+.fchip summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 14px;border:1px solid var(--rule);border-radius:999px;font-size:13px;color:var(--sub);cursor:pointer;background:#fff;font-weight:400;white-space:nowrap}
+.fchip summary::-webkit-details-marker{display:none}
+.fchip summary b{font-weight:500;color:var(--text);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.fchip summary svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fchip summary:hover{border-color:var(--p300)}
+.fchip.on summary{background:var(--p50);border-color:var(--p300);color:var(--deep)}.fchip.on summary b{color:var(--deep)}
+.fchip[open] summary{border-color:var(--purple)}
+.fmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:260px;max-height:340px;overflow:auto;background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px}
+.fmenu a{display:flex;justify-content:space-between;gap:16px;padding:8px 12px;border-radius:8px;color:var(--text);font-size:13.5px;text-decoration:none}
+.fmenu a small{color:var(--muted)}
+.fmenu a:hover{background:var(--bg);text-decoration:none}
+.fmenu a[aria-current=true]{background:var(--p50);color:var(--deep);font-weight:500}
+.lib-clear{font-size:13px;margin-left:4px}
+.lib-also{margin:10px 0 0}
+.lib-body{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.lib-body.has-detail{grid-template-columns:minmax(0,1fr) 360px}
+.lib-list{background:#fff;border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.lib-head,.lib-row{display:grid;grid-template-columns:minmax(0,1fr) 250px 180px 130px;gap:16px;align-items:center;padding:0 18px}
+.lib-head{background:#FAF9FC;border-bottom:1px solid var(--rule);font-size:12.5px;font-weight:600;color:var(--muted);height:42px}
+.lib-row{min-height:66px;border-top:1px solid var(--rule2);color:var(--text);text-decoration:none;transition:background .12s}
+.lib-head+.lib-row{border-top:0}
+.lib-row:hover{background:var(--tint);text-decoration:none;color:var(--text)}
+.lib-row.on{background:var(--p50)}
+.lib-item{display:flex;align-items:center;gap:12px;min-width:0}
+.lib-tile{width:36px;height:36px;flex:0 0 36px;border-radius:9px;background:var(--p50);display:grid;place-items:center}
+.lib-row.on .lib-tile{background:#fff}
+.lib-tile svg{width:18px;height:18px;fill:none;stroke:var(--purple);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lib-tx{display:flex;flex-direction:column;min-width:0}
+.lib-tx b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-row.on .lib-tx b{color:var(--deep)}
+.lib-tx small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-sk{display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden}
+.lib-sk .pill{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.lib-pg{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-h{font-size:13px;white-space:nowrap}
+.lib-empty{padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--muted)}.lib-empty b{color:var(--text);font-weight:600}
+.lib-more{padding:14px 18px;border-top:1px solid var(--rule2)}
+.lib-detail{background:#fff;border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:20px;position:sticky;top:80px}
+.lib-detail h2{margin:12px 0 4px;font-size:17px;line-height:1.35}
+.lib-detail>.muted{margin:0 0 14px}
+.lib-kv{display:grid;grid-template-columns:118px 1fr;margin:8px 0 18px;font-size:13px}
+.lib-kv dt,.lib-kv dd{margin:0;padding:9px 0;border-top:1px solid var(--rule2)}
+.lib-kv dt{color:var(--muted)}
+.lib-reuse{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule2)}
+@media(max-width:1300px){.lib-head,.lib-row{grid-template-columns:minmax(0,1fr) 200px 120px}.lib-head span:nth-child(3),.lib-pg{display:none}}
+@media(max-width:1100px){.lib-body.has-detail{grid-template-columns:1fr}.lib-detail{position:static}}

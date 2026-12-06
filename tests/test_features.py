@@ -179,3 +179,24 @@ def test_llm_output_is_stored_and_reused(monkeypatch):
     c = llm.complete("tutor.answer", "system", "same question", regenerate=True)
     assert c == "answer 2" and len(calls) == 2
     assert llm.complete("tutor.answer", "system", "same question") == "answer 2"
+
+
+def test_learner_view_renders_course_lesson_and_progress(admin, released):
+    home = admin.get(f"/p/{released}/learn")
+    assert home.status_code == 200 and "Your course" in home.text and "Exit learner view" in home.text
+    import re
+
+    mod = re.search(rf'/p/{released}/learn/m/([^"?]+)', home.text)
+    assert mod, "course home links to a lesson"
+    lesson = admin.get(f"/p/{released}/learn/m/{mod.group(1)}")
+    assert lesson.status_code == 200 and "Study assistant" in lesson.text
+    assert admin.get(f"/p/{released}/learn/m/{mod.group(1)}?screen=99").status_code == 200
+    assert admin.get(f"/p/{released}/learn/progress").status_code == 200
+    assert "not released yet" in admin.get(f"/p/{released}/learn/m/NOPE").text
+
+
+def test_library_export_and_jump_list(admin, released):
+    r = admin.get("/library.csv?q=wireshark")
+    assert r.status_code == 200 and r.text.startswith("Program,")
+    j = admin.get("/jump").json()
+    assert any(x["h"] == f"/p/{released}/learn" for x in j)

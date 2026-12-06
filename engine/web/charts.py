@@ -7,7 +7,7 @@ from html import escape
 
 from markupsafe import Markup
 
-P, P6, P5, LAV, P1, INK, GRAY, TXT, SUB = "#4404BF", "#6B3FD9", "#9373EA", "#D2C1FF", "#ECE5FF", "#2B0785", "#8A8796", "#1B1924", "#6B6878"
+P, P6, P5, LAV, P1, INK, GRAY, TXT, SUB = "#4404BF", "#6B3FD9", "#9373EA", "#D2C1FF", "#ECE5FF", "#2F0A86", "#D9D6E2", "#1A1A22", "#5C5C66"
 FAIL_PAT = (
     f'<pattern id="{{id}}" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">'
     f'<rect width="6" height="6" fill="{P1}"/><line x1="0" y1="0" x2="0" y2="6" stroke="{P6}" stroke-width="2.5"/></pattern>'
@@ -33,7 +33,7 @@ def weekly(weeks: list[dict], learners: int, target_pct: float, highlight: int |
     for frac in (0, 0.25, 0.5, 0.75, 1):
         y = base - learners * frac * sc
         g.append(
-            f'<line x1="40" x2="{W - 6}" y1="{y:.1f}" y2="{y:.1f}" stroke="#EFEDF3"/><text x="34" y="{y + 4:.1f}" font-size="11" text-anchor="end" fill="{SUB}">{round(learners * frac)}</text>'
+            f'<line x1="40" x2="{W - 6}" y1="{y:.1f}" y2="{y:.1f}" stroke="#EFEDF3"/><text x="34" y="{y + 4:.1f}" font-size="12" text-anchor="end" fill="{SUB}">{round(learners * frac)}</text>'
         )
     ty = base - learners * target_pct / 100 * sc
     g.append(f'<line x1="40" x2="{W - 6}" y1="{ty:.1f}" y2="{ty:.1f}" stroke="{TXT}" stroke-width="1.5" stroke-dasharray="5 4"/>')
@@ -49,10 +49,10 @@ def weekly(weeks: list[dict], learners: int, target_pct: float, highlight: int |
             f'<rect x="{x}" y="{y3:.1f}" width="{bw}" height="{w["not_attempted"] * sc:.1f}" fill="{GRAY}"/>'
         )
         g.append(
-            f'<text x="{x + bw / 2}" y="{y3 - 6:.1f}" font-size="11.5" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">{round(w["pass_pct"])}%</text>'
+            f'<text x="{x + bw / 2}" y="{y3 - 6:.1f}" font-size="12.5" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">{round(w["pass_pct"])}%</text>'
         )
         g.append(
-            f'<text x="{x + bw / 2}" y="{base + 17}" font-size="11" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">Week {w["week"]}</text>'
+            f'<text x="{x + bw / 2}" y="{base + 17}" font-size="12" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">Week {w["week"]}</text>'
         )
         if hl:
             g.append(f'<rect x="{x - 5}" y="{y3 - 20:.1f}" width="{bw + 10}" height="{base - y3 + 28:.1f}" fill="none" stroke="{INK}" stroke-width="2" rx="6"/>')
@@ -79,9 +79,9 @@ def path_map(nodes: list[dict], courses: list[dict], active: list[int], selected
         span = max(1, hi - lo)
         ys = [96 - (v - lo) / span * 60 for v in active]
         pts = " ".join(f"{cx(i):.0f},{y:.1f}" for i, y in enumerate(ys))
-        g.append(f'<text x="0" y="14" font-size="11" fill="{SUB}">Learners still active</text><polyline points="{pts}" fill="none" stroke="{P}" stroke-width="2"/>')
+        g.append(f'<text x="0" y="14" font-size="12" fill="{SUB}">Learners still active</text><polyline points="{pts}" fill="none" stroke="{P}" stroke-width="2"/>')
         for i, (v, y) in enumerate(zip(active, ys, strict=False)):
-            g.append(f'<circle cx="{cx(i):.0f}" cy="{y:.1f}" r="3" fill="{P}"/><text x="{cx(i):.0f}" y="{y - 8:.1f}" font-size="11" text-anchor="middle" fill="{TXT}">{v}</text>')
+            g.append(f'<circle cx="{cx(i):.0f}" cy="{y:.1f}" r="3" fill="{P}"/><text x="{cx(i):.0f}" y="{y - 8:.1f}" font-size="12" text-anchor="middle" fill="{TXT}">{v}</text>')
     g.append(f'<line x1="0" x2="{W}" y1="108" y2="108" stroke="#EFEDF3"/>')
     for i, c in enumerate(courses):
         g.append(f'<text x="{cx(i):.0f}" y="130" font-size="12" font-weight="600" text-anchor="middle" fill="{TXT}">Week {i + 1}</text>')
@@ -103,7 +103,7 @@ def path_map(nodes: list[dict], courses: list[dict], active: list[int], selected
             else:
                 g.append(f'<rect x="{x - 11:.0f}" y="{y - 11}" width="22" height="22" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{dash}/>')
             flag = h != "ok"
-            g.append(f'<text x="{x + 22:.0f}" y="{y + 4}" font-size="10.5" font-weight="{600 if flag else 400}" fill="{TXT if flag else SUB}">{_e(nd["id"])}</text></a>')
+            g.append(f'<text x="{x + 22:.0f}" y="{y + 4}" font-size="11.5" font-weight="{600 if flag else 400}" fill="{TXT if flag else SUB}">{_e(nd["id"])}</text></a>')
     g.append("</svg>")
     return Markup("".join(g))  # noqa: S704 every text value above passes through _e()
 
@@ -135,7 +135,7 @@ def knowledge_graph(graph: dict, note: str = "") -> Markup:
     ]
     for i, c in enumerate(comps):
         nm = c["name"] if len(c["name"]) < 28 else c["name"][:26] + "..."
-        g.append(f'<text x="{16 + i * CW}" y="18" font-size="11" font-weight="600" fill="{SUB}">{_e(nm)}</text>')
+        g.append(f'<text x="{16 + i * CW}" y="18" font-size="12" font-weight="600" fill="{SUB}">{_e(nm)}</text>')
     for a, b in graph.get("prereqs", []):
         if a not in pos or b not in pos:
             continue
@@ -158,7 +158,7 @@ def knowledge_graph(graph: dict, note: str = "") -> Markup:
             g.append(
                 f'<rect x="{x}" y="{y}" width="{BW}" height="{BH}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="{2 if n["state"] == "not yet" else 1.5}"{dash}/>'
                 f'<text x="{x + 11}" y="{y + 21}" font-size="12.5" font-weight="600" fill="{fg}">{_e(nm)}</text>'
-                f'<text x="{x + 11}" y="{y + 38}" font-size="10.5" fill="{fg2}">{word} | {_e(ev)}</text>'
+                f'<text x="{x + 11}" y="{y + 38}" font-size="11.5" fill="{fg2}">{word} | {_e(ev)}</text>'
             )
     if note:
         g.append(f'<text x="16" y="{H - 14}" font-size="11.5" fill="{TXT}" font-weight="600">{_e(note)}</text>')
@@ -174,7 +174,7 @@ def scores(mine: list, cohort: list | None, label: str, pass_mark: int = 70) -> 
     g = [f'<svg class="chart" style="max-width:{W}px" viewBox="0 0 {W} 170" role="img" aria-label="{_e(label)}"><defs>{FAIL_PAT.replace("{id}", "sfail")}</defs>']
     for v in (0, 50, 100):
         y = base - v * 1.1
-        g.append(f'<line x1="34" x2="{W - 6}" y1="{y}" y2="{y}" stroke="#EFEDF3"/><text x="28" y="{y + 4}" font-size="10.5" text-anchor="end" fill="{SUB}">{v}</text>')
+        g.append(f'<line x1="34" x2="{W - 6}" y1="{y}" y2="{y}" stroke="#EFEDF3"/><text x="28" y="{y + 4}" font-size="11.5" text-anchor="end" fill="{SUB}">{v}</text>')
     py = base - pass_mark * 1.1
     g.append(f'<line x1="34" x2="{W - 6}" y1="{py}" y2="{py}" stroke="{TXT}" stroke-dasharray="4 3"/>')
     for i, v in enumerate(mine):
@@ -182,11 +182,11 @@ def scores(mine: list, cohort: list | None, label: str, pass_mark: int = 70) -> 
         if v is not None:
             g.append(
                 f'<rect x="{x}" y="{base - v * 1.1}" width="30" height="{v * 1.1}" fill="{P if v >= pass_mark else "url(#sfail)"}" rx="3"/>'
-                f'<text x="{x + 15}" y="{base - v * 1.1 - 6}" font-size="11" text-anchor="middle" fill="{TXT}">{v}</text>'
+                f'<text x="{x + 15}" y="{base - v * 1.1 - 6}" font-size="12" text-anchor="middle" fill="{TXT}">{v}</text>'
             )
         if cohort and i < len(cohort) and cohort[i] is not None:
             g.append(f'<circle cx="{x + 46}" cy="{base - cohort[i] * 1.1}" r="4" fill="#fff" stroke="{TXT}" stroke-width="1.5"/>')
-        g.append(f'<text x="{x + 22}" y="158" font-size="10.5" text-anchor="middle" fill="{SUB}">Week {i + 1}</text>')
+        g.append(f'<text x="{x + 22}" y="158" font-size="11.5" text-anchor="middle" fill="{SUB}">Week {i + 1}</text>')
     g.append("</svg>")
     return Markup("".join(g))  # noqa: S704 every text value above passes through _e()
 

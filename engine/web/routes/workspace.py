@@ -147,6 +147,8 @@ def jump(request: Request):
             for key, label, path, _n in SECTIONS:
                 sl = methodology.section_label(prof, key, label)
                 out.append({"t": sl, "g": p.name, "h": f"/p/{p.id}{path}"})
+                if key == "learner":
+                    out.append({"t": "Learner view (full screen)", "g": p.name, "s": sl, "h": f"/p/{p.id}/learn"})
                 for k, tl in section_tabs(key, prof):
                     out.append({"t": tl, "g": p.name, "s": sl, "h": f"/p/{p.id}{path}?tab={k}"})
     return JSONResponse(out)
@@ -225,6 +227,26 @@ def library_page(request: Request, q: str = "", kind: str = "", program: str = "
     return page(
         request, "library.html", section="library", rows=found, also=also, q=q, kind=kind, program=program, health=health, sel=sel, facets=facets, progs=progs, total=len(rows)
     )
+
+
+@router.get("/library.csv")
+def library_csv(request: Request, q: str = "", kind: str = "", program: str = "", health: str = ""):
+    """The Library as a spreadsheet, with the same search and filters as the page."""
+    import csv
+    import io
+
+    from fastapi.responses import Response
+
+    vis = visible_program_ids(U(request))
+    with session() as s:
+        found, _also = library.search(library.index(s, vis), q, kind, program, health)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Program", "Version", "Course", "Reference", "Title", "Type", "Lightcast skills", "Lightcast IDs", "Exit level", "Minutes", "Revision", "State", "Health", "Accessibility", "Rights"])
+    for r in found:
+        w.writerow([r["program"], r["version"], r["course"], r["ref"], r["title"], r["kind"], "; ".join(r["skills"]), "; ".join(r["lightcast_ids"]),
+                    "; ".join(r["levels"]), r["minutes"] or "", r["revision"], r["state"], r["health"], r["accessibility"], r["rights"]])
+    return Response(buf.getvalue().encode(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="library.csv"'})
 
 
 @router.get("/governance", response_class=HTMLResponse)

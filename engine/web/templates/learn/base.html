@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ p.name }}{% endblock %} | Learner view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css?v={{ ASSET_V }}"><link rel="stylesheet" href="/static/learn.css?v={{ ASSET_V }}">
+</head>
+<body class="lx">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="lx-top">
+  <a class="lx-brand" href="/p/{{ p.id }}/learn{{ as_q }}"><span class="lx-mark" aria-hidden="true">M</span><span class="lx-prog"><b>{{ p.name }}</b><small>{% if cur_week %}Week {{ cur_week.n }} of {{ weeks|length }}{% endif %}</small></span></a>
+  <div class="lx-pct" title="{{ row.progress if row else 0 }} percent complete"><span class="lx-bar"><i style="width:{{ row.progress if row else 0 }}%"></i></span><span>{{ row.progress if row else 0 }}% complete</span></div>
+  <nav class="lx-nav" aria-label="Learner view">
+    <a href="/p/{{ p.id }}/learn{{ as_q }}" {% if view in ('home','lesson') %}aria-current="page"{% endif %}>Course</a>
+    <a href="/p/{{ p.id }}/learn/progress{{ as_q }}" {% if view == 'progress' %}aria-current="page"{% endif %}>My progress</a>
+  </nav>
+  <form class="lx-as" method="get"><label for="as">Previewing as</label><select id="as" name="as" onchange="this.form.submit()">{% for l in roster %}<option {% if l == learner %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+  <a class="lx-exit" href="/p/{{ p.id }}/learner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Exit learner view</a>
+</header>
+<main id="main" tabindex="-1" class="lx-main {% block mainclass %}{% endblock %}">
+{% block body %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>
