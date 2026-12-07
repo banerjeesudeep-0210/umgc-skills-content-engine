@@ -1,24 +1,48 @@
 {% extends "base.html" %}
+{% block crumbs %}<span class="here">AI governance</span>{% endblock %}
 {% block body %}
-<h1>AI governance</h1>
+{% set view = request.query_params.get('view', 'facts') %}
+{% set n_open = incidents|selectattr('status','equalto','open')|list|length %}
+{% set n_pass = eval_runs|selectattr('result','equalto','pass')|list|length %}
+<div class="head-row"><h1>AI governance</h1><span class="right"><a class="btn sec" href="?view=incidents&report=1#report">Report an incident</a></span></div>
 <p class="lead">How AI is used across every Program: which models, which prompts at which version, how they are tested before and after change, how incidents are handled, and where data goes.</p>
-<h2>AI facts, feature by feature</h2>
-<p class="muted">A plain label for every AI feature, in the spirit of an AI nutrition label: what it does, what it reads, what a person decides, and whether the same input gives the same output.</p>
-<div class="box"><table><thead><tr><th>Feature</th><th>What it does</th><th>What it reads</th><th>What a person decides</th><th>Same input, same output</th></tr></thead><tbody>
-{% for f in facts %}<tr><td><b style="font-weight:600">{{ f.feature }}</b></td><td>{{ f.does }}</td><td>{{ f.reads }}</td><td>{{ f.human }}</td><td>{{ f.repeatable }}</td></tr>{% endfor %}</tbody></table></div>
-<div class="card tint mt"><b>Never:</b> {{ never|join(' ') }}</div>
+<div class="stats">
+  <div><div class="v">{{ facts|length }}</div><div class="l">AI features, each with a plain label</div></div>
+  <div><div class="v">{{ models|length }}</div><div class="l">Models and services</div></div>
+  <div><div class="v">{{ prompts|length }}</div><div class="l">Prompts, all versioned</div></div>
+  <div><div class="v">{{ n_pass }} / {{ eval_runs|length }}</div><div class="l">Evaluation runs passing</div></div>
+  <div><div class="v">{{ n_open }}</div><div class="l">Open incidents</div></div>
+</div>
+<nav class="seg gov-tabs" aria-label="AI governance sections">
+{% for k, l, n in [('facts','AI facts',facts|length),('prompts','Prompts',prompts|length),('models','Models and data',models|length),('evaluation','Evaluation',eval_runs|length),('incidents','Incidents',n_open),('changes','Change log',None)] %}<a href="?view={{ k }}" {% if view == k %}aria-current="page"{% endif %}>{{ l }}{% if n is not none %} <span class="n">{{ n }}</span>{% endif %}</a>{% endfor %}
+</nav>
+{% if view == 'facts' %}
+<div class="facts">
+{% for f in facts %}<article class="fact"><h3>{{ f.feature }}</h3><p>{{ f.does }}</p>
+  <div class="fact-who"><span>A person decides</span>{{ f.human }}</div>
+  <p class="fact-reads"><b>Reads:</b> {{ f.reads }}</p>
+  <p class="fact-rep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4 10-10"/></svg>Same input, same output: {{ f.repeatable[:1]|lower }}{{ f.repeatable[1:] }}</p></article>{% endfor %}
+</div>
+<div class="never"><b>Never</b><span>{{ never|join(' ') }}</span></div>
+{% elif view == 'prompts' %}
 <h2>Prompt packs by methodology profile</h2>
 <p class="muted">Each methodology profile carries its own versioned prompt pack. The pack version is part of the stored-answer hash, so the same input under the same pack gives the same output, and a new pack version produces fresh drafts.</p>
 <div class="box"><table><thead><tr><th>Profile</th><th>Method</th><th>Prompt pack</th><th>Prompts and versions</th><th class="num">Programs</th></tr></thead><tbody>
 {% for k in packs %}<tr><td><b style="font-weight:600">{{ k.profile }}</b></td><td>{{ k.methods }}</td><td><code>{{ k.pack }}</code></td><td class="small">{% for pid, v in k.prompts.items() %}<code>{{ pid }}</code> {{ v }}{{ ', ' if not loop.last }}{% endfor %}</td><td class="num">{{ k.programs }}</td></tr>{% endfor %}</tbody></table></div>
-<h2>Models and services</h2>
-<table><thead><tr><th>Model or service</th><th>Provider</th><th>Used for</th><th>Mode</th><th>Data sent</th><th>Retention</th><th>Status</th></tr></thead><tbody>
-{% for m in models %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.provider }}</td><td>{{ m.use }}</td><td><span class="pill {{ 'ok' if m.mode.startswith('live') else 'warn' }}">{{ m.mode }}</span></td><td>{{ m.data }}</td><td>{{ m.retention }}</td><td>{{ m.status }}<div class="muted">{{ m.approved_by }}</div></td></tr>{% endfor %}</tbody></table>
 <h2>Prompt register</h2>
 <p class="muted">Every AI call is logged with its prompt ID and version; every asset revision records them. A version change must pass the release check before use.</p>
 <table><thead><tr><th>Prompt</th><th>Version</th><th>Stage</th><th>Purpose</th><th>Release check</th><th>Calls</th><th>Owner and notes</th></tr></thead><tbody>
 {% for pr in prompts %}<tr><td><code>{{ pr.prompt_id }}</code></td><td>{{ pr.version }}</td><td>{{ pr.stage }}</td><td>{{ pr.purpose }}</td><td>{{ pr.release_check }}</td><td class="num">{{ pr.calls }}</td>
 <td>{% if can('governance.edit') %}<form method="post" action="/governance/prompt" class="inline"><input type="hidden" name="prompt_id" value="{{ pr.prompt_id }}"><label class="sr-only" for="o-{{ loop.index }}">Owner</label><input id="o-{{ loop.index }}" name="owner" value="{{ pr.owner }}" style="width:150px"><label class="sr-only" for="n-{{ loop.index }}">Notes</label><input id="n-{{ loop.index }}" name="notes" value="{{ pr.notes }}" placeholder="Notes"><button class="small sec">Save</button></form>{% else %}{{ pr.owner }}<div class="muted">{{ pr.notes }}</div>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% elif view == 'models' %}
+<h2>Models and services</h2>
+<table><thead><tr><th>Model or service</th><th>Provider</th><th>Used for</th><th>Mode</th><th>Data sent</th><th>Retention</th><th>Status</th></tr></thead><tbody>
+{% for m in models %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.provider }}</td><td>{{ m.use }}</td><td><span class="pill {{ 'ok' if m.mode.startswith('live') else 'warn' }}">{{ m.mode }}</span></td><td>{{ m.data }}</td><td>{{ m.retention }}</td><td>{{ m.status }}<div class="muted">{{ m.approved_by }}</div></td></tr>{% endfor %}</tbody></table>
+<div class="grid2">
+<div><h2>Data handling</h2><ul>{% for h in handling %}<li>{{ h }}</li>{% endfor %}</ul></div>
+<div><h2>Subprocessors</h2><table><thead><tr><th>Service</th><th>Role</th><th>Data</th><th>Region</th></tr></thead><tbody>{% for x in subs %}<tr><td>{{ x.name }}</td><td>{{ x.role }}</td><td>{{ x.data }}</td><td>{{ x.region }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% elif view == 'evaluation' %}
 <div class="grid2">
 <div><h2>Evaluation sets</h2><table><thead><tr><th>Set</th><th>When</th><th>Cases</th><th>Threshold</th></tr></thead><tbody>
 {% for e in eval_sets %}<tr><td>{{ e.set }}</td><td>{{ e.scope }}</td><td>{{ e.cases }}</td><td>{{ e.threshold }}</td></tr>{% endfor %}</tbody></table></div>
@@ -26,6 +50,7 @@
 {% for r in eval_runs %}<tr><td>{{ r.program }}</td><td>{{ r.release }}</td><td>{{ r.passed }}/{{ r.total }}</td><td class="muted">{{ r.by_category }}</td><td><span class="pill {{ 'ok' if r.result=='pass' else 'bad' }}">{{ r.result }}</span></td></tr>
 {% else %}<tr><td colspan="5" class="muted">The tutor evaluation set runs when a release is built.</td></tr>{% endfor %}</tbody></table></div>
 </div>
+{% elif view == 'incidents' %}
 <h2>Incidents</h2>
 <p class="muted">Report, triage, contain, correct, communicate. Anyone can report; the AI Governance Lead or Content Quality Owner resolves.</p>
 <table><thead><tr><th>ID</th><th>Incident</th><th>Severity</th><th>Where</th><th>Reported</th><th>Status</th><th>Resolution</th></tr></thead><tbody>
@@ -33,17 +58,15 @@
 <td><span class="pill {{ 'warn' if i.status=='open' else 'ok' }}">{{ i.status }}</span></td>
 <td>{% if i.status == 'open' and can('incident.manage') %}<form method="post" action="/governance/incident/resolve" class="inline"><input type="hidden" name="iid" value="{{ i.id }}"><label class="sr-only" for="res-{{ i.id }}">Resolution</label><input id="res-{{ i.id }}" name="resolution" placeholder="Containment and correction" required><button class="small">Resolve</button></form>{% else %}{{ i.resolution }}{% endif %}</td></tr>
 {% else %}<tr><td colspan="7" class="muted">No incidents reported.</td></tr>{% endfor %}</tbody></table>
-<details class="mt"><summary>Report an incident</summary>
+<details class="mt" id="report" {% if request.query_params.get("report") %}open{% endif %}><summary>Report an incident</summary>
 <form method="post" action="/governance/incident" class="card mt">
 <div class="grid4"><div class="field"><label for="it">What happened</label><input id="it" name="title" class="w100" required></div>
 <div class="field"><label for="isv">Severity</label><select id="isv" name="severity"><option>low</option><option selected>moderate</option><option>high</option><option>critical</option></select></div>
 <div class="field"><label for="ip">Program</label><select id="ip" name="program"><option value="">All</option>{% for p_ in progs %}<option>{{ p_.name }}</option>{% endfor %}</select></div>
 <div class="field"><label for="ia">Asset or release</label><input id="ia" name="asset" placeholder="e.g. M-3.2 or tutor"></div></div>
 <div class="field"><label for="idt">Detail</label><textarea id="idt" name="detail" rows="3"></textarea></div><button>Report</button></form></details>
-<div class="grid2">
-<div><h2>Data handling</h2><ul>{% for h in handling %}<li>{{ h }}</li>{% endfor %}</ul></div>
-<div><h2>Subprocessors</h2><table><thead><tr><th>Service</th><th>Role</th><th>Data</th><th>Region</th></tr></thead><tbody>{% for x in subs %}<tr><td>{{ x.name }}</td><td>{{ x.role }}</td><td>{{ x.data }}</td><td>{{ x.region }}</td></tr>{% endfor %}</tbody></table></div>
-</div>
+{% else %}
 <h2>Change log</h2>
 <table><thead><tr><th>When</th><th>Who</th><th>Change</th></tr></thead><tbody>{% for c in changes %}<tr><td class="muted">{{ c.at }}</td><td>{{ c.by }}</td><td>{{ c.change }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
 {% endblock %}

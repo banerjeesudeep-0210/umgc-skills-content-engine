@@ -200,3 +200,14 @@ def test_library_export_and_jump_list(admin, released):
     assert r.status_code == 200 and r.text.startswith("Program,")
     j = admin.get("/jump").json()
     assert any(x["h"] == f"/p/{released}/learn" for x in j)
+
+
+def test_governance_sections_reports_and_audit_views(admin, released):
+    for v in ("facts", "prompts", "models", "evaluation", "incidents", "changes"):
+        assert admin.get(f"/governance?view={v}").status_code == 200
+    r = admin.get(f"/p/{released}/insights?tab=reports&report=nope")
+    assert r.status_code == 200
+    for who in ("", "people", "workers", "decisions"):
+        assert admin.get(f"/p/{released}/audit?tab=activity&who={who}").status_code == 200
+    csv_ = admin.get(f"/p/{released}/audit.csv")
+    assert csv_.status_code == 200 and csv_.text.startswith("When (UTC)")

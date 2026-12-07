@@ -116,11 +116,19 @@
 {% endif %}
 
 {% elif tab == 'reports' %}
-<p class="lead">The eight standard reports. Each downloads as CSV for the client's tools.</p>
-{% for k, title, desc in reports %}{% set head, rows = previews[k] %}
-<div class="panel"><div class="row"><h3 style="margin:0">{{ title }}</h3><span class="muted">{{ desc }}</span><a class="btn small sec right" href="/p/{{ p.id }}/reports/{{ k }}.csv">Download CSV ({{ rows|length }} rows)</a></div>
-{% if rows %}<div class="tablewrap mt" style="max-height:220px"><table><thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows[:8] %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No data yet: fills once a cohort runs on a live release.</p>{% endif %}</div>
-{% endfor %}
+{% set rkeys = reports|map('first')|list %}{% set sel_k = request.query_params.get('report') if request.query_params.get('report') in rkeys else (rkeys[0] if rkeys else '') %}
+<p class="lead">Eight standard reports. Pick one to preview it; each downloads as CSV for the client's tools.</p>
+<div class="rep">
+  <nav class="rep-list" aria-label="Reports">{% for k, title, desc in reports %}{% set head, rows = previews[k] %}
+    <a href="?tab=reports&report={{ k }}" {% if k == sel_k %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 12h6M9 16h6"/></svg><span><b>{{ title }}</b><small>{{ rows|length }} row{{ 's' if rows|length != 1 }}</small></span></a>{% endfor %}</nav>
+  {% for k, title, desc in reports if k == sel_k %}{% set head, rows = previews[k] %}
+  <section class="rep-view" aria-labelledby="rv">
+    <header><div><h2 id="rv">{{ title }}</h2><p class="muted">{{ desc }}</p></div><a class="btn" href="/p/{{ p.id }}/reports/{{ k }}.csv">Download CSV</a></header>
+    {% if rows %}<div class="rep-table"><table><thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows[:12] %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    <footer class="muted">Showing {{ [rows|length, 12]|min }} of {{ rows|length }} rows. The CSV has every row and column.</footer>
+    {% else %}<div class="lib-empty"><b>No data yet.</b><span>This report fills once a cohort runs on a live release.</span></div>{% endif %}
+  </section>{% endfor %}
+</div>
 
 {% elif tab == 'demographics' %}
 <p class="lead">Completion by the learner attributes the client defines at implementation. Groups under 10 learners are suppressed. <b>The attribute values on the simulated cohort are synthetic</b>; live values come from the client's systems through the delivery platform.</p>

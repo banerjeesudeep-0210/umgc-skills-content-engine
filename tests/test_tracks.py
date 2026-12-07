@@ -509,5 +509,5 @@ def test_portfolio_filter_and_gate_column(admin, sample, cmit):
 
 
 def test_governance_lists_prompt_packs(admin):
-    page = admin.get("/governance").text
+    page = admin.get("/governance?view=prompts").text
     assert "Prompt packs by methodology profile" in page and "credit_cbe v1.0" in page

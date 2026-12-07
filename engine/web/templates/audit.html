@@ -1,11 +1,34 @@
 {% extends "base.html" %}
 {% block body %}
 {% if tab == 'activity' %}
-<p class="lead">Every action by a person or a worker, newest first. Gate decisions, edits, submissions, uploads and releases are all here with who and when.</p>
-<div class="tablewrap" style="max-height:60vh"><table><thead><tr><th>When</th><th>Who</th><th>Stage</th><th>What</th></tr></thead><tbody>
-{% for e in events %}<tr><td class="muted" style="white-space:nowrap">{{ e.at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ e.actor }}</td><td>{{ e.stage }}</td><td>{{ e.message }}</td></tr>{% endfor %}</tbody></table></div>
-<h2>Jobs</h2>
+<div class="stats">
+  <div><div class="v">{{ '{:,}'.format(totals.get('all', 0)) }}</div><div class="l">Recorded actions</div></div>
+  <div><div class="v">{{ '{:,}'.format(totals.get('people', 0)) }}</div><div class="l">By people</div></div>
+  <div><div class="v">{{ '{:,}'.format(totals.get('workers', 0)) }}</div><div class="l">By workers</div></div>
+  <div><div class="v">{{ '{:,}'.format(totals.get('decisions', 0)) }}</div><div class="l">Gate and review decisions</div></div>
+  <div><div class="v">{{ jobs|selectattr('status','equalto','failed')|list|length }}</div><div class="l">Failed jobs</div></div>
+</div>
+<div class="row" style="margin-bottom:14px">
+  <nav class="seg" aria-label="Filter activity">{% for k, l in [('', 'Everything'), ('people', 'People'), ('workers', 'Workers'), ('decisions', 'Decisions')] %}<a href="?tab=activity{{ '&who=' ~ k if k }}" {% if who == k %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+  <a class="btn sec right" href="/p/{{ p.id }}/audit.csv">Export log (CSV)</a>
+</div>
+<div class="timeline">
+{% set ns = namespace(d='') %}
+{% for e in events %}{% set d = e.at.strftime('%A, %b %d') %}
+  {% if d != ns.d %}{% set ns.d = d %}<div class="tl-day">{{ d }}</div>{% endif %}
+  {% set k = kind_of(e) %}
+  <div class="tl-row"><span class="tl-t">{{ e.at.strftime('%H:%M') }}</span>
+    <span class="tl-av {{ k }}" aria-hidden="true">{% if k == 'workers' %}W{% else %}{{ (e.actor.replace('(demo autopilot)','').split()|map('first')|join(''))[:2]|upper }}{% endif %}</span>
+    <span class="tl-x"><b>{{ e.actor }}</b> <span>{{ e.message }}</span></span>
+    {% if k != 'people' %}<span class="pill {{ 'ok' if k == 'decisions' else '' }}">{{ 'Decision' if k == 'decisions' else 'Worker' }}</span>{% endif %}
+    <span class="pill soft">{{ e.stage|capitalize }}</span></div>
+{% else %}<div class="lib-empty"><b>Nothing recorded yet.</b><span>Every action by a person or worker shows here.</span></div>{% endfor %}
+</div>
+<p class="muted mt">Showing the latest {{ events|length }}. The CSV export has every action.</p>
+<details class="mt"><summary>Jobs</summary>
+
 <table><thead><tr><th>Job</th><th>Queue</th><th>Task</th><th>Status</th><th>Worker</th><th>Error</th></tr></thead><tbody>{% for j in jobs %}<tr><td>{{ j.id }}</td><td>{{ j.queue }}</td><td>{{ j.task }}</td><td><span class="pill {{ 'ok' if j.status=='done' else ('bad' if j.status=='failed' else 'warn') }}">{{ j.status }}</span></td><td class="muted">{{ j.worker }}</td><td class="muted">{{ (j.error or '')[:160] }}</td></tr>{% endfor %}</tbody></table>
+</details>
 {% if jobs_failed and can('jobs.retry') %}<form method="post" action="/jobs/retry" class="mt"><input type="hidden" name="program" value="{{ p.id }}"><button>Retry failed jobs</button></form>{% endif %}
 
 {% elif tab == 'history' %}
