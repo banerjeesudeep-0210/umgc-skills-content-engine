@@ -211,3 +211,22 @@ def test_governance_sections_reports_and_audit_views(admin, released):
         assert admin.get(f"/p/{released}/audit?tab=activity&who={who}").status_code == 200
     csv_ = admin.get(f"/p/{released}/audit.csv")
     assert csv_.status_code == 200 and csv_.text.startswith("When (UTC)")
+
+
+def test_demo_programs_never_call_live_services(admin, monkeypatch):
+    from engine import config, demo
+    from engine.clients import lightcast, llm
+    from engine.programs import create_program, sample_brief
+
+    pid = create_program(dict(sample_brief(), name="Demo guard check", demo=True))
+    monkeypatch.setattr(config, "LLM_LIVE", True)
+    monkeypatch.setattr(config, "LIGHTCAST_LIVE", True)
+    assert demo.is_demo(pid)
+    assert llm.complete("design.blueprint", "s", "u", program_id=pid) is None
+    assert not llm.available(pid)
+    assert isinstance(lightcast.client(pid), lightcast.MockLightcast)
+    tok = demo.set_current(pid)
+    try:
+        assert llm.complete("design.blueprint", "s", "u") is None
+    finally:
+        demo.reset(tok)

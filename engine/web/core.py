@@ -26,7 +26,7 @@ def _asset_version() -> str:
     """Changes whenever a stylesheet or script in /static changes, so browsers never keep an old look after a deploy."""
     import hashlib
 
-    h = hashlib.sha1()
+    h = hashlib.sha256()
     for f in sorted((HERE / "static").glob("*.*")):
         if f.suffix in (".css", ".js", ".svg"):
             h.update(f.read_bytes())
@@ -139,6 +139,8 @@ def grouped_tabs(section, tabs):
     if rest:
         out[-1] = (out[-1][0], out[-1][1] + rest)
     return [(g, ts) for g, ts in out if ts]
+
+
 TABS = {
     "setup": [("spec", "Program specification"), ("methodology", "Methodology profile"), ("team", "Team and SMEs"), ("schedule", "Schedule and milestones")],
     "skills": [("sources", "Sources"), ("map", "Skills map"), ("competencies", "Competencies"), ("validation", "Validation and Gate 1")],

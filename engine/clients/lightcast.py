@@ -220,4 +220,6 @@ class MockLightcast:
 
 
 def client(program_id: int | None = None):
-    return LiveLightcast(program_id) if config.LIGHTCAST_LIVE else MockLightcast(program_id)
+    from .. import demo
+
+    return LiveLightcast(program_id) if config.LIGHTCAST_LIVE and not demo.is_demo(program_id) else MockLightcast(program_id)

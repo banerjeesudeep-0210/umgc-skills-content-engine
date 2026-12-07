@@ -17,7 +17,7 @@ import traceback
 
 from sqlalchemy import select
 
-from . import config, logging_setup, outline, sources
+from . import config, demo, logging_setup, outline, sources
 from .db import WorkerBeat, init_db, log, now, session
 from .orchestrator import advance
 from .queue import claim, finish, reset_stuck
@@ -71,7 +71,11 @@ def work_loop(pool: str, queues: list[str], name: str, stop: threading.Event | N
                 raise RuntimeError(f"Unknown task {job.task}")
             payload = dict(job.payload or {})
             payload["_worker"] = f"worker:{pool}"
-            fn(job.program_id, payload)
+            tok = demo.set_current(job.program_id)
+            try:
+                fn(job.program_id, payload)
+            finally:
+                demo.reset(tok)
             finish(job.id, True)
             _beat(name, pool, queues, 1)
         except Exception as e:

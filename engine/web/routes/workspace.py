@@ -242,10 +242,45 @@ def library_csv(request: Request, q: str = "", kind: str = "", program: str = ""
         found, _also = library.search(library.index(s, vis), q, kind, program, health)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["Program", "Version", "Course", "Reference", "Title", "Type", "Lightcast skills", "Lightcast IDs", "Exit level", "Minutes", "Revision", "State", "Health", "Accessibility", "Rights"])
+    w.writerow(
+        [
+            "Program",
+            "Version",
+            "Course",
+            "Reference",
+            "Title",
+            "Type",
+            "Lightcast skills",
+            "Lightcast IDs",
+            "Exit level",
+            "Minutes",
+            "Revision",
+            "State",
+            "Health",
+            "Accessibility",
+            "Rights",
+        ]
+    )
     for r in found:
-        w.writerow([r["program"], r["version"], r["course"], r["ref"], r["title"], r["kind"], "; ".join(r["skills"]), "; ".join(r["lightcast_ids"]),
-                    "; ".join(r["levels"]), r["minutes"] or "", r["revision"], r["state"], r["health"], r["accessibility"], r["rights"]])
+        w.writerow(
+            [
+                r["program"],
+                r["version"],
+                r["course"],
+                r["ref"],
+                r["title"],
+                r["kind"],
+                "; ".join(r["skills"]),
+                "; ".join(r["lightcast_ids"]),
+                "; ".join(r["levels"]),
+                r["minutes"] or "",
+                r["revision"],
+                r["state"],
+                r["health"],
+                r["accessibility"],
+                r["rights"],
+            ]
+        )
     return Response(buf.getvalue().encode(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="library.csv"'})
 
 

@@ -28,8 +28,10 @@ GROUNDING_RULE = (
 )
 
 
-def available() -> bool:
-    return config.LLM_LIVE
+def available(program_id=None) -> bool:
+    from .. import demo
+
+    return config.LLM_LIVE and not demo.is_demo(program_id)
 
 
 def model_name() -> str:
@@ -68,7 +70,9 @@ def complete(prompt_id: str, system: str, user: str, program_id=None, max_tokens
     """Same input, same output: temperature 0, and every answer is stored under a hash of its full input (prompt id
     and version, model, system, user text). A repeat call returns the stored answer. regenerate=True asks the model
     again and replaces the stored answer; it is used only when a person asks for a new draft."""
-    if not config.LLM_LIVE:
+    from .. import demo
+
+    if not config.LLM_LIVE or demo.is_demo(program_id):
         return None
     from ..db import LlmCache, session
 

@@ -57,8 +57,10 @@ def progress_data(s, pid, lid=None):
     an = analytics.get(s, pid)
     if not an or not an["roster"]:
         return None
-    lid = lid if lid and any(r["learner"] == lid for r in an["roster"]) else next(
-        (r["learner"] for r in an["roster"] if r["status"] != "Completed" and r["avg_score"] is not None), an["roster"][0]["learner"]
+    lid = (
+        lid
+        if lid and any(r["learner"] == lid for r in an["roster"])
+        else next((r["learner"] for r in an["roster"] if r["status"] != "Completed" and r["avg_score"] is not None), an["roster"][0]["learner"])
     )
     g = analytics.learner_graph(s, pid, lid)
     r = next((x for x in an["roster"] if x["learner"] == lid), an["roster"][0])
@@ -74,9 +76,7 @@ def progress_data(s, pid, lid=None):
         "weakest_name": wname,
         "teach": teach,
         "chart_graph": charts.knowledge_graph(g, f"Start here: {wname} unlocks the skills after it" if wname else ""),
-        "chart_scores": charts.scores(
-            [x["score"] for x in g["weekly"]], [w_["avg_score"] for w_ in an["weeks"]], "Your knowledge check scores by week against the class average."
-        ),
+        "chart_scores": charts.scores([x["score"] for x in g["weekly"]], [w_["avg_score"] for w_ in an["weeks"]], "Your knowledge check scores by week against the class average."),
         "learners": [x["learner"] for x in an["roster"][:40]],
     }
 
@@ -124,8 +124,17 @@ def _learner_ctx(s, pid, lid):
             mast = sum(1 for k in c["skills"] if k["state"] == "mastered")
             dev = sum(1 for k in c["skills"] if k["state"] == "developing")
             started = any(k["state"] != "not started" for k in c["skills"])
-            comps.append({"name": c["name"], "pct": round(100 * mast / tot), "mastered": mast, "developing": dev, "total": len(c["skills"]), "started": started,
-                          "week": min((k["week"] for k in c["skills"]), default=None)})
+            comps.append(
+                {
+                    "name": c["name"],
+                    "pct": round(100 * mast / tot),
+                    "mastered": mast,
+                    "developing": dev,
+                    "total": len(c["skills"]),
+                    "started": started,
+                    "week": min((k["week"] for k in c["skills"]), default=None),
+                }
+            )
     up_next = []
     if cur_mod:
         seen = False
@@ -136,8 +145,20 @@ def _learner_ctx(s, pid, lid):
                 if m["module_id"] == cur_id:
                     seen = True
     return {
-        "p": p, "spec": sp, "weeks": weeks, "cur_week": cur_week, "cur_mod": cur_mod, "released": released, "learner": lid, "row": row, "graph": g,
-        "roster": sorted({x["learner"] for x in roster[:40]} | ({lid} if lid else set())), "comps": comps, "up_next": up_next, "n_modules": len(order), "n_done": n_done,
+        "p": p,
+        "spec": sp,
+        "weeks": weeks,
+        "cur_week": cur_week,
+        "cur_mod": cur_mod,
+        "released": released,
+        "learner": lid,
+        "row": row,
+        "graph": g,
+        "roster": sorted({x["learner"] for x in roster[:40]} | ({lid} if lid else set())),
+        "comps": comps,
+        "up_next": up_next,
+        "n_modules": len(order),
+        "n_done": n_done,
         "first_name": {"L": "Jordan"}.get((lid or "L")[0], "there"),
     }
 

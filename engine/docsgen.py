@@ -35,7 +35,7 @@ DOCS = {
 def _ctx(s, pid):
     p = s.get(Program, pid)
     spec = get_spec(s, pid)
-    g = lambda k: (get_record(s, pid, k) or None)
+    g = lambda k: get_record(s, pid, k) or None
     sm, bp, qa = g("skills_map"), g("blueprint"), g("qa_report")
     from .studio import team
 

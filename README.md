@@ -93,3 +93,8 @@ CI (`.github/workflows/ci.yml`) runs the linter and the tests on SQLite and Post
 - `engine/migrations/`: Alembic migrations. `tests/`: unit, security, co-editing, migration and end-to-end workflow tests.
 
 The simulated learner cohort in Stage 6 stands in for the delivery platform's learning record store. It gives Measure and Improve real signals before live learners arrive, and every view that uses it says so.
+
+
+## Showcase data
+
+`python -m engine.demo_data` loads three demo Programs (noncredit, credit term-based, credit competency-based), runs each to release on the built-in templates and the mock taxonomy, simulates a cohort of 120 learners per release, cuts a maintenance release from approved tickets, pairs the noncredit and credit Programs in the Crosswalk, and records AI governance incidents. Demo Programs never call Claude or Lightcast, whatever keys are set. Safe to run again: it resumes rather than duplicates. `python -m engine.demo_data --status` lists them.
