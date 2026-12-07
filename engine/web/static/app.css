@@ -539,3 +539,4 @@ table.rstd th{white-space:normal;min-width:120px;vertical-align:bottom}table.rst
 .tl-av.decisions{background:var(--p100);color:var(--deep)}
 .tl-x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-x b{font-weight:500}.tl-x span{color:var(--sub)}
+.phead-lx{margin-left:auto}.phead-lx svg{width:16px;height:16px;fill:none;stroke:var(--purple);stroke-width:1.8;stroke-linejoin:round}

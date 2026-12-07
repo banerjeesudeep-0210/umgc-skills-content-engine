@@ -86,6 +86,7 @@
           {% if jobs_open %}<span class="pill soft"><span class="spin" aria-hidden="true"></span>{{ jobs_open }} job{{ 's' if jobs_open != 1 }} running</span>{% endif %}
           {% if jobs_failed %}<a class="pill bad" href="/p/{{ p.id }}/audit?tab=activity">{{ jobs_failed }} failed</a>{% endif %}
         </div>
+        {% if p.release_version %}<a class="btn sec small phead-lx" href="/p/{{ p.id }}/learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8-3 8 3-8 3zM4 6v8l8 3 8-3V6"/></svg>Open learner view</a>{% endif %}
       </div>
       {% if nxt and nxt.text != 'Nothing waiting.' %}
       <div class="next {{ 'yours' if nxt.yours }}" role="region" aria-label="Next step">
