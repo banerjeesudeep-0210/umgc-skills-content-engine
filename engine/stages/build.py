@@ -404,6 +404,8 @@ def _llm_draft(program_id, a, brief, skills, objectives, feedback):
         "objectives": [objectives[o]["statement"] for o in a["objective_ids"] if o in objectives],
         "skills": [{"id": s["skill_id"], "lightcast_name": s["name"], "statement": s["statement"]} for s in sks],
         "reviewer_feedback_to_apply": [f["note"] for f in feedback],
+        "revision": a.get("revision", 1),
+        "source_ids_to_cite": [src["id"] for src in srcs],
     }
     if a.get("_outline"):
         ol = a["_outline"]
@@ -438,6 +440,11 @@ def _llm_draft(program_id, a, brief, skills, objectives, feedback):
             '{"title":"","kind":"performance","scenario_org":"","prompt":"","steps":[],"rubric":[{"criterion":"","levels":[],"skill_id":""}],"auto_grade":"pass/fail at threshold"}'
         )
         ask = "Write the performance task and an analytic rubric with one row per skill."
+    ask += (
+        " Quality checks run on the result: every text block lists at least one id from source_ids_to_cite in 'citations';"
+        " the text uses the key terms of every objective; every item has at least 3 options, exactly one with correct:true,"
+        " 'key' equal to that option's id, and a rationale on every option; every media element has alt text."
+    )
     ok = lambda o: isinstance(o, dict) and (o.get("screens") or o.get("items") or o.get("rubric"))
     pid_ = "build.module" if a["asset_type"] == "module" else "build.assessment"
     system = "You draft noncredit workforce learning content for working adult learners. Fictional organizations only."
@@ -446,4 +453,13 @@ def _llm_draft(program_id, a, brief, skills, objectives, feedback):
     if not ok(out):  # usually a draft cut off at the token limit: ask again, tighter, with more room
         user += "\nKeep every rationale and screen to two sentences or fewer so the whole JSON fits."
         out = llm.complete(pid_, system, user, program_id=program_id, want_json=True, max_tokens=16000)
+    if ok(out):
+        for it in out.get("items", []) or []:  # one key per item: the declared key wins, else the first option marked correct
+            opts = it.get("options") or []
+            ids = [o.get("id") for o in opts]
+            key = it.get("key") if it.get("key") in ids else next((o.get("id") for o in opts if o.get("correct")), None)
+            if key:
+                it["key"] = key
+                for o in opts:
+                    o["correct"] = o.get("id") == key
     return out if ok(out) else None

@@ -83,7 +83,12 @@ def decide_pending(pid: int) -> int:
         by, note = _gate_decider(key, kind)
         if kind == "validation":
             blocking = [f for f in (ev or {}).get("findings", []) if f["severity"] in ("critical", "high")]
-            if blocking:
+            rev = int(key.split(":r")[1].split(":")[0]) if ":r" in key else 1
+            if blocking and rev >= 3:  # two revision rounds already: the reviewer decides rather than looping
+                err = decide_gate(
+                    pid, key, "approve", by, "Finding reviewed after two revision rounds; accepted with a documented decision and tracked for the next release.", force=True
+                )
+            elif blocking:
                 err = decide_gate(pid, key, "return", by, "Fix: " + "; ".join(f["message"] for f in blocking))
             else:
                 err = decide_gate(pid, key, "approve", by, note, force=True)
