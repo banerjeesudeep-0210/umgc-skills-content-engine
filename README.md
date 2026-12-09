@@ -97,10 +97,10 @@ The simulated learner cohort in Stage 6 stands in for the delivery platform's le
 
 ## Showcase data
 
-`python -m engine.demo_data` loads the sample Program, Cybersecurity Operations Foundations (5 Courses, about 50 learner hours over 10 weeks at 5 hours a week), and runs it end to end with live Lightcast skill IDs and live Claude drafting when both are configured. Gates are decided by named sample personas (illustrative names, by role), three employer panels validate every task, the QA sample is scored on the six criteria, a simulated cohort of 120 learners exercises release 1.0, the approved fixes ship as release 1.1 with a second cohort, the remaining tickets are decided, and the Lightcast refresh runs once. Completion follows the rule in the spec: every Module done, the summative passed at 80 percent or higher within 3 attempts, and the capstone submitted.
+`python -m engine.demo_data` loads the sample Program, Cybersecurity Operations Foundations (5 Courses, about 50 learner hours over 10 weeks at 5 hours a week), and runs it end to end with live Lightcast skill IDs and live Claude drafting when both are configured. Gates are decided by sample reviewers named by role only, three employer panels validate every task, the QA sample is scored on the six criteria, a simulated cohort of 120 learners exercises release 1.0, the approved fixes ship as release 1.1 with a second cohort, the remaining tickets are decided, and the Lightcast refresh runs once. Completion follows the rule in the spec: every Module done, the summative passed at 80 percent or higher within 3 attempts, and the capstone submitted.
 
 - `--mock` runs the same flow on the built-in templates (no API calls).
 - `--status` lists every Program with its release and whether it is archived.
 - `--archive 3 4` hides Programs from every list (nothing is deleted); `--unarchive 3` restores them.
 
-Caption screenshots of this Program as a sample run with sample personas and simulated learners.
+Caption screenshots of this Program as a pre-award sample run (December 2026) with sample reviewers named by role and simulated learners.

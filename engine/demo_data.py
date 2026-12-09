@@ -1,6 +1,6 @@
 """Load the showcase: the sample Cybersecurity Operations Foundations Program (5 Courses, about 50 learner hours over
 10 weeks at 5 hours a week) run end to end, with live Lightcast skill IDs and live Claude drafting when both are
-configured. Every gate is decided by a named sample persona, employers validate the task list, QA sampling is scored
+configured. Every gate is decided by a sample reviewer named by role, employers validate the task list, QA sampling is scored
 on the six criteria, the first cohort raises tickets, approved fixes ship as release 1.1, and the remaining tickets
 are decided. The Lightcast refresh runs once so the refresh record is real.
 
@@ -29,19 +29,19 @@ from .queue import enqueue, finish
 SHOWCASE_KEY = "cyber"
 NAME = "Cybersecurity Operations Foundations (Security+ aligned)"
 
-# Sample personas (illustrative names) by the role that decides each gate in the operating model.
+# The role that decides each gate in the operating model; screens show the role only, marked (sample).
 PERSONAS = {
-    "client": ("Renee Alvarez", "Client Program Lead"),
-    "sponsor": ("Michael Grant", "Client Program Sponsor"),
-    "lxa": ("Priya Nair", "Magic Learning Experience Architect"),
-    "id": ("Jordan Ellis", "Magic Instructional Designer"),
-    "qa": ("Marcus Lee", "Magic QA Lead"),
-    "sme1": ("Daniel Okafor", "Magic SME, security operations"),
-    "sme2": ("Aisha Rahman", "Magic SME, identity and governance"),
-    "sme3": ("Tomas Weber", "Magic SME, second-SME accuracy review"),
-    "a11y": ("Grace Kim", "Magic Accessibility Specialist"),
-    "editor": ("Leah Morgan", "Magic Editor"),
-    "pm": ("Hannah Brooks", "Magic Project Manager"),
+    "client": "Client Program Lead",
+    "sponsor": "Client Program Sponsor",
+    "lxa": "Magic Learning Experience Architect",
+    "id": "Magic Instructional Designer",
+    "qa": "Magic QA Lead",
+    "sme1": "Magic SME, security operations",
+    "sme2": "Magic SME, identity and governance",
+    "sme3": "Magic SME, second-SME accuracy review",
+    "a11y": "Magic Accessibility Specialist",
+    "editor": "Magic Editor",
+    "pm": "Magic Project Manager",
 }
 EMPLOYERS = [
     ("Employer panel A: regional bank security operations center", "Tasks match our Tier 1 analyst role."),
@@ -51,8 +51,8 @@ EMPLOYERS = [
 
 
 def who(key: str) -> str:
-    n, r = PERSONAS[key]
-    return f"{n} ({r})"
+    """Role-only label: the sample run names no person, real or invented."""
+    return f"{PERSONAS[key]} (sample)"
 
 
 def _gate_decider(key: str, kind: str) -> tuple[str, str]:
@@ -74,7 +74,7 @@ def _gate_decider(key: str, kind: str) -> tuple[str, str]:
 
 
 def decide_pending(pid: int) -> int:
-    """Decide every pending gate as the persona who owns it. Validation gates with critical or high findings go back
+    """Decide every pending gate as the role that owns it. Validation gates with critical or high findings go back
     to the workers for revision, the same rule a real reviewer follows."""
     n = 0
     with session() as s:
@@ -146,7 +146,7 @@ def _team(pid: int) -> None:
         ("client", "Client Program Lead", "Approves Blueprint and content", "", courses),
     ]
     members = [
-        {"name": PERSONAS[k][0], "role": role, "org": "Client" if role.startswith("Client") else "Magic", "expertise": ex, "credentials": cr, "courses": cs, "location": "US"}
+        {"name": who(k), "role": role, "org": "Client" if role.startswith("Client") else "Magic", "expertise": ex, "credentials": cr, "courses": cs, "location": "US"}
         for k, role, ex, cr, cs in rows
     ]
     save_team(pid, members, who("pm"))
@@ -349,7 +349,7 @@ def load(mock: bool = False) -> int:
         pid = create_program(b)
         with session() as s:
             mode = "built-in templates (mock)" if mock else f"Lightcast {'live' if config.LIGHTCAST_LIVE else 'mock'}, Claude {'live' if config.LLM_LIVE else 'mock'}"
-            log(s, pid, who("pm"), "setup", f"Sample Program for the showcase: {mode}; decisions by sample personas; simulated learner cohorts.")
+            log(s, pid, who("pm"), "setup", f"Sample Program for the showcase: {mode}; decisions by sample reviewers named by role; simulated learner cohorts.")
         print(f"{NAME}: created as Program {pid}", flush=True)
     t0 = time.time()
     rel = _run_to_release(pid)

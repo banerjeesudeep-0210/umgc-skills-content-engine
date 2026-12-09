@@ -14,13 +14,13 @@
   {
    "id": "SRC-EXAM",
    "type": "exam_objectives",
-   "title": "Sample source pack: skill statements by Security+ domain (stand-in until the published SY0-801 objectives are loaded at Discovery)",
+   "title": "Source pack: CompTIA Security+ SY0-801 skill statements by domain (SY0-801 launched November 17, 2026; the full objectives document loads at Discovery)",
    "text": "Domain 1.\nSecurity Controls: Classify a security control by category (technical, managerial, operational, physical) and type (preventive, detective, corrective, deterrent, compensating, directive).\nInformation Security: Explain how confidentiality, integrity, availability, AAA and non-repudiation apply to a workplace system.\nWireshark: Identify protocols, ports and the TCP handshake in a packet capture using Wireshark display filters.\nZero Trust: Describe how zero trust uses policy decision and enforcement points to replace implicit trust.\nMulti-Factor Authentication: Select an MFA method for a use case, including phishing-resistant options, and justify it against NIST SP 800-63B-4.\nHashing: Use hashing to verify file integrity and explain why salting defeats precomputed attacks.\nPublic Key Infrastructure: Generate a key pair and certificate signing request, and inspect a TLS certificate chain.\nDomain 2.\nThreat Intelligence: Compare threat actors by motive, resources and capability.\nMalware Analysis: Identify malware, password, application and network attacks from their indicators.\nPhishing: Analyze a suspicious email's headers and SPF, DKIM and DMARC results to decide whether it is phishing.\nMITRE ATT&CK Framework: Map an observed attack behavior to a MITRE ATT&CK technique with supporting evidence.\nAI Security: Explain AI-enabled attacks (deepfake voice, AI-written phishing) and attacks on AI assistants (prompt injection), and the controls that counter them.\nCommon Vulnerability Scoring System (CVSS): Prioritize vulnerabilities using CVSS v4.0, CISA KEV status and asset criticality.\nOWASP: Recognize common application weaknesses from the OWASP Top 10.\nDomain 3.\nSubnetting: Calculate IPv4 subnets and spot hosts outside an expected range.\nActive Directory: Configure role-based groups and least-privilege permissions in Active Directory, removing standing admin rights.\nFirewall: Write firewall rules that segment user, server and guest networks by least privilege, and prove them with test traffic.\nCloud Security: Distinguish customer and provider security responsibilities under IaaS, PaaS and SaaS.\nSystem Hardening: Harden a Linux server against a CIS Benchmark and document an accepted exception.\nCloud Infrastructure Security: Identify cloud misconfigurations such as public storage and over-broad roles.\nEndpoint Detection And Response: Explain how endpoint detection and response, backups and high availability support resilience.\nDomain 4.\nIdentity And Access Management (IAM): Apply account lifecycle controls (provisioning, access review, offboarding) to prevent orphaned access.\nVulnerability Scanning: Run discovery and vulnerability scans against authorized hosts with Nmap and Greenbone OpenVAS.\nVulnerability Assessments: Validate scanner findings by hand and remove false positives.\nVulnerability Management: Recommend remediation or a compensating control with an owner, deadline and verification step.\nLog Analysis: Identify which log source (Windows event, firewall, DNS, EDR) answers a given investigative question.\nSecurity Information And Event Management (SIEM): Write and tune a SIEM search for a known attack pattern in Splunk or Security Onion.\nAlert Triage: Triage an alert to a true or false positive decision using log evidence and threat intelligence enrichment.\nSecurity Operations: Document an alert in a ticket that meets SOC Tier 1 standards, and escalate it by defined criteria.\nGenerative Artificial Intelligence: Check AI-assisted triage output against raw evidence before acting on it.\nIncident Response Plan: Apply the NIST SP 800-61 Rev. 3 incident response model, organized by CSF 2.0 functions, to a live incident.\nIncident Response: Choose containment, eradication and recovery actions that balance spread against business impact.\nChain Of Custody: Preserve evidence in order of volatility with chain of custody.\nDigital Forensics: Build an incident timeline from Windows event logs and prefetch artifacts.\nTechnical Writing: Write an incident report with root cause and lessons learned for a leader.\nDomain 5.\nSecurity Policies: Distinguish policies, standards, procedures and guidelines, and apply the right one to a situation.\nRisk Analysis: Calculate SLE, ARO and ALE, and record a risk with a treatment decision in a risk register.\nNIST Cybersecurity Framework: Use a NIST CSF 2.0 profile to rank security improvements for an organization.\nExecutive Communication: Write a security recommendation a non-technical leader can approve, with risk, cost range and the decision needed.\nAcceptable Use Policy: Apply acceptable-use and governance rules to generative AI tools that handle company data."
   },
   {
    "id": "SRC-OUTCOMES",
    "type": "program_outcomes",
-   "title": "Sample source pack: course learning outcomes (stand-in until the client's outcomes are loaded at Discovery)",
+   "title": "Source pack: sample course learning outcomes (the client's outcomes load at Discovery)",
    "text": "CLO1: Apply core security principles and analyze network traffic to judge what is normal on a workplace network.\nCLO2: Analyze artifacts to recognize threat actors, attack techniques and social engineering, including AI-enabled attacks, and map them to ATT&CK.\nCLO3: Configure least-privilege access, select MFA and apply cryptographic protections to a workplace system.\nCLO4: Find, validate, prioritize and track remediation of vulnerabilities on authorized hosts.\nCLO5: Design segmented networks and harden systems against published benchmarks.\nCLO6: Monitor events in a SIEM, triage alerts to a true or false positive decision and document the decision in a ticket.\nCLO7: Run the incident response lifecycle and preserve evidence with chain of custody.\nCLO8: Apply risk and governance tools and explain security decisions to non-technical leaders."
   }
  ],
@@ -1162,11 +1162,11 @@
   "courses": [
    {
     "course_id": "CRS1",
-    "name": "Course 1 (Weeks 1-2): Security Foundations and the Threat Landscape",
-    "learner_hours": 10.0,
-    "online_hours": 3.5,
-    "reading_hours": 2.0,
-    "practice_hours": 4.5,
+    "name": "Course 1: Security Foundations and the Threat Landscape",
+    "learner_hours": 13.0,
+    "online_hours": 4.5,
+    "reading_hours": 2.5,
+    "practice_hours": 6.0,
     "assessment_ids": [
      "KC1",
      "DISC1",
@@ -1330,11 +1330,11 @@
    },
    {
     "course_id": "CRS2",
-    "name": "Course 2 (Weeks 3-4): Identity, Cryptography and Vulnerability Management",
-    "learner_hours": 10.0,
-    "online_hours": 3.5,
-    "reading_hours": 2.0,
-    "practice_hours": 4.5,
+    "name": "Course 2: Identity, Cryptography and Vulnerability Management",
+    "learner_hours": 12.0,
+    "online_hours": 4.0,
+    "reading_hours": 2.5,
+    "practice_hours": 5.5,
     "assessment_ids": [
      "KC3",
      "DISC3",
@@ -1495,11 +1495,11 @@
    },
    {
     "course_id": "CRS3",
-    "name": "Course 3 (Weeks 5-6): Secure Architecture and Security Operations",
-    "learner_hours": 10.0,
-    "online_hours": 3.5,
-    "reading_hours": 2.0,
-    "practice_hours": 4.5,
+    "name": "Course 3: Secure Architecture and Security Operations",
+    "learner_hours": 12.0,
+    "online_hours": 4.0,
+    "reading_hours": 2.5,
+    "practice_hours": 5.5,
     "assessment_ids": [
      "KC5",
      "DISC5",
@@ -1665,11 +1665,11 @@
    },
    {
     "course_id": "CRS4",
-    "name": "Course 4 (Weeks 7-8): Incident Response and Forensics",
-    "learner_hours": 10.0,
-    "online_hours": 3.5,
-    "reading_hours": 2.0,
-    "practice_hours": 4.5,
+    "name": "Course 4: Incident Response and Forensics",
+    "learner_hours": 5.5,
+    "online_hours": 2.0,
+    "reading_hours": 1.0,
+    "practice_hours": 2.5,
     "assessment_ids": [
      "KC7",
      "DISC7",
@@ -1750,11 +1750,11 @@
    },
    {
     "course_id": "CRS5",
-    "name": "Course 5 (Weeks 9-10): Governance, Risk, Capstone and Career Launch",
-    "learner_hours": 10.0,
-    "online_hours": 3.5,
-    "reading_hours": 2.0,
-    "practice_hours": 4.5,
+    "name": "Course 5: Governance, Risk, Capstone and Career Launch",
+    "learner_hours": 7.5,
+    "online_hours": 2.5,
+    "reading_hours": 1.5,
+    "practice_hours": 3.5,
     "assessment_ids": [
      "KC8",
      "DISC8",
