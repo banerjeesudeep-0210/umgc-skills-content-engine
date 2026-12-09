@@ -17,8 +17,9 @@
       <section class="card"><h2 class="ch">To complete the program</h2>
         <ul class="lx-req">
           <li class="{{ 'ok' if prog.row.progress == 100 }}"><b>Finish all {{ prog.graph.modules }} Modules</b><small>{{ prog.graph.completed }} done</small></li>
-          <li><b>Pass the summative assessment at {{ pr.pass_mark }}% or more</b><small>Up to {{ pr.attempts }} attempts</small></li>
-          {% if pr.capstone %}<li><b>Submit the capstone</b><small>Reviewed with the rubric</small></li>{% endif %}
+          {% set done_all = prog.row.status in ('Completed', 'Completed late') %}
+          <li class="{{ 'ok' if done_all or (prog.row.summative is not none and prog.row.summative >= pr.pass_mark) }}"><b>Pass the summative assessment at {{ pr.pass_mark }}% or more</b><small>{% if prog.row.summative is not none %}Best score {{ prog.row.summative }}%{% else %}Up to {{ pr.attempts }} attempts{% endif %}</small></li>
+          {% if pr.capstone %}<li class="{{ 'ok' if done_all }}"><b>Submit the capstone</b><small>{{ 'Submitted' if done_all else 'Reviewed with the rubric' }}</small></li>{% endif %}
         </ul></section>
       <section class="card"><div class="row"><h2 class="ch" style="flex:1">Knowledge check scores</h2><span class="muted">Bar: you | dot: class average</span></div>{{ prog.chart_scores }}</section>
     </div>
@@ -31,12 +32,13 @@
       <h3>Next best step</h3>
       {% if prog.teach %}<p><b>{{ prog.weakest_name }}</b> is holding back the skills after it.</p><p class="muted">Review Module {{ prog.teach.module_id }}: {{ prog.teach.title|short_title }}{% if prog.teach.minutes %} | {{ prog.teach.minutes }} minutes{% endif %}</p>
       <a class="btn lx-go" href="/p/{{ p.id }}/learn/m/{{ prog.teach.module_id }}{{ as_q }}">Review now</a>
+      {% elif prog.row.status in ('Completed', 'Completed late') %}<p class="muted">Program complete. The credential is issued by the institution; your record is ready for it.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>
       {% else %}<p class="muted">You are on track. Keep going with the next Module.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>{% endif %}
     </div>
     <div class="lx-card">
       <h3>Skills shown so far</h3>
       {% for k, l in [('mastered','Mastered'),('developing','Developing'),('not yet','Not yet'),('too little evidence','Too little evidence'),('not started','Not started')] %}<div class="evid"><span>{{ l }}</span><span>{{ prog.graph.counts.get(k, 0) }}</span></div>{% endfor %}
-      <p class="muted mt">A skill shows a state only after 3 or more questions on it.</p>
+      <p class="muted mt">A skill shows a state after 3 or more questions on it, or once the summative is passed and every Module that teaches it is done.</p>
     </div>
   </aside>
 </div>

@@ -18,7 +18,7 @@
   {% if exitcov and exitcov.short %}<div><div class="v">{{ exitcov.short|length }}</div><div class="l">skills flagged to raise an objective verb: {{ exitcov.short|join(', ') }}</div></div>{% endif %}
 </div>
 {{ lockbar(ol_lock, 'outline', p, can('outline.approve')) }}
-<p class="muted">Edit objective and skill IDs (comma separated), screens, reading and practice (one per line) and minutes. Verbs and alignment recompute on every save. Alignment means the highest objective verb reaches each skill's exit level (Working: Understand, Proficient: Apply, Advanced: Analyze). A skill reaches its exit level across the Modules that build it: introductory Modules sit below the exit verb by design, and the lab, scenario or assessment that follows reaches it.</p>
+<p class="muted">Edit objective and skill IDs (comma separated), screens, reading and practice (one per line) and minutes. Verbs and alignment recompute on every save. Alignment means the highest objective verb reaches each skill's exit level (Working: Understand, Proficient: Apply, Advanced: Analyze). A skill reaches its exit level across the Modules that build it, so introductory Modules may sit below it; a skill no Module reaches is flagged for the Instructional Designer.</p>
 {{ gridm(grid, 'Module outline grid', 'Add row') }}
 <div class="grid2 mt">
   <div>{{ gatebox(ol_gate, p, '/p/' ~ p.id ~ '/develop?tab=outline', can('outline.approve')) }}
