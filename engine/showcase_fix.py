@@ -374,6 +374,18 @@ def owners(pid: int) -> None:
             elif g.gate_key == "client.launch" and g.decided_by != who("sponsor"):
                 g.decided_by = who("sponsor")
                 n += 1
+        for r in list_records(s, pid, "asset"):
+            d = r.data
+            changed = False
+            for pv in (d.get("provenance") or {}).values():
+                for gk, gv in (pv.get("gates") or {}).items():
+                    lab = f"{GATE_OWNER.get(gk.lstrip('g'), '')} (sample)"
+                    if lab != " (sample)" and gv.get("by") and gv.get("by") != lab and "(sample)" in gv.get("by", ""):
+                        gv["by"] = lab
+                        changed = True
+                        n += 1
+            if changed:
+                r.data = json.loads(json.dumps(d))
         s.commit()
     print(f"owners: {n} gate decisions relabelled to the gate owner role")
 
