@@ -375,7 +375,7 @@ def owners(pid: int) -> None:
                 g.decided_by = who("sponsor")
                 n += 1
         for r in list_records(s, pid, "asset"):
-            d = r.data
+            d = json.loads(json.dumps(r.data))  # a copy: an in-place change would not be seen as a change
             changed = False
             for pv in (d.get("provenance") or {}).values():
                 for gk, gv in (pv.get("gates") or {}).items():
@@ -390,7 +390,7 @@ def owners(pid: int) -> None:
                     e["by"] = lab
                     changed = True
             if changed:
-                r.data = json.loads(json.dumps(d))
+                r.data = d
         s.commit()
     print(f"owners: {n} gate decisions relabelled to the gate owner role")
 
