@@ -67,6 +67,6 @@
 <div class="field"><label for="idt">Detail</label><textarea id="idt" name="detail" rows="3"></textarea></div><button>Report</button></form></details>
 {% else %}
 <h2>Change log</h2>
-<table><thead><tr><th>When</th><th>Who</th><th>Change</th></tr></thead><tbody>{% for c in changes %}<tr><td class="muted">{{ c.at }}</td><td>{{ c.by }}</td><td>{{ c.change }}</td></tr>{% endfor %}</tbody></table>
+<table><thead><tr><th>When</th><th>Who</th><th>Change</th></tr></thead><tbody>{% for c in changes %}<tr><td class="muted">{{ c.at|replace("T", " ") }}{% if "T" in c.at %} UTC{% endif %}</td><td>{{ c.by }}</td><td>{{ c.change }}</td></tr>{% endfor %}</tbody></table>
 {% endif %}
 {% endblock %}

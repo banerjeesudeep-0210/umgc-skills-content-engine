@@ -395,6 +395,16 @@ def owners(pid: int) -> None:
     print(f"owners: {n} gate decisions relabelled to the gate owner role")
 
 
+def govlog() -> None:
+    """Drop change-log rows left by the pre-showcase test pass (they precede the incident they claim to resolve)."""
+    from . import governance
+
+    rows = governance.changes()
+    keep = [r for r in rows if "(showcase data)" not in str(r.get("by", "")) and "Demo " not in str(r.get("by", ""))]
+    governance._put("changes", keep)
+    print(f"govlog: {len(rows) - len(keep)} stale rows removed")
+
+
 def demand(pid: int) -> None:
     from .spec import get_spec
 
@@ -410,7 +420,7 @@ def demand(pid: int) -> None:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("pid", type=int)
-    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms", "roles", "actual_dates", "owners", "demand"):
+    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms", "roles", "actual_dates", "owners", "demand", "govlog"):
         ap.add_argument(f"--{f}", action="store_true")
     a = ap.parse_args(argv)
     init_db()
@@ -432,6 +442,8 @@ def main(argv=None):
         owners(a.pid)
     if a.demand:
         demand(a.pid)
+    if a.govlog:
+        govlog()
     if a.calendar:
         calendar(a.pid)
 
