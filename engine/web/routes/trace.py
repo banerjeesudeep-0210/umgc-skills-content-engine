@@ -31,7 +31,7 @@ def _wb_preview(pid: int, sheet: str | None, limit: int = 14):
 
 
 @router.get("/p/{pid}/trace", response_class=HTMLResponse)
-def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None, sheet: str | None = None, full: int = 0):
+def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None, sheet: str | None = None, full: int = 0, part: int = 0):
     tab = tab_of(request, "trace")
     with session() as s:
         sm = get_record(s, pid, "skills_map")
@@ -42,6 +42,14 @@ def trace(request: Request, pid: int, skill: str | None = None, assessment: str 
     wbp = _wb_preview(pid, sheet, 400 if full else 14) if tab == "workbook" else None
     if wbp:
         wbp["full"] = bool(full)
+        wbp["part"] = part
+        n = len(wbp["header"])
+        if part and n > 22:
+            # wide sheets in two halves; the first two columns (the row keys) repeat in each half
+            half = 2 + (n - 2 + 1) // 2
+            keep = list(range(2)) + (list(range(2, half)) if part == 1 else list(range(half, n)))
+            wbp["header"] = [wbp["header"][i] for i in keep]
+            wbp["rows"] = [[r[i] if i < len(r) else "" for i in keep] for r in wbp["rows"]]
     if not (sm and bp):
         return ppage(request, pid, "trace", "trace.html", tab=tab, ready=False, attd=attd, rels=rels, wbp=wbp)
     sm, bp = sm.data, bp.data
