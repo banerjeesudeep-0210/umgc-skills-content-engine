@@ -182,6 +182,13 @@ def portfolio(request: Request, type: str = ""):
             m = ms[-1] if ms else None
             rel = get_record(s, p.id, "release", p.release_version).data if p.release_version and get_record(s, p.id, "release", p.release_version) else {}
             gate = rel.get("release_gate")
+            if p.release_version:  # live check, so the Portfolio and Quality and Release always agree
+                try:
+                    from ...method.gate import snapshot
+
+                    gate = snapshot(s, p.id, methodology.for_program(s, p.id))
+                except Exception:
+                    pass
             so = get_record(s, p.id, "method", "gate_signoff")
             an = analytics.get(s, p.id) if m else None
             tickets = [t.data for t in list_records(s, p.id, "ticket")]
