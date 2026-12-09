@@ -36,6 +36,17 @@ def _nocite(t) -> str:
 
 
 T.env.filters["short_title"] = _short_title
+
+
+def _media_svg(alt):
+    from markupsafe import Markup
+
+    from ..content_html import diagram_svg
+
+    return Markup(diagram_svg(alt or ""))
+
+
+T.env.filters["media_svg"] = _media_svg
 T.env.filters["nocite"] = _nocite
 
 

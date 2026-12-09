@@ -53,15 +53,65 @@ def perf_to_html(c: dict) -> str:
     return "".join(out)
 
 
+def _parts(alt: str) -> list[str]:
+    t = re.sub(r"^(?:[A-Za-z-]+[- ]part\s+)?(?:diagram|illustration|image|animation|video|graphic|infographic|chart)\s*(?:showing|of|:|\.)\s*", "", (alt or "").strip(), flags=re.I)
+    t = t.split(". ")[0].rstrip(".")
+    if ":" in t and t.index(":") < 60:
+        t = t.split(":", 1)[1]
+        parts = [x.strip() for x in re.split(r",\s*(?:and\s+|then\s+)?|;\s*", t) if x.strip()]
+        if len(parts) >= 2:
+            parts = [re.sub(r"^(?:a|an|the)\s+", "", x, flags=re.I) for x in parts][:4]
+            return [x[:1].upper() + x[1:] for x in parts]
+    parts = [x.strip(" ,;:") for x in re.split(r"\s*(?:,?\s*then\s+|,?\s*feeds?\s+into\s+|,?\s*flows?\s+(?:in)?to\s+|\s+leads?\s+to\s+|\s*->\s*|\s*\u2192\s*|,\s*which\s+|;\s*)", t) if x.strip(" ,;:")]
+    if len(parts) < 2:
+        parts = [x.strip() for x in re.split(r",\s*(?:and\s+)?|\s+and\s+", t) if x.strip()]
+    parts = [re.sub(r"^(?:a|an|the)\s+", "", x, flags=re.I) for x in parts][:4]
+    return [x[:1].upper() + x[1:] for x in parts] or [t[:40] or "Diagram"]
+
+
+def _wrap(x: str, n: int = 20) -> list[str]:
+    words, lines, cur = x.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 > n and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    lines.append(cur)
+    if len(lines) > 3:
+        lines = lines[:3]
+        lines[-1] = lines[-1][: n - 1] + "\u2026"
+    return lines
+
+
+def diagram_svg(alt: str, width: int = 640) -> str:
+    """A flow diagram drawn from the media brief: each stage a box, arrows between them (Magic purple)."""
+    parts = _parts(alt)
+    n = len(parts)
+    gap, h = 34, 120
+    bw = (width - 40 - gap * (n - 1)) / n
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {h + 40}" width="{width}" height="{h + 40}" role="img" aria-label="{html.escape(alt or "", quote=True)}">',
+           f'<rect width="{width}" height="{h + 40}" rx="12" fill="#FFFFFF" stroke="#E7E6E6"/>',
+           '<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4404BF"/></marker></defs>']
+    for i, ptxt in enumerate(parts):
+        x = 20 + i * (bw + gap)
+        fill = ["#F3EEFF", "#D2C1FF", "#F3EEFF", "#D2C1FF"][i % 4]
+        out.append(f'<rect x="{x:.0f}" y="30" width="{bw:.0f}" height="{h - 20}" rx="10" fill="{fill}" stroke="#4404BF" stroke-width="1.5"/>')
+        out.append(f'<circle cx="{x + 18:.0f}" cy="48" r="10" fill="#4404BF"/><text x="{x + 18:.0f}" y="52" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="11" fill="#FFFFFF">{i + 1}</text>')
+        lines = _wrap(re.sub(r"[<&>\"]", "", ptxt), max(12, int(bw / 8.2)))
+        y0 = 30 + (h - 20) / 2 - (len(lines) - 1) * 9 + 6
+        for j, ln in enumerate(lines):
+            out.append(f'<text x="{x + bw / 2:.0f}" y="{y0 + j * 18:.0f}" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="13" fill="#1A1A1A">{ln}</text>')
+        if i < n - 1:
+            out.append(f'<line x1="{x + bw + 4:.0f}" y1="{30 + (h - 20) / 2:.0f}" x2="{x + bw + gap - 6:.0f}" y2="{30 + (h - 20) / 2:.0f}" stroke="#4404BF" stroke-width="2" marker-end="url(#ah)"/>')
+    out.append("</svg>")
+    return "".join(out)
+
+
 def _placeholder(alt: str) -> str:
     import base64
 
-    t = re.sub(r"[<&>\"]", "", alt)[:60]
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200"><rect width="640" height="200" fill="#EFE8FF"/>'
-        f'<text x="20" y="105" font-family="Poppins,sans-serif" font-size="18" fill="#3E0AB7">Media: {t}</text></svg>'
-    )
-    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+    return "data:image/svg+xml;base64," + base64.b64encode(diagram_svg(alt).encode()).decode()
 
 
 class _Walker(HTMLParser):

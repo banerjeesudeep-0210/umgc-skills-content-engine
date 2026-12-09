@@ -19,7 +19,7 @@ router = APIRouter()
 
 
 @router.get("/p/{pid}/develop", response_class=HTMLResponse)
-def develop(request: Request, pid: int, gate: int | None = None, state: str = "", course: str = ""):
+def develop(request: Request, pid: int, gate: int | None = None, state: str = "", course: str = "", sort: str = ""):
     tab = tab_of(request, "develop")
     if tab in ("outline", "weekly"):
         advance(pid)  # idempotent: makes sure an approved Blueprint has its outline queued
@@ -27,7 +27,7 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         assets = [r.data for r in list_records(s, pid, "asset")]
         vg = list(s.query(Gate).filter(Gate.program_id == pid, Gate.kind == "validation", Gate.status == "pending").order_by(Gate.id))
         ug = list(
-            s.query(Gate).filter(Gate.program_id == pid, Gate.kind != "validation", Gate.gate_key.in_(["client.prototype", "client.sprint1", "client.sprint2"])).order_by(Gate.id)
+            s.query(Gate).filter(Gate.program_id == pid, Gate.kind != "validation", Gate.gate_key.in_(["client.blueprint", "client.prototype", "client.sprint1", "client.sprint2", "client.qa"])).order_by(Gate.id)
         )
         comments = [r.data for r in list_records(s, pid, "comment")]
         bp = get_record(s, pid, "blueprint")
@@ -40,6 +40,7 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         if olr and tab == "outline":
             grid = grid_spec(request, s, pid, "outline", olr, outlinemod.COLUMNS, olr.data["rows"], "outline.edit", ol_lock["locked"])
         weeks = outlinemod.weekly_map(s, pid) if tab == "weekly" else None
+        exitcov = outlinemod.exit_coverage(s, pid, olr.data["rows"]) if (olr and tab == "outline") else None
         has_bp = bool(bp)
         sp = specmod.get_spec(s, pid)
     claim(request, grid)
@@ -48,6 +49,8 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         assets = [a for a in assets if a.get("state") == state]
     if course:
         assets = [a for a in assets if a["course_id"] == course]
+    if sort == "rev":
+        assets = sorted(assets, key=lambda a: -int(a.get("revision") or 1))
     guide = docsgen.build(pid, "guides") if tab == "guides" else None
     return ppage(
         request,
@@ -57,12 +60,14 @@ def develop(request: Request, pid: int, gate: int | None = None, state: str = ""
         tab=tab,
         assets=assets,
         all_assets=all_assets,
+        exitcov=exitcov,
         vg=vg,
         ug=ug,
         gate=gate,
         comments=comments,
         courses=courses,
         state=state,
+        sort=sort,
         course=course,
         team=tm,
         guide=guide,

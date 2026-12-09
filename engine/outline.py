@@ -54,7 +54,7 @@ def alignment(obj_levels: list[str], skills: list[dict]) -> str:
 
 
 COLUMNS = [
-    {"key": "week", "label": "Week", "type": "number", "width": 60},
+    {"key": "week", "label": "Course", "type": "number", "width": 60},
     {"key": "module_id", "label": "Module", "width": 70, "readonly": True},
     {"key": "title", "label": "Module title", "width": 220},
     {"key": "objective_ids", "label": "Objectives", "width": 100},
@@ -204,8 +204,34 @@ def save(pid: int, rows: list[dict], by: str) -> dict:
     return {"ok": True, "patches": patches, "misaligned": sum(1 for x in out if x["alignment"] != "aligned")}
 
 
+def exit_coverage(s, pid, rows):
+    """Per skill: does the highest objective verb across the outline reach the skill's exit level?"""
+    bp = get_record(s, pid, "blueprint")
+    sm = get_record(s, pid, "skills_map")
+    if not (bp and sm):
+        return {"reached": 0, "skills": 0, "short": []}
+    objs = {o["objective_id"]: o for o in bp.data["objectives"]}
+    top = {}
+    for row in rows:
+        lv = [level_of(verb_of(objs[o]["statement"]), objs[o].get("bloom_level", "")) for o in L(row.get("objective_ids")) if o in objs]
+        best = max([ORDER.index(x) for x in lv if x in ORDER] or [-1])
+        for k in L(row.get("skill_ids")):
+            top[k] = max(top.get(k, -1), best)
+    short = [k["skill_id"] for k in sm.data["skills"] if top.get(k["skill_id"], -1) < ORDER.index(EXIT_MIN.get(k.get("exit_level"), "Remember"))]
+    return {"reached": len(sm.data["skills"]) - len(short), "skills": len(sm.data["skills"]), "short": short}
+
+
+def _reading_items(lines):
+    """Outline reading lines read as 'source: topics'; the source title is shown once, not on every line."""
+    out = []
+    for mid, x in lines:
+        m = re.match(r"\[(SRC-[A-Z0-9-]+)\]\s*(.*?)\s*\(([^()]*)\)\s*$", x)
+        out.append((mid, m.group(1), m.group(3)) if m else (mid, "", re.sub(r"\[SRC-[A-Z0-9-]+\]\s*", "", x)))
+    return out
+
+
 def weekly_map(s, pid):
-    """Everything in each week: outline plan plus the built assets, their state and who put them together."""
+    """Everything in each Course: outline plan plus the built assets, their state and who put them together."""
     from .spec import get_spec
 
     o = get_record(s, pid, "outline")
@@ -239,7 +265,7 @@ def weekly_map(s, pid):
                 **row,
                 "state": (a or {}).get("state", "not planned"),
                 "revision": (a or {}).get("revision"),
-                "authors": ", ".join(pv.get("co_editors") or [x for x in [pv.get("drafted_by", "")] if x]) or "not drafted",
+                "authors": ", ".join(pv.get("co_editors") or [x for x in [((a or {}).get("owners") or {}).get("author") or ""] if x and not x.startswith("worker")]) or "",
                 "ai": pv.get("ai_contribution", ""),
             }
         )
@@ -259,9 +285,23 @@ def weekly_map(s, pid):
                 mins = asm_min.get(x["type"], 45)
                 w["assessments"].append({**x, "state": a.get("state", "not planned"), "minutes": mins})
                 w["assess_min"] += mins
+    seat = {r["course_id"]: r for r in (bp.data.get("seat_time") or {}).get("rows", [])}
+    hpw = float(spec["program"]["weekly_hours"]) or 1.0
+    start_wk = 0.0
+    spec_total = float(spec["program"]["weekly_hours"]) * float(spec["program"]["duration_weeks"])
+    prog_total = sum(float(r.get("total") or 0) for r in seat.values())
     out = []
     for wk in sorted(weeks):
         w = weeks[wk]
+        c = bp.data["courses"][wk - 1] if wk - 1 < len(bp.data["courses"]) else {}
+        st = seat.get(c.get("course_id"), {})
+        w["course_name"] = c.get("name", "")
+        w["seat"] = {k: float(st.get(k) or 0) for k in ("online", "reading", "practice", "total")}
+        w["weeks_n"] = round(w["seat"]["total"] / hpw, 1)
+        w["from_wk"], w["to_wk"] = int(start_wk) + 1, max(int(start_wk) + 1, int(round(start_wk + w["weeks_n"] + 0.49)))
+        start_wk += w["weeks_n"]
+        w["reading_items"] = _reading_items(w["reading"])
+        w["program_fit"] = "on plan" if spec_total and abs(prog_total - spec_total) <= 0.1 * spec_total else ("over plan" if prog_total > spec_total else "under plan")
         w["total"] = round(w["online"] + w["reading_min"] + w["practice_min"] + w["assess_min"])
         w["target"] = round(target)
         w["fit"] = "on plan" if abs(w["total"] - target) <= 0.1 * target else ("over plan" if w["total"] > target else "under plan")

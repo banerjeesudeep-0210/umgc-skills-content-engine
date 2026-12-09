@@ -40,7 +40,7 @@ function renderPresence(provider, el, selfId) {
   el.innerHTML = ''
   const label = document.createElement('span')
   label.className = 'presence-label'
-  label.textContent = people.length > 1 ? `${people.length} people here now` : 'Only you here'
+  label.textContent = people.length > 1 ? `${people.length} people here now` : 'Live shared document'
   el.appendChild(label)
   for (const p of people) {
     const b = document.createElement('span')

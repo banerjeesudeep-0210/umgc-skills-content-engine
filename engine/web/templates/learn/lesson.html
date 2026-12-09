@@ -36,7 +36,7 @@
       <h1 id="lh">{{ sc.heading }}</h1>
       {% if screen == 0 %}<p class="lx-kicker">{{ at.mod.title|short_title if at else '' }}</p>{% endif %}
       {% for b in sc.blocks %}<p>{{ b.text|nocite }}{% for c in b.citations %} <span class="cite" title="Source">{{ c }}</span>{% endfor %}</p>{% endfor %}
-      {% if sc.media %}<figure class="lx-fig"><span class="lx-fig-ic">{{ ic('vid' if sc.media.type in ('video','animation') else 'img') }}</span><figcaption><b>{{ sc.media.type|capitalize }}</b>{{ sc.media.alt }}</figcaption></figure>{% endif %}
+      {% if sc.media %}<figure class="lx-fig lx-fig-d">{{ sc.media.alt|media_svg }}<figcaption><b>{{ sc.media.type|capitalize }}</b>{{ sc.media.alt }}</figcaption></figure>{% endif %}
     {% else %}
       <h1 id="lh">Practice and summary</h1>
       {% if content.practice %}
