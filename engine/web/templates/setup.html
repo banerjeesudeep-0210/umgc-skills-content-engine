@@ -1,7 +1,39 @@
 {% extends "base.html" %}
 {% block body %}
 {% set ro = not can('program.setup') %}
-{% if tab == 'spec' %}
+{% if tab == 'spec' and request.query_params.get('edit') != '1' %}
+<div class="head-row"><p class="lead" style="margin:0">The Statement of Work and Program specification. Duration in weeks and weekly learner hours size the Blueprint; the completion definition comes from them.</p>{% if not ro %}<span class="right"><a class="btn sec" href="?tab=spec&edit=1">Edit specification</a></span>{% endif %}</div>
+<div class="grid4 mt">
+  <div class="card"><div class="muted">Duration</div><div style="font-size:20px;font-weight:600">{{ spec.program.duration_weeks }} weeks</div></div>
+  <div class="card"><div class="muted">Learner hours per week</div><div style="font-size:20px;font-weight:600">{{ spec.program.weekly_hours }}</div></div>
+  <div class="card"><div class="muted">Courses</div><div style="font-size:20px;font-weight:600">{{ spec.program.courses }}</div></div>
+  <div class="card"><div class="muted">Total</div><div style="font-size:20px;font-weight:600;color:var(--purple)">{{ total_hours }} hours</div></div>
+</div>
+<p class="note mt"><b>Completion definition:</b> {{ completion }}</p>
+<div class="grid2 mt">
+<div class="card"><h3>Program</h3>
+  <div class="evid"><span>Pass mark</span><span>{{ spec.program.pass_mark }} percent, {{ spec.program.attempts }} attempts</span></div>
+  <div class="evid"><span>Capstone</span><span>{{ 'yes' if spec.program.capstone else 'no' }}</span></div>
+  {% for k, l in [('subject_area','Subject area'),('occupation','Target occupation'),('lot_occupation','Lightcast LOT occupation'),('lot_specialized','LOT specialized occupation'),('credential','Industry credential'),('region_state','Demand region')] %}{% if spec.program[k] %}<div class="evid"><span>{{ l }}</span><span style="text-align:right">{{ spec.program[k] }}</span></div>{% endif %}{% endfor %}
+  <div class="evid"><span>Required Modules</span><span style="text-align:right">{{ spec.program.required_modules or 'None beyond the Blueprint' }}</span></div>
+  <div class="evid"><span>Assessment requirements</span><span style="text-align:right">{{ spec.program.assessment_requirements or 'Set by the methodology profile' }}</span></div>
+  <div class="evid"><span>Placement data source</span><span style="text-align:right">{{ spec.program.placement_source or 'To be confirmed with the client' }}</span></div>
+  <div class="evid"><span>Modality</span><span style="text-align:right">{{ spec.program.modality }}</span></div>
+</div>
+<div class="card"><h3>Statement of Work</h3>
+  <div class="evid"><span>Number</span><span>{{ spec.task_order.number }}</span></div>
+  <div class="evid"><span>Start date (kickoff)</span><span>{{ spec.task_order.start_date }}</span></div>
+  <div class="evid"><span>Content approval authority</span><span style="text-align:right">{{ spec.task_order.approval_authority }}</span></div>
+  <div class="evid"><span>Review window</span><span>{{ spec.task_order.review_window_days }} business days</span></div>
+  <div class="evid"><span>Acceptance</span><span>{{ spec.task_order.acceptance_days }} business days</span></div>
+  <div class="evid"><span>Recurring support</span><span>{{ spec.task_order.recurring_months }} months</span></div>
+  <div class="evid"><span>SME model</span><span style="text-align:right">{{ spec.task_order.sme_model }}</span></div>
+  <div class="evid"><span>Demographic attributes</span><span style="text-align:right">{{ spec.attributes|join(', ') }}</span></div>
+</div>
+</div>
+<p class="mt"><a class="btn sec" href="/p/{{ p.id }}/doc/pmp">Project Management Plan</a></p>
+
+{% elif tab == 'spec' %}
 <p class="lead">The Statement of Work and Program specification. Duration in weeks and weekly learner hours size the Blueprint; the completion definition comes from them.</p>
 <form method="post" action="/p/{{ p.id }}/setup/spec">
 <fieldset {{ 'disabled' if ro }}><legend>Program length and structure</legend>
