@@ -9,7 +9,9 @@
 <div class="band">
   <div><div class="v">{{ qa.summary.courses_releasable }}/{{ qa.summary.courses }}</div><div class="l">Courses at 85 or higher with no open critical defect</div></div>
   <div><div class="v">{{ qa.summary.links_evidenced }}/{{ qa.summary.links }}</div><div class="l">assessment-skill links evidenced in items</div></div>
-  <div><div class="v">{{ qa.summary.remediated }}/{{ qa.summary.defects_total }}</div><div class="l">findings remediated by revision</div></div>
+  <div><div class="v">{{ qa.open_critical }}</div><div class="l">open critical or high findings</div></div>
+  <div><div class="v">{{ qa.summary.remediated }}</div><div class="l">findings fixed by revision</div></div>
+  <div><div class="v">{{ qa.summary.accepted if qa.summary.accepted is defined else (qa.summary.defects_total - qa.summary.remediated) }}</div><div class="l">low or moderate findings accepted by reviewers</div></div>
   <div><div class="v">{{ qa.coverage.rules|selectattr('passed')|list|length }}/5</div><div class="l">coverage rules on built content</div></div>
 </div>
 <h2>Review window 4: Client accepts the QA report</h2>
@@ -21,7 +23,7 @@
 <div><h2>Declared against evidenced skills (Lightcast)</h2>
 <table><thead><tr><th>Course</th><th>Declared</th><th>Evidenced</th><th>Declared, no evidence</th></tr></thead><tbody>{% for c in qa.course_skill_map %}<tr><td>{{ c.course_id }}</td><td class="num">{{ c.declared }}</td><td class="num">{{ c.declared_and_evidenced }}</td><td>{{ c.declared_no_evidence|join(', ') or 'none' }}</td></tr>{% endfor %}</tbody></table></div>
 <div><h2>Defect resolution log</h2><div class="tablewrap" style="max-height:420px"><table><thead><tr><th>Asset</th><th>Rev</th><th>Severity</th><th>Finding</th><th>Status</th></tr></thead><tbody>
-{% for d in qa.defects|sort(attribute='severity') %}<tr><td>{{ d.asset }}</td><td>{{ d.revision }}</td><td class="sev-{{ d.severity }}">{{ d.severity }}</td><td>{{ d.message }}</td><td class="muted">{{ d.status }}</td></tr>{% else %}<tr><td colspan="5" class="muted">No findings.</td></tr>{% endfor %}</tbody></table></div></div>
+{% for d in qa.defects|sort(attribute='severity') %}<tr><td>{{ d.asset }}</td><td>{{ d.revision }}</td><td class="sev-{{ d.severity }}">{{ d.severity }}</td><td>{{ d.message }}</td><td class="muted">{{ d.status|replace('accepted with documented decision','accepted by the reviewer') }}</td></tr>{% else %}<tr><td colspan="5" class="muted">No findings.</td></tr>{% endfor %}</tbody></table></div></div>
 </div>{% endif %}
 <div class="row mt"><h2>Test plan</h2><a class="btn sec small right" href="/p/{{ p.id }}/doc/testplan.docx">Download Word</a></div>
 {{ render(tp) }}

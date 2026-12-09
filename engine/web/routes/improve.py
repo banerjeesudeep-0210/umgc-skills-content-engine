@@ -32,12 +32,36 @@ def improve_page(request: Request, pid: int):
         "improve.html",
         tab=tab,
         tickets=tickets,
+        decided=decision_log(tickets),
         refresh=(sm.data.get("last_refresh") if sm else None),
         assets=assets,
         rels=rels,
         refresh_jobs=refresh_jobs,
         cyc=cyc,
     )
+
+
+def decision_log(tickets: list[dict]) -> list[dict]:
+    """Decided tickets grouped by release, signal and outcome, newest release first, so a long cohort scan reads as a few decisions."""
+    groups: dict = {}
+    for t in tickets:
+        if t.get("status") == "proposed":
+            continue
+        dec = t.get("decision") or {}
+        key = (t.get("release") or "", t["signal"], t["status"], dec.get("note", ""))
+        g = groups.setdefault(key, {"release": key[0], "signal": key[1], "status": key[2], "note": key[3], "tickets": [], "targets": set(), "by": set(), "at": ""})
+        g["tickets"].append(t)
+        if t.get("target_asset"):
+            g["targets"].add(t["target_asset"])
+        if dec.get("by"):
+            g["by"].add(f"{dec['by']} ({dec.get('role', '')})" if dec.get("role") else dec["by"])
+        g["at"] = max(g["at"], dec.get("at", "") or "")
+    out = list(groups.values())
+    for g in out:
+        g["targets"] = sorted(g["targets"])
+        g["by"] = sorted(g["by"])
+    out.sort(key=lambda g: ([int(x) for x in g["release"].split(".") if x.isdigit()], len(g["tickets"])), reverse=True)
+    return out
 
 
 @router.post("/p/{pid}/ticket")

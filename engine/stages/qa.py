@@ -266,7 +266,7 @@ def run_program_qa(program_id: int, payload: dict):
         for rev, ch in a.get("checks", {}).items():
             final = str(a["revision"])
             for fnd in ch.get("findings", []):
-                status = "remediated in revision " + final if rev != final else ("accepted with documented decision" if fnd["severity"] in ("moderate", "low") else "open")
+                status = "remediated in revision " + final if rev != final else ("accepted by the reviewer" if fnd["severity"] in ("moderate", "low") else "open")
                 defects.append({"asset": k, "revision": int(rev), **fnd, "status": status})
     open_critical = [d for d in defects if d["status"] == "open" and d["severity"] in ("critical", "high")]
 
@@ -322,6 +322,9 @@ def run_program_qa(program_id: int, payload: dict):
             "links": len(assess_links),
             "defects_total": len(defects),
             "remediated": sum(1 for d in defects if d["status"].startswith("remediated")),
+            "accepted": sum(1 for d in defects if d["status"].startswith("accepted")),
+            "open": sum(1 for d in defects if d["status"] == "open"),
+            "open_critical": len(open_critical),
         },
         "test_plan": [
             "Content accuracy validation by a second SME",

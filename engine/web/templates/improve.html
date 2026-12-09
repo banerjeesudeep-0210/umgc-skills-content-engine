@@ -5,7 +5,7 @@
 <p class="lead">Three triggers: periodic (quarterly Lightcast refresh), event-triggered (a person reports a change) and data-informed (thresholds on live data). AI drafts the proposal; people decide. Routine changes run under standing approval; material changes need a client approver.</p>
 {% set open_t = tickets|selectattr('status','equalto','proposed')|list %}
 <div class="stats"><div><div class="v">{{ open_t|length }}</div><div class="l">Waiting for a decision</div></div><div><div class="v">{{ open_t|selectattr('change_class','equalto','material')|list|length }}</div><div class="l">Material: a client approves</div></div><div><div class="v">{{ open_t|selectattr('change_class','equalto','routine')|list|length }}</div><div class="l">Routine: standing approval</div></div><div><div class="v">{{ tickets|length - open_t|length }}</div><div class="l">Decided</div></div></div>
-{% for t in tickets|reverse %}
+{% for t in open_t|reverse %}
 <article class="ticket {{ 'open' if t.status == 'proposed' }}" aria-labelledby="tk-{{ t.ticket_id }}">
   <header class="tk-top"><span class="tk-id">{{ t.ticket_id }}</span><span class="pill">{{ t.trigger|capitalize }}</span><span class="pill {{ 'warn' if t.change_class == 'material' else 'soft' }}">{{ t.change_class|capitalize }}</span><span class="muted">Release {{ t.release }}</span>
     <span class="right pill {{ 'warn' if t.status=='proposed' else ('ok' if 'released' in t.status else '') }}">{{ 'Waiting for a decision' if t.status == 'proposed' else t.status|capitalize }}</span></header>
@@ -23,7 +23,17 @@
   </form>
   {% elif t.decision %}<footer class="tk-done muted">Decided by {{ t.decision.by }} ({{ t.decision.role }}), {{ t.decision.at }}</footer>{% endif %}
 </article>
-{% else %}<div class="lib-list"><div class="lib-empty"><b>No tickets yet.</b><span>Tickets appear when a threshold trips on live data, a person reports a change, or the quarterly Lightcast refresh finds a shift.</span></div></div>{% endfor %}
+{% endfor %}
+{% if decided %}<h2>Decision log</h2>
+<p class="muted">Decided tickets grouped by release, signal and outcome. Open a row to see each ticket.</p>
+<div class="tablewrap"><table class="declog"><thead><tr><th>Release</th><th>Signal</th><th class="num">Tickets</th><th>Targets</th><th>Outcome</th><th>Decided by</th></tr></thead><tbody>
+{% for g in decided %}<tr><td>{{ g.release or '-' }}</td><td><b>{{ g.signal }}</b>{% if g.note %}<div class="muted">{{ g.note }}</div>{% endif %}</td><td class="num">{{ g.tickets|length }}</td>
+<td>{% if g.targets %}{{ g.targets|length }} asset{{ 's' if g.targets|length != 1 }}{% else %}Program-wide{% endif %}</td>
+<td><span class="pill {{ 'ok' if 'released' in g.status else ('soft' if g.status in ('rejected','closed') else '') }}">{{ 'Deferred' if g.status == 'rejected' and 'Deferred' in g.note else g.status|capitalize }}</span></td>
+<td class="muted">{{ g.by|join(", ") }}</td></tr>
+<tr class="declog-detail"><td></td><td colspan="5"><details><summary>{{ g.tickets|length }} ticket{{ 's' if g.tickets|length != 1 }}</summary><ul class="plain">{% for t in g.tickets %}<li><span class="tk-id">{{ t.ticket_id }}</span> {% if t.target_asset %}<a href="/p/{{ p.id }}/asset/{{ t.target_asset }}">{{ t.target_asset }}</a>: {% endif %}{{ t.detail }}</li>{% endfor %}</ul></details></td></tr>
+{% endfor %}</tbody></table></div>{% endif %}
+{% if not tickets %}<div class="lib-list"><div class="lib-empty"><b>No tickets yet.</b><span>Tickets appear when a threshold trips on live data, a person reports a change, or the quarterly Lightcast refresh finds a shift.</span></div></div>{% endif %}
 {% if can('event.raise') %}<details class="mt"><summary>Raise an event-triggered ticket</summary><form method="post" action="/p/{{ p.id }}/event" class="card mt">
 <div class="field"><label for="et">Event</label><input id="et" name="title" class="w100" required placeholder="e.g. Security+ objective update"></div>
 <div class="field"><label for="ed">What changed</label><textarea id="ed" name="detail" rows="2"></textarea></div>

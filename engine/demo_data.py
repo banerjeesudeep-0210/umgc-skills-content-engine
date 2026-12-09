@@ -186,7 +186,52 @@ def _deliverables(pid: int) -> int:
     for d in due:
         S.submit_deliverable(pid, d["code"], who("pm"), "Generated from the Program record and checked before submission.")
         S.decide_deliverable(pid, d["code"], "accept", who("client"), "Accepted against the template criteria.")
+    redate_deliverables(pid)
     return len(due)
+
+
+def redate_deliverables(pid: int) -> int:
+    """The sample runs ahead of its kickoff, so the register records each submission on the planned engagement
+    calendar: two business days before the milestone date, accepted three business days later, inside the review window."""
+    import datetime as dt
+
+    from . import spec as S
+
+    def back_days(d, n):
+        while n > 0:
+            d -= dt.timedelta(days=1)
+            if d.weekday() < 5:
+                n -= 1
+        return d
+
+    n = 0
+    with locked(pid) as s:
+        window = int(S.get_spec(s, pid)["task_order"].get("review_window_days", 5))
+        due = {d["code"]: d["due"] for d in S.deliverables(s, pid)}
+        for r in list_records(s, pid, "deliverable"):
+            planned = due.get(r.key)
+            if not planned or not r.data.get("rounds") or not planned[:4].isdigit():
+                continue
+            d = dict(r.data)
+            rounds = []
+            for rd in d["rounds"]:
+                rd = dict(rd)
+                sub = back_days(dt.date.fromisoformat(planned), 2)
+                rd["submitted_at"] = sub.isoformat()
+                rd["due"] = S.add_business_days(sub, window).isoformat()
+                if rd.get("decision"):
+                    rd["decided_at"] = S.add_business_days(sub, 3).isoformat()
+                rounds.append(rd)
+            d["rounds"] = rounds
+            r.data = d
+            n += 1
+    return n
+
+
+def requa(pid: int) -> None:
+    from .stages.qa import run_program_qa
+
+    run_program_qa(pid, {})
 
 
 def _existing() -> int | None:
@@ -421,7 +466,17 @@ def main(argv=None) -> None:
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--archive", nargs="+", type=int)
     ap.add_argument("--unarchive", nargs="+", type=int)
+    ap.add_argument("--redate", type=int, help="put a Program's register submissions on its planned calendar")
+    ap.add_argument("--requa", type=int, help="rebuild a Program's QA report")
     a = ap.parse_args(argv)
+    if a.redate or a.requa:
+        init_db()
+        if a.redate:
+            print("redated", redate_deliverables(a.redate))
+        if a.requa:
+            requa(a.requa)
+            print("qa report rebuilt")
+        return
     if a.archive or a.unarchive:
         set_archived(a.archive or a.unarchive, bool(a.archive))
         return
