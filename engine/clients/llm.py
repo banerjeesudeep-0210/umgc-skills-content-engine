@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import time
 
 from .. import config
 from ..db import log_api
+
+log = logging.getLogger("studio.llm")
 
 PROMPTS = {
     # prompt_id: version. The version is stamped on every asset's provenance record.
@@ -96,6 +99,8 @@ def complete(prompt_id: str, system: str, user: str, program_id=None, max_tokens
     except TypeError:  # SDK or model without a temperature setting: the answer cache still keeps output stable
         msg = cl.messages.create(**args)
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    if getattr(msg, "stop_reason", "") == "max_tokens":
+        log.warning("Claude answer for %s hit the token limit (%s)", prompt_id, max_tokens)
     log_api(program_id, "claude", "live", "POST", "/v1/messages", f"{prompt_id} v{PROMPTS.get(prompt_id, '1.0')}", 200, int((time.time() - t0) * 1000))
     text = text.replace("\u2014", " - ")
     out = _parse(text, want_json)

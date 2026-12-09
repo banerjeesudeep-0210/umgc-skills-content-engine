@@ -438,12 +438,12 @@ def _llm_draft(program_id, a, brief, skills, objectives, feedback):
             '{"title":"","kind":"performance","scenario_org":"","prompt":"","steps":[],"rubric":[{"criterion":"","levels":[],"skill_id":""}],"auto_grade":"pass/fail at threshold"}'
         )
         ask = "Write the performance task and an analytic rubric with one row per skill."
-    out = llm.complete(
-        "build.module" if a["asset_type"] == "module" else "build.assessment",
-        "You draft noncredit workforce learning content for working adult learners. Fictional organizations only.",
-        f"SOURCE PACK\n{pack}\n\nSPEC\n{json.dumps(spec)}\n\n{ask}\nReturn JSON shaped like: {shape}",
-        program_id=program_id,
-        want_json=True,
-        max_tokens=6000,
-    )
-    return out if isinstance(out, dict) and (out.get("screens") or out.get("items") or out.get("rubric")) else None
+    ok = lambda o: isinstance(o, dict) and (o.get("screens") or o.get("items") or o.get("rubric"))
+    pid_ = "build.module" if a["asset_type"] == "module" else "build.assessment"
+    system = "You draft noncredit workforce learning content for working adult learners. Fictional organizations only."
+    user = f"SOURCE PACK\n{pack}\n\nSPEC\n{json.dumps(spec)}\n\n{ask}\nReturn JSON shaped like: {shape}"
+    out = llm.complete(pid_, system, user, program_id=program_id, want_json=True, max_tokens=12000)
+    if not ok(out):  # usually a draft cut off at the token limit: ask again, tighter, with more room
+        user += "\nKeep every rationale and screen to two sentences or fewer so the whole JSON fits."
+        out = llm.complete(pid_, system, user, program_id=program_id, want_json=True, max_tokens=16000)
+    return out if ok(out) else None
