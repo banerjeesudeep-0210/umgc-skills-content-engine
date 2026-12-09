@@ -210,7 +210,7 @@ def run_refresh(program_id: int, payload: dict):
     names = [sk.get("lightcast_skill_name") or sk["name"] for sk in sm["skills"]]
     spec = sm["occupation"].get("lot_specialized_occupation_name") or sm["occupation"].get("lot_occupation_name", "")
     md = lc.jpa_skill_demand(names, spec + f" {dt.date.today().year}Q{(dt.date.today().month - 1) // 3 + 1}", sm.get("region_state") or None)
-    if md:
+    if md and not md.get("mock"):  # stand-in demand is not labor-market data: compare only live postings
         for sk, n in zip(sm["skills"], names, strict=False):
             new = (md["skills"].get(n) or {}).get("unique_postings")
             old = sk.get("unique_postings_region")
@@ -251,7 +251,7 @@ def run_refresh(program_id: int, payload: dict):
             "taxonomy_version": ver.get("version"),
             "ids_verified": len(sm["skills"]) - len(missing),
             "ids_missing": missing,
-            "demand_shifts": len(demand_shift),
+            "demand_shifts": len(demand_shift) if md and not md.get("mock") else "compared once the Lightcast license is connected",
             "at": dt.datetime.utcnow().isoformat(timespec="seconds") + "Z",
         }
         put_record(s, program_id, "skills_map", "main", sm)
