@@ -177,6 +177,18 @@ def _qa_sample(pid: int) -> int:
     return n
 
 
+def _deliverables(pid: int) -> int:
+    """Submit and accept the register deliverables that are due by release (recurring monthly reports wait for month end)."""
+    from . import spec as S
+
+    with session() as s:
+        due = [d for d in S.deliverables(s, pid) if not d["how"].startswith("gate:") and d["phase"] != "Operate" and not d["accepted"]]
+    for d in due:
+        S.submit_deliverable(pid, d["code"], who("pm"), "Generated from the Program record and checked before submission.")
+        S.decide_deliverable(pid, d["code"], "accept", who("client"), "Accepted against the template criteria.")
+    return len(due)
+
+
 def _existing() -> int | None:
     with session() as s:
         for p in s.execute(select(Program).order_by(Program.id)).scalars():
@@ -369,6 +381,7 @@ def load(mock: bool = False) -> int:
     _close_tickets(pid)
     _qa_sample(pid)
     _refresh(pid)
+    _deliverables(pid)
     _governance(pid)
     _drain({pid}, 120)
     _say_cohort(pid)
