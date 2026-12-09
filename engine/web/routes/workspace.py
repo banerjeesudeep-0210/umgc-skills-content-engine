@@ -27,7 +27,7 @@ def home(request: Request):
             if vis is not None and p.id not in vis:
                 continue
             sp = specmod.get_spec(s, p.id)
-            ms = [m for m in specmod.milestones(sp) if m["due"] >= now().date().isoformat()]
+            ms = [m for m in specmod.milestones(sp) if m["due"] >= now().date().isoformat() and not _ms_reached(p.stage, m["code"])]
             rows.append(
                 {
                     "p": p,
@@ -39,7 +39,18 @@ def home(request: Request):
                 }
             )
     queue = work_rows(U(request))
-    return page(request, "home.html", section="programs", rows=rows, queue=queue[:5], queue_n=len(queue))
+    has_sample = any((r["p"].brief or {}).get("showcase_key") for r in rows)
+    return page(request, "home.html", section="programs", rows=rows, queue=queue[:5], queue_n=len(queue), has_sample=has_sample)
+
+
+_MS_STAGE = {"M1": 1, "M1b": 2, "M2": 3, "M3": 3, "M4": 4, "M5": 5}  # a milestone is passed once the Program is past this stage index
+
+
+def _ms_reached(stage: str, code: str) -> bool:
+    from ...orchestrator import STAGES
+
+    keys = [k for k, _ in STAGES]
+    return stage in keys and keys.index(stage) >= _MS_STAGE.get(code, 99)
 
 
 @router.get("/programs/new", response_class=HTMLResponse)

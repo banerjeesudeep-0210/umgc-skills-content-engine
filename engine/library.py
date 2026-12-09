@@ -48,6 +48,8 @@ def index(s, visible: set | None = None) -> list[dict]:
     for p in s.execute(select(Program).order_by(Program.id)).scalars():
         if visible is not None and p.id not in visible:
             continue
+        if (p.brief or {}).get("archived"):
+            continue
         bpr = get_record(s, p.id, "blueprint")
         smr = get_record(s, p.id, "skills_map")
         if not bpr or not smr:

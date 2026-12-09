@@ -52,10 +52,11 @@ def cycle(s, pid: int) -> dict:
         cohorts.append({"start": c0, "end": end, "window_end": c0 + dt.timedelta(weeks=round(weeks * 1.5)), "live": c0 <= today <= end})
         c0 = end + dt.timedelta(weeks=1)
     live = next((c for c in cohorts if c["live"]), None)
+    base = max(today, launch)  # recurring services start at launch, not before the engagement
     events = [
-        {"date": _next_month(today), "what": "Monthly performance and service-level report", "kind": "report"},
-        {"date": _next_quarter(today), "what": "Quarterly content review and Lightcast refresh", "kind": "review"},
-        {"date": _next_quarter(today) + dt.timedelta(days=14), "what": "Continuous Improvement Plan to the client", "kind": "report"},
+        {"date": _next_month(base), "what": "Monthly performance and service-level report", "kind": "report"},
+        {"date": _next_quarter(base), "what": "Quarterly content review and Lightcast refresh", "kind": "review"},
+        {"date": _next_quarter(base) + dt.timedelta(days=14), "what": "Continuous Improvement Plan to the client", "kind": "report"},
     ]
     for c in cohorts:
         if c["start"] >= today:
@@ -67,10 +68,14 @@ def cycle(s, pid: int) -> dict:
         metrics[r.key] = r.data
     rels = sorted(metrics, key=lambda v: [int(x) for x in v.split(".")])
     latest = metrics[rels[-1]] if rels else {}
-    used, rows = 0.0, []
+    used, rows, revised = 0.0, [], {}
     for t in sorted(tickets, key=lambda t: t["ticket_id"]):
         decided = t["status"] not in ("proposed", "rejected")
-        hrs = float(t.get("hours") or (EST_HOURS.get(t.get("change_class") or "routine", 2) if decided else 0))
+        key = (t.get("target_asset") or t["ticket_id"], t.get("release"))
+        shared = decided and not t.get("hours") and key in revised  # tickets on one asset in one release ship as one revision
+        hrs = 0.0 if shared else float(t.get("hours") or (EST_HOURS.get(t.get("change_class") or "routine", 2) if decided else 0))
+        if decided and key not in revised:
+            revised[key] = t["ticket_id"]
         used += hrs
         before = _signal(metrics.get(t.get("release", ""), {}), t.get("target_asset"))
         after = _signal(latest, t.get("target_asset")) if str(t["status"]).startswith("released") else None
@@ -90,6 +95,7 @@ def cycle(s, pid: int) -> dict:
                 "class": t.get("change_class"),
                 "status": t["status"],
                 "hours": hrs,
+                "shared_with": revised.get(key) if shared else None,
                 "logged": bool(t.get("hours")),
                 "before": before,
                 "after": after,

@@ -55,7 +55,7 @@
 {% elif tab == 'releases' %}
 <p class="lead">Maintenance releases: each approved ticket's revision passes the same five validation gates, then ships as a numbered release without relaunching the Program.</p>
 <table><thead><tr><th>Release</th><th>Status</th><th>Class</th><th>Changed assets</th><th>Tickets</th><th>Built</th><th></th></tr></thead><tbody>
-{% for ver, status, r in rels|reverse %}<tr><td>{{ ver }}</td><td><span class="pill {{ 'ok' if status=='live' else '' }}">{{ status }}</span></td><td>{{ r.change_class }}</td><td>{{ r.changed_assets|join(', ') or 'all (initial)' }}</td><td>{{ r.tickets|join(', ') or '-' }}</td><td class="muted">{{ r.created_at }}</td><td><a class="small" href="/p/{{ p.id }}/download/package/{{ ver }}">Package</a></td></tr>
+{% for ver, status, r in rels|reverse %}<tr><td>{{ ver }}</td><td><span class="pill {{ 'ok' if status=='live' else '' }}">{{ status }}</span></td><td>{{ r.change_class }}</td><td>{{ r.changed_assets|join(', ') or 'all (initial)' }}</td><td>{{ r.tickets|join(', ') or '-' }}</td><td class="muted">{{ (r.created_at or "")[:10] }}</td><td><a class="small" href="/p/{{ p.id }}/download/package/{{ ver }}">Package</a></td></tr>
 {% else %}<tr><td colspan="7" class="muted">No releases yet.</td></tr>{% endfor %}</tbody></table>
 {% elif tab == 'cycle' %}
 <p class="lead">The maintenance cycle on one page: what is scheduled, how much of the update allowance is used, whether each fix worked, and which other Programs a change touches.</p>
@@ -75,7 +75,7 @@
 </div>
 <h2>Did the fix work?</h2>
 <div class="box"><table><thead><tr><th>Ticket</th><th>Signal</th><th>Target</th><th>Class</th><th>Status</th><th class="num">Hours</th><th>Before</th><th>After</th><th>Result</th></tr></thead><tbody>
-{% for r in cyc.rows %}<tr><td>{{ r.id }}</td><td>{{ r.signal }}</td><td>{{ r.target or '' }}</td><td>{{ r.class or '' }}</td><td>{{ r.status }}</td><td class="num">{{ r.hours }}{% if not r.logged and r.hours %} <span class="muted">est.</span>{% endif %}</td><td class="muted">{{ r.before or '' }}</td><td class="muted">{{ r.after or 'after the next cohort' if r.status.startswith('released') else '' }}</td>
+{% for r in cyc.rows %}<tr><td>{{ r.id }}</td><td>{{ r.signal }}</td><td>{{ r.target or '' }}</td><td>{{ r.class or '' }}</td><td>{{ r.status }}</td><td class="num">{% if r.shared_with %}<span class="muted">in {{ r.shared_with }}</span>{% else %}{{ r.hours }}{% if not r.logged and r.hours %} <span class="muted">est.</span>{% endif %}{% endif %}</td><td class="muted">{{ r.before or '' }}</td><td class="muted">{{ r.after or 'after the next cohort' if r.status.startswith('released') else '' }}</td>
 <td>{% if r.worked is true %}<span class="dot"></span>Signal cleared{% elif r.worked is false %}<span class="pill warn">Reopen</span>{% endif %}</td></tr>{% else %}<tr><td colspan="9" class="muted">No tickets yet.</td></tr>{% endfor %}</tbody></table></div>
 <h2>Other Programs that link to this content</h2>
 {% if cyc.linked %}<div class="box"><table><thead><tr><th>Program</th><th>Their item</th><th>Links to</th><th>Mode</th></tr></thead><tbody>{% for l in cyc.linked %}<tr><td><a href="/p/{{ l.program_id }}/design?tab=reuse">{{ l.program }}</a></td><td>{{ l.target }}</td><td>{{ l.source_asset }}</td><td>{{ l.mode }}</td></tr>{% endfor %}</tbody></table></div>

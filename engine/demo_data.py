@@ -35,7 +35,7 @@ PERSONAS = {
     "sponsor": "Client Program Sponsor",
     "lxa": "Magic Learning Experience Architect",
     "id": "Magic Instructional Designer",
-    "qa": "Magic QA Lead",
+    "qa": "Magic Content Quality Owner",
     "sme1": "Magic SME, security operations",
     "sme2": "Magic SME, identity and governance",
     "sme3": "Magic SME, second-SME accuracy review",
@@ -146,7 +146,7 @@ def _team(pid: int) -> None:
         ("id", "Magic Instructional Designer", "Module design", "Quality Matters peer reviewer", courses),
         ("a11y", "Magic Accessibility Specialist", "WCAG 2.1 AA", "CPACC", courses),
         ("editor", "Magic Editor", "Style, voice, provenance", "", courses),
-        ("qa", "Magic QA Lead", "Sampling and acceptance", "", courses),
+        ("qa", "Magic Content Quality Owner", "Weekly quality sampling and acceptance", "M.S. instructional technology", courses),
         ("pm", "Magic Project Manager", "Schedule, gates, reporting", "PMP", courses),
         ("client", "Client Program Lead", "Approves Blueprint and content", "", courses),
     ]
@@ -186,7 +186,6 @@ def _deliverables(pid: int) -> int:
     for d in due:
         S.submit_deliverable(pid, d["code"], who("pm"), "Generated from the Program record and checked before submission.")
         S.decide_deliverable(pid, d["code"], "accept", who("client"), "Accepted against the template criteria.")
-    redate_deliverables(pid)
     return len(due)
 
 

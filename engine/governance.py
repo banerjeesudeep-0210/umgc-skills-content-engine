@@ -143,6 +143,8 @@ def eval_runs():
     out = []
     with session() as s:
         for p in s.execute(select(Program)).scalars():
+            if (p.brief or {}).get("archived"):
+                continue
             for r in list_records(s, p.id, "release"):
                 ev = r.data.get("tutor_evaluation")
                 if ev:

@@ -1,4 +1,4 @@
-<p class="lead">Crosswalk between a noncredit Program and a credit course, matched through shared Lightcast skill IDs. Exact matches count in full; a skill in the same Lightcast subcategory counts half. The studio suggests a pairing at {{ mv.threshold or 50 }} percent overlap or more; a named person confirms. Confirmed pairings form the articulation packet for the credit-evaluation packet.</p>
+<p class="lead">Crosswalk between a noncredit Program and a credit course, matched through shared Lightcast skill IDs. Exact matches count in full; a skill in the same Lightcast subcategory counts half. The studio suggests a pairing at {{ mv.threshold or 50 }} percent overlap or more; a named person confirms. Confirmed pairings form the articulation packet for the credit-evaluation packet. The institution determines any credit award; the studio only assembles the evidence.</p>
 {% if not mv.pair %}
 <div class="card"><h3>Pair with a {{ mv.other_label }}</h3>
 {% if mv.cands %}<form method="post" action="/p/{{ p.id }}/crosswalk/pair" class="row"><label for="oth" class="sr-only">Program</label><select id="oth" name="other">{% for c in mv.cands %}<option value="{{ c.id }}">{{ c.name }} ({{ c.profile }})</option>{% endfor %}</select>{% if can('crosswalk.confirm') %}<button>Pair</button>{% endif %}</form>{% else %}<p class="muted">No {{ mv.other_label }} exists yet.</p>{% endif %}
@@ -9,7 +9,7 @@
   <div><div class="v">{{ m.rows|selectattr('status','equalto','suggested')|list|length }}</div><div class="l">suggested</div></div>
   <div><div class="v">{{ m.confirmed|length }}</div><div class="l">confirmed</div></div>
   <div><div class="v">{{ m.coverage }}%</div><div class="l">outcomes covered</div></div>
-  <div><div class="v">{{ a.toward }}{% if a.elective %} + {{ a.elective }}{% endif %}</div><div class="l">credits recommended{% if a.elective %} (+ elective){% endif %}</div></div>
+  <div><div class="v">{{ a.toward }}{% if a.elective %} + {{ a.elective }}{% endif %}</div><div class="l">credit estimate for the institution's evaluation{% if a.elective %} (+ elective){% endif %}</div></div>
 </div>
 <p><b>{{ mv.names[m.nc.pid] }}</b> (noncredit) and <b>{{ mv.names[m.cr.pid] }}</b> ({{ m.cr.profile.short }}). {{ a.line }}</p>
 {% if can('crosswalk.confirm') and m.rows|selectattr('status','equalto','suggested')|list %}<form method="post" action="/p/{{ p.id }}/crosswalk/decide"><input type="hidden" name="all_suggested" value="on"><button class="btn sec">Confirm all suggested pairings</button></form>{% endif %}

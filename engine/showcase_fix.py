@@ -287,6 +287,62 @@ def sources(pid: int) -> None:
     print(f"sources: {n} records retitled")
 
 
+def actual_dates(pid: int) -> None:
+    """Put the deliverables register back on the dates the sample actually recorded (from the audit log)."""
+    from . import spec as S
+
+    with locked(pid) as s:
+        window = int(S.get_spec(s, pid)["task_order"].get("review_window_days", 5))
+        sub, dec = {}, {}
+        for e in s.execute(select(Event).where(Event.program_id == pid, Event.stage == "delivery").order_by(Event.id)).scalars():
+            m = re.match(r"Deliverable (\S+) (submitted|accepted)", e.message or "")
+            if m:
+                (sub if m.group(2) == "submitted" else dec)[m.group(1)] = e.at.date()
+        n = 0
+        for r in list_records(s, pid, "deliverable"):
+            if r.key not in sub:
+                continue
+            d = dict(r.data)
+            rounds = []
+            for rd in d.get("rounds", []):
+                rd = dict(rd)
+                rd["submitted_at"] = sub[r.key].isoformat()
+                rd["due"] = S.add_business_days(sub[r.key], window).isoformat()
+                if rd.get("decision") and r.key in dec:
+                    rd["decided_at"] = dec[r.key].isoformat()
+                rounds.append(rd)
+            d["rounds"] = rounds
+            r.data = d
+            n += 1
+    print(f"deliverables: {n} back on their recorded dates")
+
+
+def roles(pid: int) -> None:
+    """Use the proposal's role name for the sampling owner: Content Quality Owner, not QA Lead."""
+    a, b = "Magic QA Lead", "Magic Content Quality Owner"
+    n = 0
+    with session() as s:
+        for rec in s.execute(select(Record).where(Record.program_id == pid)).scalars():
+            raw = json.dumps(rec.data)
+            if a in raw:
+                rec.data = json.loads(raw.replace(a, b))
+                n += 1
+        for g in s.execute(select(Gate).where(Gate.program_id == pid)).scalars():
+            for col in ("decided_by", "note", "owner"):
+                v = getattr(g, col, None)
+                if isinstance(v, str) and a in v:
+                    setattr(g, col, v.replace(a, b))
+                    n += 1
+        for e in s.execute(select(Event).where(Event.program_id == pid)).scalars():
+            for col in ("actor", "message", "text"):
+                v = getattr(e, col, None)
+                if isinstance(v, str) and a in v:
+                    setattr(e, col, v.replace(a, b))
+                    n += 1
+        s.commit()
+    print(f"roles: {n} relabelled")
+
+
 def rooms(pid: int) -> None:
     with session() as s:
         n = 0
@@ -300,7 +356,7 @@ def rooms(pid: int) -> None:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("pid", type=int)
-    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms"):
+    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms", "roles", "actual_dates"):
         ap.add_argument(f"--{f}", action="store_true")
     a = ap.parse_args(argv)
     init_db()
@@ -314,6 +370,10 @@ def main(argv=None):
         comments(a.pid)
     if a.rooms:
         rooms(a.pid)
+    if a.roles:
+        roles(a.pid)
+    if a.actual_dates:
+        actual_dates(a.pid)
     if a.calendar:
         calendar(a.pid)
 

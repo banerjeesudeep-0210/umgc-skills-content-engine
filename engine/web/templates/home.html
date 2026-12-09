@@ -2,7 +2,7 @@
 {% block crumbs %}<span class="here">Programs</span>{% endblock %}
 {% block body %}
 <div class="head-row"><h1>Programs</h1>
-  {% if can('program.create') %}<span class="right row"><form method="post" action="/programs/sample"><button class="sec">Start the 50-hour sample</button></form><a class="btn" href="/programs/new">New Program</a></span>{% endif %}</div>
+  {% if can('program.create') %}<span class="right row">{% if not has_sample %}<form method="post" action="/programs/sample"><button class="sec">Start the 50-hour sample</button></form>{% endif %}<a class="btn" href="/programs/new">New Program</a></span>{% endif %}</div>
 <p class="lead">Every Program runs the same path: skills map, design, build, release, then a year of data-informed improvement.</p>
 
 <section class="queue" aria-labelledby="qh">

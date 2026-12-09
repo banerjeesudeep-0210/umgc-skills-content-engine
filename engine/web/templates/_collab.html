@@ -62,7 +62,7 @@
     </form>
     {% else %}<p class="muted">Waiting for {{ g.owner_role }}. Your role can view and comment.</p>{% endif %}
   {% else %}
-    <p class="muted">{{ g.decided_by }} | {{ g.decided_at.strftime('%Y-%m-%d %H:%M') if g.decided_at }} {% if g.note %}| {{ g.note }}{% endif %}</p>
+    <p class="muted">{{ g.decided_by }} | {{ g.decided_at.strftime('%B %-d, %Y') if g.decided_at }} {% if g.note %}| {{ g.note }}{% endif %}</p>
   {% endif %}
 </div>
 {% else %}<p class="muted">This gate opens when the work before it is ready.</p>{% endif %}
