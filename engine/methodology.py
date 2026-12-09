@@ -329,4 +329,6 @@ def tabs(profile: dict, section: str, base: list) -> list:
         i = next((n for n, (k, _) in enumerate(t) if k == after), len(t) - 1)
         t.insert(i + 1, (key, label))
     lab = ui.get("tab_labels", {})
-    return [(k, lab.get(f"{section}.{k}", label)) for k, label in t]
+    out = [(k, lab.get(f"{section}.{k}", label)) for k, label in t]
+    # the gate check page holds the Pell readiness check only for a Program sized for Pell; the tab name covers both
+    return [(k, "Release readiness" if label == "Workforce Pell readiness" else label) for k, label in out]

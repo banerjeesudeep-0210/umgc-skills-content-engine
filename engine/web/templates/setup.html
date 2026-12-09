@@ -60,12 +60,13 @@
   <div class="evid"><span>Sequence</span><span style="text-align:right">{{ profile.design_templates.sequence_label }}</span></div>
   <div class="evid"><span>Time map</span><span style="text-align:right">{{ profile.design_templates.time_map_label }}</span></div>
   <div class="evid"><span>Gate 1 approver</span><span>{{ profile.ui.gate1_approver }}</span></div>
-  <div class="evid"><span>Release gate</span><span>{{ profile.release_gate }}</span></div>
+  {% set _np = (program_hours or 0) < 150 and 'Pell' in (profile.release_gate or '') %}
+  <div class="evid"><span>Release gate</span><span style="text-align:right">{% if _np %}Noncredit release readiness check (the Workforce Pell readiness check applies at 150 to 599 clock hours){% else %}{{ profile.release_gate }}{% endif %}</span></div>
   <div class="evid"><span>AI prompt pack</span><span>{{ profile.prompt_pack.key }} v{{ profile.prompt_pack.version }} ({{ profile.prompt_pack.prompts|length }} prompts)</span></div>
 </div>
 <div class="grid2 mt">
-<div class="card"><h3>Design checks</h3><table><thead><tr><th>Check</th><th>Stage</th></tr></thead><tbody>{% for c in profile.checks %}<tr><td>{{ c.label }}</td><td>{{ c.stage|capitalize }}</td></tr>{% endfor %}</tbody></table></div>
-<div class="card"><h3>Release checklist: {{ profile.release_gate }}</h3><table><thead><tr><th>Criterion</th><th>Evidence</th></tr></thead><tbody>{% for c in profile.release_checklist %}<tr><td>{{ c.label }}</td><td>{{ c.evidence }}</td></tr>{% endfor %}</tbody></table><p class="muted">{{ profile.release_note }}</p></div>
+<div class="card"><h3>Design checks</h3><table><thead><tr><th>Check</th><th>Stage</th></tr></thead><tbody>{% for c in profile.checks %}<tr{% if _np and c.id in ['clock_hours','interaction_plan'] %} class="muted"{% endif %}><td>{{ c.label }}</td><td>{% if _np and c.id in ['clock_hours','interaction_plan'] %}Not applicable{% else %}{{ c.stage|capitalize }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h3>Release checklist: {% if _np %}Noncredit release readiness check{% else %}{{ profile.release_gate }}{% endif %}</h3><table><thead><tr><th>Criterion</th><th>Evidence</th></tr></thead><tbody>{% for c in profile.release_checklist %}<tr{% if _np and c.id in ['pell_hours','pell_interaction','pell_crosswalk'] %} class="muted"{% endif %}><td>{{ c.label }}</td><td>{% if _np and c.id in ['pell_hours','pell_interaction','pell_crosswalk'] %}Not applicable: Workforce Pell item{% else %}{{ c.evidence }}{% endif %}</td></tr>{% endfor %}</tbody></table><p class="muted">{% if _np %}This Program is under 150 clock hours, so it is not sized for Workforce Pell; the Pell-only items do not decide its release.{% else %}{{ profile.release_note }}{% endif %}</p></div>
 </div>
 {% if alts|length > 1 and not ro %}
 <form method="post" action="/p/{{ p.id }}/setup/methodology" class="card mt">
