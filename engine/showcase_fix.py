@@ -353,10 +353,47 @@ def rooms(pid: int) -> None:
     print(f"rooms: {n} cleared")
 
 
+GATE_OWNER = {"1": "Magic SME, security operations", "2": "Magic Instructional Designer", "3": "Magic Accessibility Specialist",
+              "4": "Magic Instructional Designer with Accessibility Lead", "5": "Magic Editor"}
+DEMAND = ("BLS Occupational Outlook Handbook, Information Security Analysts (SOC 15-1212): median pay $129,180 (2025); "
+          "employment projected to grow 21 percent, 2025 to 2035, much faster than average")
+
+
+def owners(pid: int) -> None:
+    """Sample gate decisions carry the role that owns the gate in the operating model (Figure 26 and VALIDATION_GATES)."""
+    from .demo_data import who
+
+    n = 0
+    with session() as s:
+        for g in s.execute(select(Gate).where(Gate.program_id == pid, Gate.status != "pending")).scalars():
+            if g.kind == "validation" and ":g" in g.gate_key:
+                lab = f"{GATE_OWNER.get(g.gate_key.rsplit(':g', 1)[-1], '')} (sample)"
+                if lab != " (sample)" and g.decided_by != lab:
+                    g.decided_by = lab
+                    n += 1
+            elif g.gate_key == "client.launch" and g.decided_by != who("sponsor"):
+                g.decided_by = who("sponsor")
+                n += 1
+        s.commit()
+    print(f"owners: {n} gate decisions relabelled to the gate owner role")
+
+
+def demand(pid: int) -> None:
+    from .spec import get_spec
+
+    with locked(pid) as s:
+        r = get_record(s, pid, "spec")
+        d = json.loads(json.dumps(r.data))
+        d["program"]["demand_evidence"] = DEMAND
+        r.data = d
+        s.commit()
+        print("demand evidence recorded; placement source:", d["program"].get("placement_source") or "(none)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("pid", type=int)
-    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms", "roles", "actual_dates"):
+    for f in ("lightcast", "calendar", "catalog", "comments", "sources", "rooms", "roles", "actual_dates", "owners", "demand"):
         ap.add_argument(f"--{f}", action="store_true")
     a = ap.parse_args(argv)
     init_db()
@@ -374,6 +411,10 @@ def main(argv=None):
         roles(a.pid)
     if a.actual_dates:
         actual_dates(a.pid)
+    if a.owners:
+        owners(a.pid)
+    if a.demand:
+        demand(a.pid)
     if a.calendar:
         calendar(a.pid)
 
