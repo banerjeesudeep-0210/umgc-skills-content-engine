@@ -17,7 +17,7 @@ from .db import Statement, get_record, list_records, put_record
 
 PASS = 0.7  # knowledge check pass score
 MASTERY_MIN_ITEMS = 3  # a skill state is shown only with at least this many answered items
-ANALYTICS_VERSION = 5
+ANALYTICS_VERSION = 6
 
 
 def _skill_state(correct: int, total: int) -> str:
@@ -293,6 +293,7 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
                 "flags": flags,
                 "hours": round(d["minutes"] / 60, 1),
                 "asked": sum(d["asked"].values()),
+                "dropped": d["dropped"],
             }
         )
     return {

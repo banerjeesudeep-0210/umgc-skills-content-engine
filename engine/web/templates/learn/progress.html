@@ -33,6 +33,7 @@
       {% if prog.teach %}<p><b>{{ prog.weakest_name }}</b> is holding back the skills after it.</p><p class="muted">Review Module {{ prog.teach.module_id }}: {{ prog.teach.title|short_title }}{% if prog.teach.minutes %} | {{ prog.teach.minutes }} minutes{% endif %}</p>
       <a class="btn lx-go" href="/p/{{ p.id }}/learn/m/{{ prog.teach.module_id }}{{ as_q }}">Review now</a>
       {% elif prog.row.status in ('Completed', 'Completed late') %}<p class="muted">Program complete. The credential is issued by the institution; your record is ready for it.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>
+      {% elif prog.row.status == 'Stopped' %}<p><b>Pick up where you left off.</b></p><p class="muted">Your work is saved{% if prog.row.dropped %} at Module {{ prog.row.dropped }}{% endif %}. You still have time inside the completion window, and your advisor has been told you may want help restarting.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{% if prog.row.dropped %}/m/{{ prog.row.dropped }}{% endif %}{{ as_q }}">Resume</a>
       {% else %}<p class="muted">You are on track. Keep going with the next Module.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>{% endif %}
     </div>
     <div class="lx-card">
