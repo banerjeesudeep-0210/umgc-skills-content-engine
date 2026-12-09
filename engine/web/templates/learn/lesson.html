@@ -9,7 +9,7 @@
 {% set sc = screens[screen] if screen < screens|length else None %}
 <nav class="lx-ol" aria-label="Week outline">
   <a class="lx-back" href="/p/{{ p.id }}/learn{{ as_q }}">{{ ic('back') }}Course home</a>
-  {% if at %}<span class="lx-cap">Week {{ at.week.n }} | {{ at.week.name }}</span>
+  {% if at %}<span class="lx-cap">Course {{ at.week.n }} | {{ at.week.name }}</span>
   <ul>
   {% for m in at.week.mods %}
     <li class="{{ m.status }} {{ 'here' if m.module_id == module_id }}">

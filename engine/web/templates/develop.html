@@ -32,10 +32,10 @@
 {% if not weeks %}<div class="card tint">The weekly map appears once the Module outline exists.</div>
 {% else %}
 <p class="lead">Everything a learner does each week, put together by Magic: online Modules, offline reading, practice and assessments, timed against {{ spec.program.weekly_hours }} learner hours a week, with the build state and authors of every piece.</p>
-<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Week</th><th class="num">Online</th><th class="num">Offline reading</th><th class="num">Practice</th><th class="num">Assessment</th><th class="num">Total</th><th class="num">Plan</th><th>Fit</th><th>Built</th></tr></thead><tbody>
-{% for w in weeks %}<tr><td><a href="#week{{ w.week }}">Week {{ w.week }}</a> <span class="muted">{{ w.course }}</span></td><td class="num">{{ (w.online/60)|round(1) }} h</td><td class="num">{{ (w.reading_min/60)|round(1) }} h</td><td class="num">{{ (w.practice_min/60)|round(1) }} h</td><td class="num">{{ (w.assess_min/60)|round(1) }} h</td><td class="num"><b>{{ (w.total/60)|round(1) }} h</b></td><td class="num">{{ (w.target/60)|round(1) }} h</td><td><span class="pill {{ 'ok' if w.fit == 'on plan' else 'warn' }}">{{ w.fit }}</span></td><td>{{ w.built }}/{{ w.pieces }} validated</td></tr>{% endfor %}</tbody></table></div>
+<div class="tablewrap" style="max-height:none"><table><thead><tr><th>Course</th><th class="num">Online</th><th class="num">Offline reading</th><th class="num">Practice</th><th class="num">Assessment</th><th class="num">Total</th><th class="num">Plan</th><th>Fit</th><th>Built</th></tr></thead><tbody>
+{% for w in weeks %}<tr><td><a href="#week{{ w.week }}">Course {{ w.week }}</a> <span class="muted">{{ w.course }}</span></td><td class="num">{{ (w.online/60)|round(1) }} h</td><td class="num">{{ (w.reading_min/60)|round(1) }} h</td><td class="num">{{ (w.practice_min/60)|round(1) }} h</td><td class="num">{{ (w.assess_min/60)|round(1) }} h</td><td class="num"><b>{{ (w.total/60)|round(1) }} h</b></td><td class="num">{{ (w.target/60)|round(1) }} h</td><td><span class="pill {{ 'ok' if w.fit == 'on plan' else 'warn' }}">{{ w.fit }}</span></td><td>{{ w.built }}/{{ w.pieces }} validated</td></tr>{% endfor %}</tbody></table></div>
 {% for w in weeks %}
-<h2 id="week{{ w.week }}">Week {{ w.week }}: {{ w.course }}</h2>
+<h2 id="week{{ w.week }}">Course {{ w.week }}: {{ w.course }}</h2>
 <div class="grid2">
 <div>
   <h3>Online Modules</h3>

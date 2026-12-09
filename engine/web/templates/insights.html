@@ -12,10 +12,10 @@
   <div><div class="k">Likely content issues</div><div class="v">{{ an.summary.issues }}</div><div class="l"><a href="?tab=path">See them on the learning path</a></div></div>
 </div>
 <div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
-  <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Week by week: passed, failed, not attempted</h2>
+  <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Course by Course: passed, failed, not attempted</h2>
     <div class="legend"><span><i class="sw-pass"></i>Passed</span><span><i class="sw-fail"></i>Failed</span><span><i class="sw-none"></i>Not attempted</span><span><i style="border-top:2px dashed #1B1924;height:0;width:14px;border-radius:0"></i>{{ m.completion.target_150_pct }}% target</span></div></div>
     {{ chart_weeks }}
-    {% if an.spike_week %}<p class="muted">Week {{ an.spike_week }} has the most failures ({{ an.weeks[an.spike_week - 1].failed }}). <a href="?tab=course&course={{ an.weeks[an.spike_week - 1].course_id }}">Open the Week {{ an.spike_week }} drill-down</a>.</p>{% endif %}
+    {% if an.spike_week %}<p class="muted">Course {{ an.spike_week }} has the most failures ({{ an.weeks[an.spike_week - 1].failed }}). <a href="?tab=course&course={{ an.weeks[an.spike_week - 1].course_id }}">Open the Course {{ an.spike_week }} drill-down</a>.</p>{% endif %}
   </div>
   <div class="card"><h2 style="margin-top:0">Path to completion</h2>
     {% for f in an.funnel %}<div style="margin-bottom:9px"><div class="row" style="font-size:12px;margin-bottom:3px"><span style="flex:1">{{ f.label }}</span><b>{{ f.n }}</b> <span class="muted">{{ f.pct }}%</span></div><div class="bar"><span style="width:{{ f.pct }}%"></span></div></div>{% endfor %}
@@ -31,7 +31,7 @@
 {% if ms|length > 1 %}<h2>Completion within 150 percent, by release</h2><table style="width:auto"><tbody>{% for x in ms %}<tr><td>Release {{ x.release }}</td><td style="width:360px"><div class="bar"><span style="width:{{ x.completion.within_150_pct }}%"></span></div></td><td><b>{{ x.completion.within_150_pct }}%</b></td></tr>{% endfor %}</tbody></table>{% endif %}
 
 {% elif tab == 'course' %}
-<nav class="seg" aria-label="Course">{% for w in an.weeks %}<a href="?tab=course&course={{ w.course_id }}" {% if w.course_id == course_id %}aria-current="true"{% endif %}>Week {{ w.week }}</a>{% endfor %}</nav>
+<nav class="seg" aria-label="Course">{% for w in an.weeks %}<a href="?tab=course&course={{ w.course_id }}" {% if w.course_id == course_id %}aria-current="true"{% endif %}>Course {{ w.week }}</a>{% endfor %}</nav>
 {% if course %}
 <h2>{{ course.name }}</h2>
 <div class="split">

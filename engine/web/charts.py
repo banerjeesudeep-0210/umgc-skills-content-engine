@@ -28,7 +28,7 @@ def weekly(weeks: list[dict], learners: int, target_pct: float, highlight: int |
     base, H = 200, 236
     sc = 170 / learners
     low = min(weeks, key=lambda w: w["passed"])
-    label = f"Week by week results for {learners} learners. Lowest pass rate in week {low['week']}: {low['pass_pct']} percent passed, {low['failed']} failed, {low['not_attempted']} not attempted."
+    label = f"Course by Course results for {learners} learners. Lowest pass rate in Course {low['week']}: {low['pass_pct']} percent passed, {low['failed']} failed, {low['not_attempted']} not attempted."
     g = [f'<svg class="chart" style="max-width:{W}px" viewBox="0 0 {W} {H}" role="img" aria-label="{_e(label)}"><defs>{FAIL_PAT.replace("{id}", "wfail")}</defs>']
     for frac in (0, 0.25, 0.5, 0.75, 1):
         y = base - learners * frac * sc
@@ -52,7 +52,7 @@ def weekly(weeks: list[dict], learners: int, target_pct: float, highlight: int |
             f'<text x="{x + bw / 2}" y="{y3 - 6:.1f}" font-size="12.5" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">{round(w["pass_pct"])}%</text>'
         )
         g.append(
-            f'<text x="{x + bw / 2}" y="{base + 17}" font-size="12" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">Week {w["week"]}</text>'
+            f'<text x="{x + bw / 2}" y="{base + 17}" font-size="12" text-anchor="middle" font-weight="{600 if hl else 400}" fill="{TXT if hl else SUB}">Course {w["week"]}</text>'
         )
         if hl:
             g.append(f'<rect x="{x - 5}" y="{y3 - 20:.1f}" width="{bw + 10}" height="{base - y3 + 28:.1f}" fill="none" stroke="{INK}" stroke-width="2" rx="6"/>')
@@ -84,7 +84,7 @@ def path_map(nodes: list[dict], courses: list[dict], active: list[int], selected
             g.append(f'<circle cx="{cx(i):.0f}" cy="{y:.1f}" r="3" fill="{P}"/><text x="{cx(i):.0f}" y="{y - 8:.1f}" font-size="12" text-anchor="middle" fill="{TXT}">{v}</text>')
     g.append(f'<line x1="0" x2="{W}" y1="108" y2="108" stroke="#EFEDF3"/>')
     for i, c in enumerate(courses):
-        g.append(f'<text x="{cx(i):.0f}" y="130" font-size="12" font-weight="600" text-anchor="middle" fill="{TXT}">Week {i + 1}</text>')
+        g.append(f'<text x="{cx(i):.0f}" y="130" font-size="12" font-weight="600" text-anchor="middle" fill="{TXT}">Course {i + 1}</text>')
         for j, nd in enumerate(by.get(c["course_id"], [])):
             x, y = cx(i), 158 + j * 40
             h = nd["health"]
@@ -154,7 +154,7 @@ def knowledge_graph(graph: dict, note: str = "") -> Markup:
             if n["skill_id"] == graph.get("weakest"):
                 g.append(f'<rect x="{x - 4}" y="{y - 4}" width="{BW + 8}" height="{BH + 8}" rx="11" fill="none" stroke="{TXT}" stroke-width="2"/>')
             nm = n["name"] if len(n["name"]) < 22 else n["name"][:20] + "..."
-            ev = f"{n['correct']} of {n['total']}" if n["total"] else (f"Week {n['week']}" if n.get("week") else "Not taught yet")
+            ev = f"{n['correct']} of {n['total']}" if n["total"] else (f"Course {n['week']}" if n.get("week") else "Not taught yet")
             g.append(
                 f'<rect x="{x}" y="{y}" width="{BW}" height="{BH}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="{2 if n["state"] == "not yet" else 1.5}"{dash}/>'
                 f'<text x="{x + 11}" y="{y + 21}" font-size="12.5" font-weight="600" fill="{fg}">{_e(nm)}</text>'
@@ -186,7 +186,7 @@ def scores(mine: list, cohort: list | None, label: str, pass_mark: int = 70) -> 
             )
         if cohort and i < len(cohort) and cohort[i] is not None:
             g.append(f'<circle cx="{x + 46}" cy="{base - cohort[i] * 1.1}" r="4" fill="#fff" stroke="{TXT}" stroke-width="1.5"/>')
-        g.append(f'<text x="{x + 22}" y="158" font-size="11.5" text-anchor="middle" fill="{SUB}">Week {i + 1}</text>')
+        g.append(f'<text x="{x + 22}" y="158" font-size="11.5" text-anchor="middle" fill="{SUB}">Course {i + 1}</text>')
     g.append("</svg>")
     return Markup("".join(g))  # noqa: S704 every text value above passes through _e()
 

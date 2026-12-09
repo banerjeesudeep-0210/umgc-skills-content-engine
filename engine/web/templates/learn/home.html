@@ -8,7 +8,7 @@
 <section class="lx-hero" aria-labelledby="welcome">
   <div class="lx-hero-text">
     <h1 id="welcome">Welcome back{% if learner %}, {{ learner }}{% endif %}</h1>
-    <p>{% if cur_week %}You are in week {{ cur_week.n }} of {{ weeks|length }}. {% endif %}Plan about {{ spec.program.weekly_hours }} hours a week; your progress saves as you go.</p>
+    <p>{% if cur_week %}You are in Course {{ cur_week.n }} of {{ weeks|length }}. {% endif %}Plan about {{ spec.program.weekly_hours }} hours a week; your progress saves as you go.</p>
     <dl class="lx-stats">
       <div><dt>Modules done</dt><dd>{{ n_done }} of {{ n_modules }}</dd></div>
       <div><dt>Knowledge check average</dt><dd>{{ row.avg_score if row and row.avg_score is not none else 'n/a' }}{{ '%' if row and row.avg_score is not none }}</dd></div>
@@ -18,7 +18,7 @@
   {% if cur_mod %}
   <div class="lx-continue">
     <span class="lx-cap">{{ 'Continue where you left off' if n_done else 'Start here' }}</span>
-    <div class="lx-cont-row"><span class="lx-tile">{{ ic('play') }}</span><div><span class="lx-cap lx-purple">Module {{ cur_mod.module_id }}</span><b>{{ cur_mod.title.split(': ', 1)[-1] }}</b><small>{{ cur_mod.minutes or '' }}{{ ' minutes' if cur_mod.minutes }}{% if cur_week %} | Week {{ cur_week.n }}{% endif %}</small></div></div>
+    <div class="lx-cont-row"><span class="lx-tile">{{ ic('play') }}</span><div><span class="lx-cap lx-purple">Module {{ cur_mod.module_id }}</span><b>{{ cur_mod.title.split(': ', 1)[-1] }}</b><small>{{ cur_mod.minutes or '' }}{{ ' minutes' if cur_mod.minutes }}{% if cur_week %} | Course {{ cur_week.n }}{% endif %}</small></div></div>
     <span class="lx-bar lg"><i style="width:{{ (100 * cur_week.done / (cur_week.mods|length or 1))|round|int if cur_week else 0 }}%"></i></span>
     {% if cur_mod.status in ('cur','done','todo') and cur_mod.module_id in released %}<a class="btn lx-go" href="/p/{{ p.id }}/learn/m/{{ cur_mod.module_id }}{{ as_q }}">{{ 'Resume lesson' if n_done else 'Start the course' }}</a>{% else %}<span class="muted">This Module is not released yet.</span>{% endif %}
   </div>
@@ -33,7 +33,7 @@
       <details class="lx-week {{ w.status }}" {% if w.status == 'cur' %}open{% endif %}>
         <summary>
           <span class="lx-node">{% if w.status == 'done' %}{{ ic('check') }}{% else %}{{ w.n }}{% endif %}</span>
-          <span class="lx-wk"><b>{{ w.name }}</b><small>Week {{ w.n }} | {{ w.mods|length }} Modules{% if w.hours %} | {{ w.hours }} hours{% endif %}</small></span>
+          <span class="lx-wk"><b>{{ w.name }}</b><small>Course {{ w.n }} | {{ w.mods|length }} Modules{% if w.hours %} | {{ w.hours }} hours{% endif %}</small></span>
           {% if w.status == 'cur' %}<span class="lx-wprog"><span class="lx-bar"><i style="width:{{ (100 * w.done / (w.mods|length or 1))|round|int }}%"></i></span>{{ w.done }} of {{ w.mods|length }}</span>
           {% elif w.status == 'done' %}<span class="pill soft">Done</span>
           {% else %}<span class="muted">Upcoming</span>{% endif %}
@@ -75,7 +75,7 @@
     {% if up_next %}
     <div class="lx-card">
       <h3>Up next</h3>
-      {% for m in up_next %}<div class="lx-next"><span class="lx-node sm">{{ m.week }}</span><div><span class="t">{{ m.module_id }} {{ m.title.split(': ', 1)[-1] }}</span><small>Week {{ m.week }}{% if m.minutes %} | {{ m.minutes }} min{% endif %}</small></div></div>{% endfor %}
+      {% for m in up_next %}<div class="lx-next"><span class="lx-node sm">{{ m.week }}</span><div><span class="t">{{ m.module_id }} {{ m.title.split(': ', 1)[-1] }}</span><small>Course {{ m.week }}{% if m.minutes %} | {{ m.minutes }} min{% endif %}</small></div></div>{% endfor %}
     </div>
     {% endif %}
   </aside>

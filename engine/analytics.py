@@ -121,7 +121,10 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
     funnel = [
         ("Enrolled", n),
         ("Started Course 1", sum(1 for d in L.values() if first in d["launched"])),
-        (f"Finished {mid['course_id'] if mid else 'midpoint'}", sum(1 for d in L.values() if mid and {m["module_id"] for m in mid["modules"]} <= d["completed"])),
+        (
+            f"Finished Course {courses.index(mid) + 1}" if mid else "Finished the midpoint",
+            sum(1 for d in L.values() if mid and {m["module_id"] for m in mid["modules"]} <= d["completed"]),
+        ),
         ("Finished every Module", sum(1 for d in L.values() if len(d["completed"]) >= n_mods)),
         ("Passed the summative (80 percent)", sum(1 for d in L.values() if (d["summative"] or 0) >= 0.8)),
         ("Completed (capstone submitted)", sum(1 for d in L.values() if d["program_min"] is not None)),
