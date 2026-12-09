@@ -57,7 +57,7 @@ def perf_to_html(c: dict) -> str:
     out = [f"<h3>Task</h3><p>{esc(c.get('prompt'))}</p>"]
     if c.get("objectives_text"):
         out.append(f"<p>{esc(c['objectives_text'])}</p>")
-    out.append("<h3>Steps</h3><ol>" + "".join(f"<li><p>{esc(s)}</p></li>" for s in c.get("steps", []) or []) + "</ol>")
+    out.append("<h3>Steps</h3><ol>" + "".join(f"<li><p>{esc(s.get('text') or s.get('step_text') or '') if isinstance(s, dict) else esc(s)}</p></li>" for s in c.get("steps", []) or []) + "</ol>")
     out.append("<h3>Rubric</h3><ul>" + "".join(f"<li><p>{esc(r.get('criterion'))} | {esc(' | '.join(_level_text(x) for x in (r.get('levels') or [])))}</p></li>" for r in c.get("rubric", []) or []) + "</ul>")
     if c.get("auto_grade"):
         out.append(f"<h3>Grading</h3><p>{esc(c['auto_grade'])}</p>")
