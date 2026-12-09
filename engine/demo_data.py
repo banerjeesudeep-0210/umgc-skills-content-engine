@@ -240,15 +240,16 @@ def _release(pid: int) -> str:
         return s.get(Program, pid).release_version or ""
 
 
-def _run_to_release(pid: int, want_change: str = "", rounds: int = 120) -> str:
+def _run_to_release(pid: int, want_change: str = "", rounds: int = 600) -> str:
     for i in range(rounds):
-        _drain({pid}, 300)
+        ran = _drain({pid}, 300)
         rel = _release(pid)
         if rel and rel != want_change:
             return rel
         if i == 2:
             _team(pid)
-        decide_pending(pid)
+        if not decide_pending(pid) and not ran:
+            time.sleep(10)  # hosted workers are drafting; check again shortly
         if i % 10 == 9:
             with session() as s:
                 p = s.get(Program, pid)
@@ -283,7 +284,7 @@ def _maintenance(pid: int) -> None:
         else:
             decide_ticket(pid, t["ticket_id"], "approve", who("lxa"), "Magic", "routine", "Approved for release 1.1.")
     before = _release(pid)
-    rel = _run_to_release(pid, want_change=before, rounds=60)
+    rel = _run_to_release(pid, want_change=before, rounds=300)
     print(f"  maintenance release {rel or 'pending'} (was {before})", flush=True)
 
 
