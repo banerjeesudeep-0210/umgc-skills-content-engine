@@ -259,28 +259,32 @@ def comments(pid: int) -> None:
 
 
 def sources(pid: int) -> None:
-    titles = {
-        "SRC-EXAM": "CompTIA Security+ SY0-801 exam objectives: five domains and weightings (General Security Concepts 16, Threats, Vulnerabilities and Attacks 24, Security Architecture 19, Security Operations 27, Security Program Management and Oversight 14), with the Program's skill statements by domain",
-        "SRC-OUTCOMES": "Program learning outcomes for the Cybersecurity Operations Foundations certificate",
-    }
+    """Retitle the source pack wherever its title was copied: the brief, the source records and the outline reading."""
+    exam = ("CompTIA Security+ SY0-801 exam objectives (launched November 17, 2026): five domains and weightings, "
+            "with the Program's skill statements by domain")
+    outc = "Program learning outcomes for the Cybersecurity Operations Foundations certificate"
+    pats = [(re.compile(r"Source pack: CompTIA Security\+ SY0-801 skill statements by domain \([^)]*\)"), exam),
+            (re.compile(r"Source pack: sample course learning outcomes \([^)]*\)"), outc)]
+
+    def fix(text):
+        for rx, t in pats:
+            text = rx.sub(t, text)
+        return text
+
+    n = 0
     with locked(pid) as s:
-        n = 0
-        for r in list_records(s, pid, "source"):
-            sid = r.data.get("source_id")
-            if sid in titles:
-                d = dict(r.data)
-                d["title"] = titles[sid]
-                r.data = d
+        p = s.get(Program, pid)
+        raw = json.dumps(p.brief or {})
+        if fix(raw) != raw:
+            p.brief = json.loads(fix(raw))
+            n += 1
+        for rec in s.execute(select(Record).where(Record.program_id == pid)).scalars():
+            raw = json.dumps(rec.data)
+            new = fix(raw)
+            if new != raw:
+                rec.data = json.loads(new)
                 n += 1
-        sp = get_record(s, pid, "spec")
-        if sp:
-            raw = json.dumps(sp.data)
-            raw2 = re.sub(r"Source pack: CompTIA Security\+ SY0-801 skill statements by domain \([^)]*\)", titles["SRC-EXAM"].replace("\\", "\\\\"), raw)
-            raw2 = re.sub(r"Source pack: sample course learning outcomes \([^)]*\)", titles["SRC-OUTCOMES"], raw2)
-            if raw2 != raw:
-                sp.data = json.loads(raw2)
-                n += 1
-    print(f"sources: {n} titled")
+    print(f"sources: {n} records retitled")
 
 
 def rooms(pid: int) -> None:
