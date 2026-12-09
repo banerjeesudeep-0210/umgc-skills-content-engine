@@ -90,7 +90,11 @@ def complete(prompt_id: str, system: str, user: str, program_id=None, max_tokens
     sys = system + "\n\n" + GROUNDING_RULE
     if want_json:
         sys += "\nReturn only valid JSON, no prose before or after."
-    msg = cl.messages.create(model=config.ANTHROPIC_MODEL, max_tokens=max_tokens, temperature=0, system=sys, messages=[{"role": "user", "content": user}])
+    args = {"model": config.ANTHROPIC_MODEL, "max_tokens": max_tokens, "system": sys, "messages": [{"role": "user", "content": user}]}
+    try:
+        msg = cl.messages.create(temperature=0, **args)
+    except TypeError:  # SDK or model without a temperature setting: the answer cache still keeps output stable
+        msg = cl.messages.create(**args)
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     log_api(program_id, "claude", "live", "POST", "/v1/messages", f"{prompt_id} v{PROMPTS.get(prompt_id, '1.0')}", 200, int((time.time() - t0) * 1000))
     text = text.replace("\u2014", " - ")
