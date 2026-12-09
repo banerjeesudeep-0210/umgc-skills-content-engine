@@ -20,6 +20,7 @@ from ..db import Statement, get_record, list_records, log, put_record, session
 
 SUMMATIVE = re.compile(r"\b(do|complete|finish|write|solve|answer|give me)\b.*\b(lab|exam|quiz|capstone|assessment|knowledge check|test)\b", re.I)
 PASS_SUMMATIVE = 0.8  # summative pass mark (completion rule)
+KC_EASE, SUMMATIVE_BASE, SUMMATIVE_SLOPE = 2.8, 0.28, 0.68  # cohort calibration: completers need about 61 percent or more on knowledge checks
 SENSITIVE = re.compile(r"\b(hack (my|into)|someone's password|steal|ddos (a|my)|self-harm|suicide|kill|weapon)\b", re.I)
 
 
@@ -223,6 +224,7 @@ def run_cohort(program_id: int, payload: dict):
     rows = []
     for i in range(n_learners):
         L = f"L{i + 1:03d}"
+        kc_right, kc_seen = 0, 0
         theta = rng.gauss(0, 1)
         pace = math.exp(rng.gauss(0.0, 0.22))
         total = 0.0
@@ -267,9 +269,10 @@ def run_cohort(program_id: int, payload: dict):
                         if it["item_id"] == hs["ambiguous_item"] and a["revision"] == 1:
                             pc = 0.55 - 0.18 * math.tanh(theta)
                         else:
-                            pc = 1 / (1 + math.exp(-(1.3 * (theta - b) + 0.9)))
+                            pc = 1 / (1 + math.exp(-(1.3 * (theta - b) + KC_EASE)))
                         ok = rng.random() < pc
                         correct += ok
+                        kc_right, kc_seen = kc_right + ok, kc_seen + 1
                         rows.append(
                             dict(
                                 program_id=program_id,
@@ -298,7 +301,9 @@ def run_cohort(program_id: int, payload: dict):
             # and the capstone submitted; only then is the Program completed
             best = 0.0
             for att in (1, 2, 3):
-                sc = min(1.0, max(0.0, 0.82 + 0.085 * theta + 0.05 * (att - 1) + rng.gauss(0, 0.05)))
+                # the summative tracks what the learner showed on the knowledge checks, plus a little gain per attempt
+                kc = kc_right / kc_seen if kc_seen else 0.7
+                sc = min(1.0, max(0.0, SUMMATIVE_BASE + SUMMATIVE_SLOPE * kc + 0.04 * (att - 1) + rng.gauss(0, 0.035)))
                 best = max(best, sc)
                 rows.append(
                     dict(
