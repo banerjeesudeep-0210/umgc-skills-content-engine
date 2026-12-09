@@ -71,7 +71,7 @@ def models():
                 "name": "Lightcast Open Skills, LOT, Job Postings Analytics",
                 "provider": "Lightcast",
                 "use": "Skill extraction with trace, skill resolution, occupation, demand",
-                "mode": "live" if config.LIGHTCAST_LIVE else "mock (MOCK- IDs)",
+                "mode": "live" if config.LIGHTCAST_LIVE else "awaiting license (connects at kickoff; stand-in IDs until then)",
                 "data": "Source text for extraction; skill and title names",
                 "retention": "Per client Lightcast license",
                 "approved_by": "Client (client or Magic license)",
