@@ -10,7 +10,7 @@
 <body class="lx">
 <a class="skip" href="#main">Skip to main content</a>
 <header class="lx-top">
-  <a class="lx-brand" href="/p/{{ p.id }}/learn{{ as_q }}"><span class="lx-mark" aria-hidden="true">M</span><span class="lx-prog"><b>{{ p.name }}</b><small>{% if cur_week %}Week {{ cur_week.n }} of {{ weeks|length }}{% endif %}</small></span></a>
+  <a class="lx-brand" href="/p/{{ p.id }}/learn{{ as_q }}"><span class="lx-mark" aria-hidden="true">M</span><span class="lx-prog"><b>{{ p.name }}</b><small>{% if cur_week %}Course {{ cur_week.n }} of {{ weeks|length }}{% endif %}</small></span></a>
   <div class="lx-pct" title="{{ row.progress if row else 0 }} percent complete"><span class="lx-bar"><i style="width:{{ row.progress if row else 0 }}%"></i></span><span>{{ row.progress if row else 0 }}% complete</span></div>
   <nav class="lx-nav" aria-label="Learner view">
     <a href="/p/{{ p.id }}/learn{{ as_q }}" {% if view in ('home','lesson') %}aria-current="page"{% endif %}>Course</a>

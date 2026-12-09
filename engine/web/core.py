@@ -22,6 +22,23 @@ HERE = Path(__file__).parent
 T = Jinja2Templates(directory=str(HERE / "templates"))
 
 
+def _short_title(t) -> str:
+    """'Lab clinic: finding orphaned access' -> 'Finding orphaned access'."""
+    s = str(t or "").split(": ", 1)[-1].strip()
+    return s[:1].upper() + s[1:]
+
+
+def _nocite(t) -> str:
+    """Source tags a model wrote inline ('[SRC-EXAM]') are shown as citation chips instead."""
+    import re
+
+    return re.sub(r"\s*\[(?:SRC|src)-[A-Za-z0-9-]+\]", "", str(t or "")).strip()
+
+
+T.env.filters["short_title"] = _short_title
+T.env.filters["nocite"] = _nocite
+
+
 def _asset_version() -> str:
     """Changes whenever a stylesheet or script in /static changes, so browsers never keep an old look after a deploy."""
     import hashlib

@@ -29,7 +29,7 @@
   <aside class="lx-side">
     <div class="lx-card">
       <h3>Next best step</h3>
-      {% if prog.teach %}<p><b>{{ prog.weakest_name }}</b> is holding back the skills after it.</p><p class="muted">Review Module {{ prog.teach.module_id }}: {{ prog.teach.title.split(': ', 1)[-1] }}{% if prog.teach.minutes %} | {{ prog.teach.minutes }} minutes{% endif %}</p>
+      {% if prog.teach %}<p><b>{{ prog.weakest_name }}</b> is holding back the skills after it.</p><p class="muted">Review Module {{ prog.teach.module_id }}: {{ prog.teach.title|short_title }}{% if prog.teach.minutes %} | {{ prog.teach.minutes }} minutes{% endif %}</p>
       <a class="btn lx-go" href="/p/{{ p.id }}/learn/m/{{ prog.teach.module_id }}{{ as_q }}">Review now</a>
       {% else %}<p class="muted">You are on track. Keep going with the next Module.</p><a class="btn lx-go" href="/p/{{ p.id }}/learn{{ as_q }}">Back to the course</a>{% endif %}
     </div>

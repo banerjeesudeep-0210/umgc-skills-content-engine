@@ -15,7 +15,7 @@
     <li class="{{ m.status }} {{ 'here' if m.module_id == module_id }}">
       {% if m.status in ('done','cur','todo') %}<a href="/p/{{ p.id }}/learn/m/{{ m.module_id }}{{ as_q }}" {% if m.module_id == module_id %}aria-current="page"{% endif %}>{% else %}<span class="lx-off">{% endif %}
       {% if m.status == 'done' %}{{ ic('check','ok') }}{% elif m.module_id == module_id or m.status == 'cur' %}{{ ic('play','ok') }}{% elif m.status == 'locked' %}{{ ic('lock') }}{% else %}{{ ic('circle') }}{% endif %}
-      <span>{{ m.module_id }}  {{ m.title.split(': ', 1)[-1] }}</span>
+      <span>{{ m.module_id }}  {{ m.title|short_title }}</span>
       {% if m.status in ('done','cur','todo') %}</a>{% else %}</span>{% endif %}
       {% if m.module_id == module_id and screens %}
       <ol class="lx-screens">{% for x in screens %}<li><a href="?screen={{ loop.index0 }}{{ '&as=' ~ learner if learner }}" {% if loop.index0 == screen %}aria-current="step"{% endif %} class="{{ 'seen' if loop.index0 < screen }}">{{ x.heading }}</a></li>{% endfor %}<li><a href="?screen={{ screens|length }}{{ '&as=' ~ learner if learner }}" {% if screen >= screens|length %}aria-current="step"{% endif %}>Practice and summary</a></li></ol>
@@ -34,8 +34,8 @@
     <span class="lx-cap lx-purple">Module {{ module_id }} | Screen {{ [screen + 1, total]|min }} of {{ total }}</span>
     {% if sc %}
       <h1 id="lh">{{ sc.heading }}</h1>
-      {% if screen == 0 %}<p class="lx-kicker">{{ at.mod.title.split(': ', 1)[-1] if at else '' }}</p>{% endif %}
-      {% for b in sc.blocks %}<p>{{ b.text }}{% for c in b.citations %} <span class="cite" title="Source">{{ c }}</span>{% endfor %}</p>{% endfor %}
+      {% if screen == 0 %}<p class="lx-kicker">{{ at.mod.title|short_title if at else '' }}</p>{% endif %}
+      {% for b in sc.blocks %}<p>{{ b.text|nocite }}{% for c in b.citations %} <span class="cite" title="Source">{{ c }}</span>{% endfor %}</p>{% endfor %}
       {% if sc.media %}<figure class="lx-fig"><span class="lx-fig-ic">{{ ic('vid' if sc.media.type in ('video','animation') else 'img') }}</span><figcaption><b>{{ sc.media.type|capitalize }}</b>{{ sc.media.alt }}</figcaption></figure>{% endif %}
     {% else %}
       <h1 id="lh">Practice and summary</h1>
