@@ -31,7 +31,7 @@ def _wb_preview(pid: int, sheet: str | None, limit: int = 14):
 
 
 @router.get("/p/{pid}/trace", response_class=HTMLResponse)
-def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None, sheet: str | None = None):
+def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None, sheet: str | None = None, full: int = 0):
     tab = tab_of(request, "trace")
     with session() as s:
         sm = get_record(s, pid, "skills_map")
@@ -39,7 +39,9 @@ def trace(request: Request, pid: int, skill: str | None = None, assessment: str 
         assets = {r.key: r.data for r in list_records(s, pid, "asset")}
         rels = sorted([r.key for r in list_records(s, pid, "release")], key=lambda k: [int(x) for x in k.split(".")])
     attd = docsgen.build(pid, "attd") if tab == "attd" else None
-    wbp = _wb_preview(pid, sheet) if tab == "workbook" else None
+    wbp = _wb_preview(pid, sheet, 400 if full else 14) if tab == "workbook" else None
+    if wbp:
+        wbp["full"] = bool(full)
     if not (sm and bp):
         return ppage(request, pid, "trace", "trace.html", tab=tab, ready=False, attd=attd, rels=rels, wbp=wbp)
     sm, bp = sm.data, bp.data
