@@ -80,7 +80,7 @@
 <p class="lead">The Program team. Subject matter experts are provided by Magic; their credentials go into the credit evaluation packet. Link a person to their account so assignments and mentions reach them.</p>
 {% set named = team.members|selectattr('name')|list %}
 <div class="tablewrap" style="max-height:none"><table><thead><tr><th>Name</th><th>Role</th><th>Expertise</th><th>Degree and industry credentials</th><th>Courses</th><th>Location</th></tr></thead><tbody>
-{% for m in named %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.role }}</td><td>{{ m.expertise }}</td><td>{{ m.credentials or '' }}{% if m.years %}; {{ m.years }} years{% endif %}</td><td class="muted">{{ (m.courses or [])|length }} of {{ courses_n or (m.courses or [])|length }}</td><td class="muted">{{ m.location or '' }}</td></tr>{% else %}<tr><td colspan="6" class="muted">No one named yet.</td></tr>{% endfor %}</tbody></table></div>
+{% for m in named %}<tr><td><b>{{ m.name }}</b></td><td>{{ m.role }}</td><td>{{ m.expertise }}</td><td>{{ m.credentials or '' }}{% if m.years %}; {{ m.years }} years{% endif %}</td><td class="muted">{{ (m.courses or [])|map('replace', 'CRS', 'Course ')|join(', ') }}</td><td class="muted">{{ m.location or '' }}</td></tr>{% else %}<tr><td colspan="6" class="muted">No one named yet.</td></tr>{% endfor %}</tbody></table></div>
 {% if can('team.edit') or can('program.edit') %}<details class="mt"><summary>Edit the team</summary>
 <form method="post" action="/p/{{ p.id }}/setup/team">
 <div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Account</th><th>Expertise</th><th>Degree and industry credentials</th><th>Years of practice</th><th>Courses</th><th>Location</th><th>Remove</th></tr></thead><tbody>

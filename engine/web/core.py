@@ -338,9 +338,19 @@ def pctx(request, pid, section, tab=None, **kw):
             tickets_open=sum(1 for t in list_records(s, pid, "ticket") if t.data["status"] == "proposed"),
             nxt=next_step(s, p, role(request)),
             stage_idx=[k for k, _ in STAGES].index(p.stage) if p.stage in dict(STAGES) else 0,
+            program_hours=_program_hours(s, pid),
         )
     d.update(kw)
     return d
+
+
+def _program_hours(s, pid):
+    try:
+        from ..spec import get_spec, total_hours
+
+        return total_hours(get_spec(s, pid))
+    except Exception:
+        return None
 
 
 def _method_view(s, pid, section, tab, profile, request):

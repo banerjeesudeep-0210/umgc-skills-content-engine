@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>New Program</h1>
-<p class="lead">Enter what the Statement of Work specifies. Duration and weekly hours size the Blueprint: by default one Course per week. Everything here can be changed later in Setup.</p>
+<p class="lead">Enter what the Statement of Work specifies. Duration and weekly hours size the Blueprint: by default one Course every two weeks. Everything here can be changed later in Setup.</p>
 <form method="post" action="/programs/new">
 <fieldset><legend>What are you building?</legend>
   <div class="row" style="gap:18px">{% for k, l in [('workforce','Workforce program (noncredit): starts from occupation demand and Lightcast skills'), ('credit_course','Credit-bearing course: starts from faculty outcomes'), ('credit_program','Credit-bearing program: starts from program and course outcomes')] %}
@@ -67,6 +67,6 @@ document.querySelector('#occbox legend').textContent=c?'Occupation and credentia
 pt();
 const dw=document.getElementById('dw'),wh=document.getElementById('wh'),cs=document.getElementById('cs'),h=document.getElementById('hours');let touched=false;
 cs.addEventListener('input',()=>touched=true);
-function upd(){h.textContent='Total: '+(Number(dw.value||0)*Number(wh.value||0))+' learner hours over '+dw.value+' weeks.';if(!touched)cs.value=dw.value}
+function upd(){h.textContent='Total: '+(Number(dw.value||0)*Number(wh.value||0))+' learner hours over '+dw.value+' weeks.';if(!touched)cs.value=Math.max(1,Math.round(Number(dw.value||0)/2))}
 dw.addEventListener('input',upd);wh.addEventListener('input',upd);upd();
 </script>{% endblock %}

@@ -124,7 +124,7 @@ def candidates(s, pid: int, profile: dict) -> list:
     want = not is_noncredit(profile)
     out = []
     for p in s.execute(select(Prog).order_by(Prog.id)).scalars():
-        if p.id == pid:
+        if p.id == pid or (p.brief or {}).get("archived"):
             continue
         prof = methodology.definition(s, p)
         if is_noncredit(prof) == want:

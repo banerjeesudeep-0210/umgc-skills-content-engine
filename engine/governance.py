@@ -123,6 +123,8 @@ def eval_sets(s=None):
     ]
     with session() as s:
         for p in s.execute(select(Program)).scalars():
+            if (p.brief or {}).get("archived"):
+                continue
             bp, sm = get_record(s, p.id, "blueprint"), get_record(s, p.id, "skills_map")
             if bp and sm:
                 rows.append(

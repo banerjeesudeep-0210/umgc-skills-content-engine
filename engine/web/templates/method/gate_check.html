@@ -1,6 +1,7 @@
 {% from "method/_m.html" import st %}
 {% set g = mv.g %}
 <p class="lead">{{ g.gate }}: the release checklist from the {{ profile.name }} profile, each criterion linked to its evidence. The checklist is recorded with every release; a named person signs it off.</p>
+{% set hrs = program_hours or 0 %}{% if 'Pell' in g.gate and hrs and hrs < 150 %}<div class="card tint"><b>This Program is not sized for Workforce Pell.</b> It runs {{ hrs|round(1) }} clock hours; Workforce Pell needs 150 to 599. The check still runs on every noncredit release, so a Program meant for Pell is designed to the criteria from the start and its gaps show here before launch.</div>{% endif %}
 <div class="stats"><div><div class="v">{{ g.passed }} of {{ g.total }}</div><div class="l">release criteria met</div></div>
 <div><div class="v">{{ g.checks|selectattr('ok')|list|length }} of {{ g.checks|length }}</div><div class="l">design checks pass</div></div>
 {% if mv.rubric %}<div><div class="v">{{ mv.rubric.total }} of {{ mv.rubric.points }}</div><div class="l">readiness rubric ({{ mv.rubric.pct }} percent)</div></div>{% endif %}
