@@ -384,6 +384,11 @@ def owners(pid: int) -> None:
                         gv["by"] = lab
                         changed = True
                         n += 1
+            for e in d.get("gate_log") or []:
+                lab = f"{GATE_OWNER.get(str(e.get('gate')), '')} (sample)"
+                if lab != " (sample)" and "(sample)" in str(e.get("by", "")) and e.get("by") != lab:
+                    e["by"] = lab
+                    changed = True
             if changed:
                 r.data = json.loads(json.dumps(d))
         s.commit()
