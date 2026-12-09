@@ -9,7 +9,7 @@
   <div><div class="k">Completed within 100% of time</div><div class="v">{{ m.completion.within_100_pct }}%</div><div class="l">{{ m.completion.expected_hours }} expected hours</div></div>
   <div class="strong"><div class="k">Completed within 150% of time</div><div class="v">{{ m.completion.within_150_pct }}%</div><div class="l">Target {{ m.completion.target_150_pct }}% | {{ 'met' if m.completion.within_150_pct >= m.completion.target_150_pct else 'not met' }}</div></div>
   <div><div class="k">Completed at any pace</div><div class="v">{{ m.completion.completed_pct }}%</div><div class="l">of {{ an.learners }} learners</div></div>
-  <div><div class="k">Content signals</div><div class="v">{{ an.flagged|length }}</div><div class="l">{{ an.summary.issues }} likely issues, the rest to watch. <a href="?tab=path">Learning path</a></div></div>
+  <div><div class="k">Content signals</div><div class="v">{{ an.flagged|length }}</div><div class="l">{% set _ln = an.flagged|selectattr('health','equalto','learner')|list|length %}{{ an.summary.issues }} likely content issues{% if _ln %}, {{ _ln }} learner-driven{% endif %}{% if an.flagged|length - an.summary.issues - _ln > 0 %}, {{ an.flagged|length - an.summary.issues - _ln }} to watch{% endif %}. <a href="?tab=path">Learning path</a></div></div>
 </div>
 <div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
   <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Course by Course: passed, failed, not attempted</h2>
@@ -54,7 +54,7 @@
 </div>
 <aside class="card">
   <h3 class="aside-h">Skill mastery in this Course</h3>
-  {% for k in course.mastery %}<div class="evid"><span>{{ k.skill_id }} {{ k.name }}</span><span>{{ k.mastered_pct if k.mastered_pct is not none else 'n/a' }}{{ '%' if k.mastered_pct is not none }} mastered</span></div>{% endfor %}
+  {% for k in course.mastery %}<div class="evid"><span>{{ k.skill_id }} {{ k.name }}</span><span style="text-align:right">{% if k.mastered_pct is not none %}{{ k.mastered_pct }}% mastered{% else %}<span class="muted">{% if k.thin %}fewer than 3 quiz items; rubric evidence{% else %}no quiz items; rubric evidence{% endif %}</span>{% endif %}</span></div>{% endfor %}
   <p class="muted mt">Mastered means 80 percent or more correct on at least 3 questions tagged to the skill.</p>
   {% set fl = course.modules|selectattr('health','equalto','issue')|list %}
   {% if fl %}<h3 class="aside-h mt">Why {{ fl[0].id }} looks like content</h3>{% for sgn in fl[0].signals %}<div class="evid"><span style="color:inherit">{{ sgn }}</span></div>{% endfor %}

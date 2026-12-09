@@ -244,8 +244,9 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
         mastery = []
         for sk in cs:
             states = Counter(_skill_state(*L[k]["items"][sk]) for k in learners if L[k]["items"][sk][1])
-            tot = sum(states.values())
-            mastery.append({"skill_id": sk, "name": skills.get(sk, {}).get("name", sk), "mastered_pct": round(100 * states["mastered"] / tot, 1) if tot else None, "evidence": tot})
+            tot = sum(v for s_, v in states.items() if s_ != "too little evidence")
+            thin = states.get("too little evidence", 0)
+            mastery.append({"skill_id": sk, "name": skills.get(sk, {}).get("name", sk), "mastered_pct": round(100 * states["mastered"] / tot, 1) if tot else None, "evidence": tot, "thin": thin})
         lost = sum(1 for d in L.values() if d["dropped"] in {m["module_id"] for m in c["modules"]})
         w = next(x for x in weeks if x["course_id"] == cid)
         by_course[cid] = {
