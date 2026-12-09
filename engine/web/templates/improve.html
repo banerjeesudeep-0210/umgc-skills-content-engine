@@ -32,9 +32,9 @@
 <h3>Data-informed thresholds</h3><div class="kv">{% for k, v in config.THRESHOLDS.items() %}<div>{{ k.replace('_',' ') }}</div><div>{{ v }}</div>{% endfor %}</div>
 
 {% elif tab == 'refresh' %}
-<p class="lead">Every quarter the skills worker re-verifies each Lightcast skill ID, stamps the taxonomy version, re-pulls demand and raises tickets for shifts over 25 percent. It runs on the Render cron; you can run it now.</p>
+<p class="lead">Every quarter the skills worker re-verifies each Lightcast skill ID, stamps the taxonomy version, re-pulls demand and raises tickets for shifts over 25 percent. It runs on a quarterly schedule; you can run it now.</p>
 {% if can('refresh.run') %}<form method="post" action="/p/{{ p.id }}/refresh"><button>Run the Lightcast refresh now</button></form>{% endif %}
-{% if refresh %}<h2>Last refresh</h2><div class="kv">{% for k, v in refresh.items() %}{% if v is not mapping and (v is string or v is number) %}<div>{{ k.replace('_',' ') }}</div><div>{{ v }}</div>{% endif %}{% endfor %}</div>{% else %}<p class="muted">No refresh has run yet.</p>{% endif %}
+{% if refresh %}<h2>Last refresh</h2><div class="kv">{% for k, v in refresh.items() %}{% if v is not mapping and (v is string or v is number) %}<div>{{ k.replace('_',' ') }}</div><div>{{ v }}</div>{% endif %}{% endfor %}</div>{% else %}<p class="muted">The first quarterly refresh runs after release; run it now to verify skill IDs today.</p>{% endif %}
 <h2>Refresh jobs</h2><table><thead><tr><th>Job</th><th>Status</th><th>Queued</th><th>Finished</th></tr></thead><tbody>{% for j in refresh_jobs %}<tr><td>{{ j.dedupe_key }}</td><td>{{ j.status }}</td><td>{{ j.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ j.finished_at.strftime('%Y-%m-%d %H:%M') if j.finished_at else '' }}</td></tr>{% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}</tbody></table>
 
 {% elif tab == 'recurring' %}

@@ -287,10 +287,10 @@ NEVER = [
 
 SUBPROCESSORS = [
     {
-        "name": "Render (render.com)",
+        "name": "Cloud hosting (AWS, US region, for the client deployment)",
         "role": "Hosting for the studio: web service, workers, Postgres",
         "data": "Program records, drafts, audit log, user accounts (no learner PII in this engine)",
-        "region": "US (Oregon)",
+        "region": "US",
     },
     {"name": "Anthropic", "role": "Claude API for drafting and the tutor", "data": "Source excerpts, draft text, learner questions without identity", "region": "US"},
     {"name": "Lightcast", "role": "Skills, occupation and demand data (client or Magic license)", "data": "Source text for extraction; skill names", "region": "US"},

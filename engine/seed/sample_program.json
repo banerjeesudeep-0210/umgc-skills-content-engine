@@ -682,15 +682,15 @@
      "S2.5"
     ],
     "module_ids": [
-     "2.1",
-     "2.2",
-     "2.3",
-     "2.4",
-     "6.2"
+     "1.7",
+     "1.8",
+     "1.9",
+     "1.10",
+     "3.8"
     ]
    },
    {
-    "objective_id": "2.1",
+    "objective_id": "1.7",
     "level": "module objective",
     "statement": "Compare threat actors by motive, resources and capability for a given scenario",
     "bloom_level": "Analyze",
@@ -699,11 +699,11 @@
      "S2.1"
     ],
     "module_ids": [
-     "2.1"
+     "1.7"
     ]
    },
    {
-    "objective_id": "2.2",
+    "objective_id": "1.8",
     "level": "module objective",
     "statement": "Identify malware, password, application and network attacks from their indicators",
     "bloom_level": "Analyze",
@@ -712,11 +712,11 @@
      "S2.2"
     ],
     "module_ids": [
-     "2.2"
+     "1.8"
     ]
    },
    {
-    "objective_id": "2.3",
+    "objective_id": "1.9",
     "level": "module objective",
     "statement": "Analyze email headers and SPF, DKIM and DMARC results to decide whether a message is phishing, and map the behavior to an ATT&CK technique with evidence",
     "bloom_level": "Analyze",
@@ -726,12 +726,12 @@
      "S2.4"
     ],
     "module_ids": [
-     "2.4",
-     "2.5"
+     "1.10",
+     "1.11"
     ]
    },
    {
-    "objective_id": "2.4",
+    "objective_id": "1.10",
     "level": "module objective",
     "statement": "Explain AI-enabled attacks and attacks on AI assistants, and name the controls that counter them",
     "bloom_level": "Understand",
@@ -740,7 +740,7 @@
      "S2.5"
     ],
     "module_ids": [
-     "2.3"
+     "1.9"
     ]
    },
    {
@@ -757,16 +757,16 @@
      "S3.5"
     ],
     "module_ids": [
-     "3.1",
-     "3.2",
-     "3.3",
-     "3.4",
-     "3.5",
-     "3.6"
+     "2.1",
+     "2.2",
+     "2.3",
+     "2.4",
+     "2.5",
+     "2.6"
     ]
    },
    {
-    "objective_id": "3.1",
+    "objective_id": "2.1",
     "level": "module objective",
     "statement": "Select and justify an MFA method against NIST SP 800-63B-4 and apply account lifecycle controls to prevent orphaned access",
     "bloom_level": "Evaluate",
@@ -776,12 +776,12 @@
      "S3.3"
     ],
     "module_ids": [
-     "3.1",
-     "3.5"
+     "2.1",
+     "2.5"
     ]
    },
    {
-    "objective_id": "3.2",
+    "objective_id": "2.2",
     "level": "module objective",
     "statement": "Configure role-based groups and least-privilege permissions in Active Directory without standing admin rights",
     "bloom_level": "Apply",
@@ -790,11 +790,11 @@
      "S3.1"
     ],
     "module_ids": [
-     "3.4"
+     "2.4"
     ]
    },
    {
-    "objective_id": "3.3",
+    "objective_id": "2.3",
     "level": "module objective",
     "statement": "Verify file integrity with hashing, generate a key pair and CSR, and inspect a TLS certificate chain",
     "bloom_level": "Apply",
@@ -804,9 +804,9 @@
      "S3.5"
     ],
     "module_ids": [
-     "3.2",
-     "3.3",
-     "3.6"
+     "2.2",
+     "2.3",
+     "2.6"
     ]
    },
    {
@@ -823,15 +823,15 @@
      "S4.5"
     ],
     "module_ids": [
-     "4.1",
-     "4.2",
-     "4.3",
-     "4.4",
-     "4.5"
+     "2.7",
+     "2.8",
+     "2.9",
+     "2.10",
+     "2.11"
     ]
    },
    {
-    "objective_id": "4.1",
+    "objective_id": "2.7",
     "level": "module objective",
     "statement": "Run discovery and vulnerability scans against authorized hosts and validate the findings by hand",
     "bloom_level": "Apply",
@@ -841,12 +841,12 @@
      "S4.2"
     ],
     "module_ids": [
-     "4.1",
-     "4.4"
+     "2.7",
+     "2.10"
     ]
    },
    {
-    "objective_id": "4.2",
+    "objective_id": "2.8",
     "level": "module objective",
     "statement": "Prioritize vulnerabilities using CVSS v4.0, CISA KEV status and asset criticality",
     "bloom_level": "Evaluate",
@@ -855,12 +855,12 @@
      "S4.3"
     ],
     "module_ids": [
-     "4.2",
-     "4.5"
+     "2.8",
+     "2.11"
     ]
    },
    {
-    "objective_id": "4.3",
+    "objective_id": "2.9",
     "level": "module objective",
     "statement": "Recommend remediation or a compensating control with owner, deadline and verification, and recognize OWASP Top 10 weaknesses",
     "bloom_level": "Evaluate",
@@ -870,7 +870,7 @@
      "S4.5"
     ],
     "module_ids": [
-     "4.3"
+     "2.9"
     ]
    },
    {
@@ -887,16 +887,16 @@
      "S5.5"
     ],
     "module_ids": [
-     "5.1",
-     "5.2",
-     "5.3",
-     "5.4",
-     "5.5",
-     "5.6"
+     "3.1",
+     "3.2",
+     "3.3",
+     "3.4",
+     "3.5",
+     "3.6"
     ]
    },
    {
-    "objective_id": "5.1",
+    "objective_id": "3.1",
     "level": "module objective",
     "statement": "Write and test firewall rules that segment user, server and guest networks by least privilege",
     "bloom_level": "Apply",
@@ -905,12 +905,12 @@
      "S5.1"
     ],
     "module_ids": [
-     "5.1",
-     "5.4"
+     "3.1",
+     "3.4"
     ]
    },
    {
-    "objective_id": "5.2",
+    "objective_id": "3.2",
     "level": "module objective",
     "statement": "Distinguish customer and provider responsibilities across IaaS, PaaS and SaaS and identify common cloud misconfigurations",
     "bloom_level": "Analyze",
@@ -920,12 +920,12 @@
      "S5.4"
     ],
     "module_ids": [
-     "5.2",
-     "5.5"
+     "3.2",
+     "3.5"
     ]
    },
    {
-    "objective_id": "5.3",
+    "objective_id": "3.3",
     "level": "module objective",
     "statement": "Harden a Linux server against a CIS Benchmark, document exceptions, and explain how EDR, backups and high availability support resilience",
     "bloom_level": "Apply",
@@ -935,8 +935,8 @@
      "S5.5"
     ],
     "module_ids": [
-     "5.3",
-     "5.6"
+     "3.3",
+     "3.6"
     ]
    },
    {
@@ -953,14 +953,14 @@
      "S6.5"
     ],
     "module_ids": [
-     "6.1",
-     "6.2",
-     "6.3",
-     "6.4"
+     "3.7",
+     "3.8",
+     "3.9",
+     "3.10"
     ]
    },
    {
-    "objective_id": "6.1",
+    "objective_id": "3.7",
     "level": "module objective",
     "statement": "Identify the log source that answers a given investigative question",
     "bloom_level": "Analyze",
@@ -969,11 +969,11 @@
      "S6.1"
     ],
     "module_ids": [
-     "6.1"
+     "3.7"
     ]
    },
    {
-    "objective_id": "6.2",
+    "objective_id": "3.8",
     "level": "module objective",
     "statement": "Write and tune a SIEM search for a known attack pattern, map hits to ATT&CK, and check AI-assisted output against raw evidence",
     "bloom_level": "Apply",
@@ -984,12 +984,12 @@
      "S2.4"
     ],
     "module_ids": [
-     "6.2",
-     "6.4"
+     "3.8",
+     "3.10"
     ]
    },
    {
-    "objective_id": "6.3",
+    "objective_id": "3.9",
     "level": "module objective",
     "statement": "Triage an alert to a true or false positive decision with log evidence and threat intelligence, and document it in a SOC Tier 1 ticket with escalation",
     "bloom_level": "Evaluate",
@@ -999,9 +999,9 @@
      "S6.4"
     ],
     "module_ids": [
-     "6.3",
-     "6.4",
-     "6.5"
+     "3.9",
+     "3.10",
+     "3.11"
     ]
    },
    {
@@ -1018,15 +1018,15 @@
      "S7.5"
     ],
     "module_ids": [
-     "7.1",
-     "7.2",
-     "7.3",
-     "7.4",
-     "7.5"
+     "4.1",
+     "4.2",
+     "4.3",
+     "4.4",
+     "4.5"
     ]
    },
    {
-    "objective_id": "7.1",
+    "objective_id": "4.1",
     "level": "module objective",
     "statement": "Apply the NIST SP 800-61r3 incident response model, organized by CSF 2.0 functions, to a live incident",
     "bloom_level": "Apply",
@@ -1035,12 +1035,12 @@
      "S7.1"
     ],
     "module_ids": [
-     "7.1",
-     "7.5"
+     "4.1",
+     "4.5"
     ]
    },
    {
-    "objective_id": "7.2",
+    "objective_id": "4.2",
     "level": "module objective",
     "statement": "Choose containment, eradication and recovery actions that balance spread against business impact",
     "bloom_level": "Evaluate",
@@ -1049,12 +1049,12 @@
      "S7.2"
     ],
     "module_ids": [
-     "7.2",
-     "7.5"
+     "4.2",
+     "4.5"
     ]
    },
    {
-    "objective_id": "7.3",
+    "objective_id": "4.3",
     "level": "module objective",
     "statement": "Preserve evidence in order of volatility with chain of custody and build an incident timeline from Windows event logs and prefetch artifacts",
     "bloom_level": "Analyze",
@@ -1064,12 +1064,12 @@
      "S7.4"
     ],
     "module_ids": [
-     "7.3",
-     "7.4"
+     "4.3",
+     "4.4"
     ]
    },
    {
-    "objective_id": "7.4",
+    "objective_id": "4.4",
     "level": "module objective",
     "statement": "Write an incident report with root cause and lessons learned for a leader",
     "bloom_level": "Create",
@@ -1078,7 +1078,7 @@
      "S7.5"
     ],
     "module_ids": [
-     "7.3"
+     "4.3"
     ]
    },
    {
@@ -1095,15 +1095,15 @@
      "S8.5"
     ],
     "module_ids": [
-     "2.6",
-     "8.1",
-     "8.2",
-     "8.3",
-     "8.4"
+     "1.12",
+     "5.1",
+     "5.2",
+     "5.3",
+     "5.4"
     ]
    },
    {
-    "objective_id": "8.1",
+    "objective_id": "5.1",
     "level": "module objective",
     "statement": "Distinguish policies, standards, procedures and guidelines, and use a NIST CSF 2.0 profile to rank security improvements",
     "bloom_level": "Evaluate",
@@ -1113,11 +1113,11 @@
      "S8.3"
     ],
     "module_ids": [
-     "8.1"
+     "5.1"
     ]
    },
    {
-    "objective_id": "8.2",
+    "objective_id": "5.2",
     "level": "module objective",
     "statement": "Calculate SLE, ARO and ALE and record a risk with a treatment decision in a risk register",
     "bloom_level": "Apply",
@@ -1126,11 +1126,11 @@
      "S8.2"
     ],
     "module_ids": [
-     "8.2"
+     "5.2"
     ]
    },
    {
-    "objective_id": "8.3",
+    "objective_id": "5.3",
     "level": "module objective",
     "statement": "Write a security recommendation a non-technical leader can approve, with risk, cost range and the decision needed",
     "bloom_level": "Create",
@@ -1139,14 +1139,14 @@
      "S8.4"
     ],
     "module_ids": [
-     "2.6",
-     "8.2",
-     "8.4",
-     "8.6"
+     "1.12",
+     "5.2",
+     "5.4",
+     "5.6"
     ]
    },
    {
-    "objective_id": "8.4",
+    "objective_id": "5.4",
     "level": "module objective",
     "statement": "Apply acceptable-use and governance rules to generative AI tools that handle company data",
     "bloom_level": "Apply",
@@ -1155,22 +1155,25 @@
      "S8.5"
     ],
     "module_ids": [
-     "8.3"
+     "5.3"
     ]
    }
   ],
   "courses": [
    {
     "course_id": "CRS1",
-    "name": "Course 1 (Week 1): Security Foundations and Networks",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
+    "name": "Course 1 (Weeks 1-2): Security Foundations and the Threat Landscape",
+    "learner_hours": 10.0,
+    "online_hours": 3.5,
+    "reading_hours": 2.0,
+    "practice_hours": 4.5,
     "assessment_ids": [
      "KC1",
      "DISC1",
-     "LAB1"
+     "LAB1",
+     "KC2",
+     "DISC2",
+     "LAB2"
     ],
     "modules": [
      {
@@ -1249,28 +1252,13 @@
        "S1.4"
       ],
       "assessment_ids": []
-     }
-    ]
-   },
-   {
-    "course_id": "CRS2",
-    "name": "Course 2 (Week 2): The Threat Landscape",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
-    "assessment_ids": [
-     "KC2",
-     "DISC2",
-     "LAB2"
-    ],
-    "modules": [
+     },
      {
-      "module_id": "2.1",
-      "title": "Lesson 2.1: Threat actors and motives",
+      "module_id": "1.7",
+      "title": "Lesson 1.7: Threat actors and motives",
       "type": "lesson",
       "objective_ids": [
-       "2.1"
+       "1.7"
       ],
       "skill_ids": [
        "S2.1"
@@ -1278,11 +1266,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "2.2",
-      "title": "Lesson 2.2: Attack types and their indicators",
+      "module_id": "1.8",
+      "title": "Lesson 1.8: Attack types and their indicators",
       "type": "lesson",
       "objective_ids": [
-       "2.2"
+       "1.8"
       ],
       "skill_ids": [
        "S2.2"
@@ -1290,11 +1278,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "2.3",
-      "title": "Lesson 2.3: Social engineering and AI-enabled attacks",
+      "module_id": "1.9",
+      "title": "Lesson 1.9: Social engineering and AI-enabled attacks",
       "type": "lesson",
       "objective_ids": [
-       "2.4"
+       "1.10"
       ],
       "skill_ids": [
        "S2.5"
@@ -1302,11 +1290,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "2.4",
+      "module_id": "1.10",
       "title": "Email header clinic and ATT&CK mapping (Lab 2)",
       "type": "clinic",
       "objective_ids": [
-       "2.3"
+       "1.9"
       ],
       "skill_ids": [
        "S2.3",
@@ -1317,21 +1305,21 @@
       ]
      },
      {
-      "module_id": "2.5",
+      "module_id": "1.11",
       "title": "Password-reset scenario: branching social engineering case",
       "type": "scenario",
       "objective_ids": [
-       "2.3"
+       "1.9"
       ],
       "skill_ids": [],
       "assessment_ids": []
      },
      {
-      "module_id": "2.6",
+      "module_id": "1.12",
       "title": "Threat brief writing exercise (first draft of writing for leaders)",
       "type": "clinic",
       "objective_ids": [
-       "8.3"
+       "5.3"
       ],
       "skill_ids": [
        "S8.4"
@@ -1341,26 +1329,30 @@
     ]
    },
    {
-    "course_id": "CRS3",
-    "name": "Course 3 (Week 3): Identity, Access, and Cryptography",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
+    "course_id": "CRS2",
+    "name": "Course 2 (Weeks 3-4): Identity, Cryptography and Vulnerability Management",
+    "learner_hours": 10.0,
+    "online_hours": 3.5,
+    "reading_hours": 2.0,
+    "practice_hours": 4.5,
     "assessment_ids": [
      "KC3",
      "DISC3",
      "LAB3A",
      "LAB3B",
-     "PEA"
+     "PEA",
+     "KC4",
+     "DISC4",
+     "LAB4",
+     "VAR"
     ],
     "modules": [
      {
-      "module_id": "3.1",
-      "title": "Lesson 3.1: Authentication, MFA and account lifecycle",
+      "module_id": "2.1",
+      "title": "Lesson 2.1: Authentication, MFA and account lifecycle",
       "type": "lesson",
       "objective_ids": [
-       "3.1"
+       "2.1"
       ],
       "skill_ids": [
        "S3.2",
@@ -1369,11 +1361,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "3.2",
-      "title": "Lesson 3.2: Hashing, salting and integrity",
+      "module_id": "2.2",
+      "title": "Lesson 2.2: Hashing, salting and integrity",
       "type": "lesson",
       "objective_ids": [
-       "3.3"
+       "2.3"
       ],
       "skill_ids": [
        "S3.4"
@@ -1381,11 +1373,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "3.3",
-      "title": "Lesson 3.3: PKI, certificates and TLS",
+      "module_id": "2.3",
+      "title": "Lesson 2.3: PKI, certificates and TLS",
       "type": "lesson",
       "objective_ids": [
-       "3.3"
+       "2.3"
       ],
       "skill_ids": [
        "S3.5"
@@ -1393,11 +1385,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "3.4",
+      "module_id": "2.4",
       "title": "Group Policy and least-privilege clinic (Lab 3a)",
       "type": "clinic",
       "objective_ids": [
-       "3.2"
+       "2.2"
       ],
       "skill_ids": [
        "S3.1"
@@ -1407,11 +1399,11 @@
       ]
      },
      {
-      "module_id": "3.5",
+      "module_id": "2.5",
       "title": "Offboarding scenario: finding orphaned access",
       "type": "scenario",
       "objective_ids": [
-       "3.1"
+       "2.1"
       ],
       "skill_ids": [
        "S3.3"
@@ -1419,11 +1411,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "3.6",
+      "module_id": "2.6",
       "title": "Cryptography lab: hashes, key pairs and certificate chains (Lab 3b)",
       "type": "lab",
       "objective_ids": [
-       "3.3"
+       "2.3"
       ],
       "skill_ids": [
        "S3.4",
@@ -1432,29 +1424,13 @@
       "assessment_ids": [
        "LAB3B"
       ]
-     }
-    ]
-   },
-   {
-    "course_id": "CRS4",
-    "name": "Course 4 (Week 4): Vulnerability Management",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
-    "assessment_ids": [
-     "KC4",
-     "DISC4",
-     "LAB4",
-     "VAR"
-    ],
-    "modules": [
+     },
      {
-      "module_id": "4.1",
-      "title": "Lesson 4.1: Scanning and validating findings",
+      "module_id": "2.7",
+      "title": "Lesson 2.7: Scanning and validating findings",
       "type": "lesson",
       "objective_ids": [
-       "4.1"
+       "2.7"
       ],
       "skill_ids": [
        "S4.2"
@@ -1462,11 +1438,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "4.2",
-      "title": "Lesson 4.2: Prioritization with CVSS v4.0, KEV and asset value",
+      "module_id": "2.8",
+      "title": "Lesson 2.8: Prioritization with CVSS v4.0, KEV and asset value",
       "type": "lesson",
       "objective_ids": [
-       "4.2"
+       "2.8"
       ],
       "skill_ids": [
        "S4.3"
@@ -1474,11 +1450,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "4.3",
-      "title": "Lesson 4.3: Remediation, compensating controls and application weaknesses",
+      "module_id": "2.9",
+      "title": "Lesson 2.9: Remediation, compensating controls and application weaknesses",
       "type": "lesson",
       "objective_ids": [
-       "4.3"
+       "2.9"
       ],
       "skill_ids": [
        "S4.4",
@@ -1487,11 +1463,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "4.4",
+      "module_id": "2.10",
       "title": "Scan report clinic (Lab 4)",
       "type": "clinic",
       "objective_ids": [
-       "4.1"
+       "2.7"
       ],
       "skill_ids": [
        "S4.1",
@@ -1502,11 +1478,11 @@
       ]
      },
      {
-      "module_id": "4.5",
+      "module_id": "2.11",
       "title": "Patch conflict scenario: ranking under constraints",
       "type": "scenario",
       "objective_ids": [
-       "4.2"
+       "2.8"
       ],
       "skill_ids": [
        "S4.3"
@@ -1518,107 +1494,18 @@
     ]
    },
    {
-    "course_id": "CRS5",
-    "name": "Course 5 (Week 5): Secure Architecture",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
+    "course_id": "CRS3",
+    "name": "Course 3 (Weeks 5-6): Secure Architecture and Security Operations",
+    "learner_hours": 10.0,
+    "online_hours": 3.5,
+    "reading_hours": 2.0,
+    "practice_hours": 4.5,
     "assessment_ids": [
      "KC5",
      "DISC5",
      "LAB5A",
      "LAB5B",
-     "PEB"
-    ],
-    "modules": [
-     {
-      "module_id": "5.1",
-      "title": "Lesson 5.1: Segmentation and firewall rule design",
-      "type": "lesson",
-      "objective_ids": [
-       "5.1"
-      ],
-      "skill_ids": [
-       "S5.1"
-      ],
-      "assessment_ids": []
-     },
-     {
-      "module_id": "5.2",
-      "title": "Lesson 5.2: Cloud service models and shared responsibility",
-      "type": "lesson",
-      "objective_ids": [
-       "5.2"
-      ],
-      "skill_ids": [
-       "S5.2"
-      ],
-      "assessment_ids": []
-     },
-     {
-      "module_id": "5.3",
-      "title": "Lesson 5.3: Resilience: EDR, backups and high availability",
-      "type": "lesson",
-      "objective_ids": [
-       "5.3"
-      ],
-      "skill_ids": [
-       "S5.5"
-      ],
-      "assessment_ids": []
-     },
-     {
-      "module_id": "5.4",
-      "title": "Firewall clinic (Lab 5a)",
-      "type": "clinic",
-      "objective_ids": [
-       "5.1"
-      ],
-      "skill_ids": [
-       "S5.1"
-      ],
-      "assessment_ids": [
-       "LAB5A"
-      ]
-     },
-     {
-      "module_id": "5.5",
-      "title": "Cloud exercise: spotting misconfigurations",
-      "type": "scenario",
-      "objective_ids": [
-       "5.2"
-      ],
-      "skill_ids": [
-       "S5.2",
-       "S5.4"
-      ],
-      "assessment_ids": []
-     },
-     {
-      "module_id": "5.6",
-      "title": "Linux hardening against a CIS Benchmark (Lab 5b)",
-      "type": "lab",
-      "objective_ids": [
-       "5.3"
-      ],
-      "skill_ids": [
-       "S5.3"
-      ],
-      "assessment_ids": [
-       "LAB5B"
-      ]
-     }
-    ]
-   },
-   {
-    "course_id": "CRS6",
-    "name": "Course 6 (Week 6): Security Operations and SIEM",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
-    "assessment_ids": [
+     "PEB",
      "KC6",
      "DISC6",
      "LAB6",
@@ -1628,11 +1515,88 @@
     ],
     "modules": [
      {
-      "module_id": "6.1",
-      "title": "Lesson 6.1: Log sources and what each answers",
+      "module_id": "3.1",
+      "title": "Lesson 3.1: Segmentation and firewall rule design",
       "type": "lesson",
       "objective_ids": [
-       "6.1"
+       "3.1"
+      ],
+      "skill_ids": [
+       "S5.1"
+      ],
+      "assessment_ids": []
+     },
+     {
+      "module_id": "3.2",
+      "title": "Lesson 3.2: Cloud service models and shared responsibility",
+      "type": "lesson",
+      "objective_ids": [
+       "3.2"
+      ],
+      "skill_ids": [
+       "S5.2"
+      ],
+      "assessment_ids": []
+     },
+     {
+      "module_id": "3.3",
+      "title": "Lesson 3.3: Resilience: EDR, backups and high availability",
+      "type": "lesson",
+      "objective_ids": [
+       "3.3"
+      ],
+      "skill_ids": [
+       "S5.5"
+      ],
+      "assessment_ids": []
+     },
+     {
+      "module_id": "3.4",
+      "title": "Firewall clinic (Lab 5a)",
+      "type": "clinic",
+      "objective_ids": [
+       "3.1"
+      ],
+      "skill_ids": [
+       "S5.1"
+      ],
+      "assessment_ids": [
+       "LAB5A"
+      ]
+     },
+     {
+      "module_id": "3.5",
+      "title": "Cloud exercise: spotting misconfigurations",
+      "type": "scenario",
+      "objective_ids": [
+       "3.2"
+      ],
+      "skill_ids": [
+       "S5.2",
+       "S5.4"
+      ],
+      "assessment_ids": []
+     },
+     {
+      "module_id": "3.6",
+      "title": "Linux hardening against a CIS Benchmark (Lab 5b)",
+      "type": "lab",
+      "objective_ids": [
+       "3.3"
+      ],
+      "skill_ids": [
+       "S5.3"
+      ],
+      "assessment_ids": [
+       "LAB5B"
+      ]
+     },
+     {
+      "module_id": "3.7",
+      "title": "Lesson 3.7: Log sources and what each answers",
+      "type": "lesson",
+      "objective_ids": [
+       "3.7"
       ],
       "skill_ids": [
        "S6.1"
@@ -1640,11 +1604,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "6.2",
-      "title": "Lesson 6.2: SIEM searches, tuning and AI-assisted triage",
+      "module_id": "3.8",
+      "title": "Lesson 3.8: SIEM searches, tuning and AI-assisted triage",
       "type": "lesson",
       "objective_ids": [
-       "6.2"
+       "3.8"
       ],
       "skill_ids": [
        "S2.4",
@@ -1654,11 +1618,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "6.3",
-      "title": "Lesson 6.3: Triage decisions, tickets and escalation",
+      "module_id": "3.9",
+      "title": "Lesson 3.9: Triage decisions, tickets and escalation",
       "type": "lesson",
       "objective_ids": [
-       "6.3"
+       "3.9"
       ],
       "skill_ids": [
        "S6.3",
@@ -1667,12 +1631,12 @@
       "assessment_ids": []
      },
      {
-      "module_id": "6.4",
+      "module_id": "3.10",
       "title": "SIEM clinic (Lab 6)",
       "type": "clinic",
       "objective_ids": [
-       "6.2",
-       "6.3"
+       "3.8",
+       "3.9"
       ],
       "skill_ids": [
        "S6.2",
@@ -1684,11 +1648,11 @@
       ]
      },
      {
-      "module_id": "6.5",
+      "module_id": "3.11",
       "title": "Hidden true positive scenario: three alerts, three tickets",
       "type": "scenario",
       "objective_ids": [
-       "6.3"
+       "3.9"
       ],
       "skill_ids": [],
       "assessment_ids": [
@@ -1700,12 +1664,12 @@
     ]
    },
    {
-    "course_id": "CRS7",
-    "name": "Course 7 (Week 7): Incident Response and Forensics",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
+    "course_id": "CRS4",
+    "name": "Course 4 (Weeks 7-8): Incident Response and Forensics",
+    "learner_hours": 10.0,
+    "online_hours": 3.5,
+    "reading_hours": 2.0,
+    "practice_hours": 4.5,
     "assessment_ids": [
      "KC7",
      "DISC7",
@@ -1714,11 +1678,11 @@
     ],
     "modules": [
      {
-      "module_id": "7.1",
-      "title": "Lesson 7.1: The NIST SP 800-61r3 lifecycle and CSF 2.0 functions",
+      "module_id": "4.1",
+      "title": "Lesson 4.1: The NIST SP 800-61r3 lifecycle and CSF 2.0 functions",
       "type": "lesson",
       "objective_ids": [
-       "7.1"
+       "4.1"
       ],
       "skill_ids": [
        "S7.1"
@@ -1726,11 +1690,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "7.2",
-      "title": "Lesson 7.2: Containment, eradication and recovery choices",
+      "module_id": "4.2",
+      "title": "Lesson 4.2: Containment, eradication and recovery choices",
       "type": "lesson",
       "objective_ids": [
-       "7.2"
+       "4.2"
       ],
       "skill_ids": [
        "S7.2"
@@ -1738,12 +1702,12 @@
       "assessment_ids": []
      },
      {
-      "module_id": "7.3",
-      "title": "Lesson 7.3: Evidence handling and incident reporting",
+      "module_id": "4.3",
+      "title": "Lesson 4.3: Evidence handling and incident reporting",
       "type": "lesson",
       "objective_ids": [
-       "7.3",
-       "7.4"
+       "4.3",
+       "4.4"
       ],
       "skill_ids": [
        "S7.3",
@@ -1752,11 +1716,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "7.4",
+      "module_id": "4.4",
       "title": "Timeline clinic: Windows event logs and prefetch (Forensics lab)",
       "type": "clinic",
       "objective_ids": [
-       "7.3"
+       "4.3"
       ],
       "skill_ids": [
        "S7.3",
@@ -1767,12 +1731,12 @@
       ]
      },
      {
-      "module_id": "7.5",
+      "module_id": "4.5",
       "title": "Ransomware tabletop scenario",
       "type": "scenario",
       "objective_ids": [
-       "7.1",
-       "7.2"
+       "4.1",
+       "4.2"
       ],
       "skill_ids": [
        "S7.1",
@@ -1785,12 +1749,12 @@
     ]
    },
    {
-    "course_id": "CRS8",
-    "name": "Course 8 (Week 8): Governance, Risk, Capstone, and Career Launch",
-    "learner_hours": 22.5,
-    "online_hours": 7.5,
-    "reading_hours": 5.0,
-    "practice_hours": 10.0,
+    "course_id": "CRS5",
+    "name": "Course 5 (Weeks 9-10): Governance, Risk, Capstone and Career Launch",
+    "learner_hours": 10.0,
+    "online_hours": 3.5,
+    "reading_hours": 2.0,
+    "practice_hours": 4.5,
     "assessment_ids": [
      "KC8",
      "DISC8",
@@ -1801,11 +1765,11 @@
     ],
     "modules": [
      {
-      "module_id": "8.1",
-      "title": "Lesson 8.1: Policies, standards and the NIST CSF 2.0 profile",
+      "module_id": "5.1",
+      "title": "Lesson 5.1: Policies, standards and the NIST CSF 2.0 profile",
       "type": "lesson",
       "objective_ids": [
-       "8.1"
+       "5.1"
       ],
       "skill_ids": [
        "S8.1",
@@ -1814,12 +1778,12 @@
       "assessment_ids": []
      },
      {
-      "module_id": "8.2",
-      "title": "Lesson 8.2: Quantitative risk and writing for leaders",
+      "module_id": "5.2",
+      "title": "Lesson 5.2: Quantitative risk and writing for leaders",
       "type": "lesson",
       "objective_ids": [
-       "8.2",
-       "8.3"
+       "5.2",
+       "5.3"
       ],
       "skill_ids": [
        "S8.2",
@@ -1828,11 +1792,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "8.3",
-      "title": "Lesson 8.3: Governance of generative AI and acceptable use",
+      "module_id": "5.3",
+      "title": "Lesson 5.3: Governance of generative AI and acceptable use",
       "type": "lesson",
       "objective_ids": [
-       "8.4"
+       "5.4"
       ],
       "skill_ids": [
        "S8.5"
@@ -1840,11 +1804,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "8.4",
+      "module_id": "5.4",
       "title": "Executive brief clinic",
       "type": "clinic",
       "objective_ids": [
-       "8.3"
+       "5.3"
       ],
       "skill_ids": [
        "S8.4"
@@ -1854,7 +1818,7 @@
       ]
      },
      {
-      "module_id": "8.5",
+      "module_id": "5.5",
       "title": "Bank audit scenario",
       "type": "scenario",
       "objective_ids": [],
@@ -1862,11 +1826,11 @@
       "assessment_ids": []
      },
      {
-      "module_id": "8.6",
+      "module_id": "5.6",
       "title": "Capstone: Tidewater incident, fixes, executive brief and recorded briefing",
       "type": "scenario",
       "objective_ids": [
-       "8.3"
+       "5.3"
       ],
       "skill_ids": [],
       "assessment_ids": [
@@ -1876,7 +1840,7 @@
       ]
      },
      {
-      "module_id": "8.7",
+      "module_id": "5.7",
       "title": "Career launch: roles that hire before clearance",
       "type": "lesson",
       "objective_ids": [],
@@ -1915,15 +1879,15 @@
     "assessment_id": "KC2",
     "name": "Knowledge Check 2",
     "type": "knowledge check",
-    "course_id": "CRS2",
+    "course_id": "CRS1",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "2.1",
-     "2.2",
-     "2.3",
-     "2.4"
+     "1.7",
+     "1.8",
+     "1.9",
+     "1.10"
     ],
     "measured": [
      "S2.1",
@@ -1938,13 +1902,13 @@
     "assessment_id": "KC3",
     "name": "Knowledge Check 3",
     "type": "knowledge check",
-    "course_id": "CRS3",
+    "course_id": "CRS2",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "3.1",
-     "3.3"
+     "2.1",
+     "2.3"
     ],
     "measured": [
      "S3.2",
@@ -1958,12 +1922,12 @@
     "assessment_id": "KC4",
     "name": "Knowledge Check 4",
     "type": "knowledge check",
-    "course_id": "CRS4",
+    "course_id": "CRS2",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "4.3"
+     "2.9"
     ],
     "measured": [
      "S4.4",
@@ -1976,13 +1940,13 @@
     "assessment_id": "KC5",
     "name": "Knowledge Check 5",
     "type": "knowledge check",
-    "course_id": "CRS5",
+    "course_id": "CRS3",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "5.2",
-     "5.3"
+     "3.2",
+     "3.3"
     ],
     "measured": [
      "S5.2",
@@ -1996,12 +1960,12 @@
     "assessment_id": "KC6",
     "name": "Knowledge Check 6",
     "type": "knowledge check",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "6.1"
+     "3.7"
     ],
     "measured": [
      "S6.1"
@@ -2013,12 +1977,12 @@
     "assessment_id": "KC7",
     "name": "Knowledge Check 7",
     "type": "knowledge check",
-    "course_id": "CRS7",
+    "course_id": "CRS4",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "7.1"
+     "4.1"
     ],
     "measured": [
      "S7.1"
@@ -2030,13 +1994,13 @@
     "assessment_id": "KC8",
     "name": "Knowledge Check 8",
     "type": "knowledge check",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "score",
     "items_count": 10,
     "rubric_rows": 0,
     "objective_ids": [
-     "8.1",
-     "8.2"
+     "5.1",
+     "5.2"
     ],
     "measured": [
      "S8.1",
@@ -2066,12 +2030,12 @@
     "assessment_id": "DISC2",
     "name": "Discussion 2: AI-enabled attacks you have seen or expect, and the controls that counter them",
     "type": "discussion",
-    "course_id": "CRS2",
+    "course_id": "CRS1",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "2.4"
+     "1.10"
     ],
     "measured": [
      "S2.5"
@@ -2083,12 +2047,12 @@
     "assessment_id": "DISC3",
     "name": "Discussion 3: Choosing an MFA method for a use case against NIST SP 800-63B-4",
     "type": "discussion",
-    "course_id": "CRS3",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "3.1"
+     "2.1"
     ],
     "measured": [
      "S3.2"
@@ -2100,7 +2064,7 @@
     "assessment_id": "DISC4",
     "name": "Discussion 4: KEV versus CVSS: when the score and the real-world risk disagree (participation graded)",
     "type": "discussion",
-    "course_id": "CRS4",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
@@ -2115,12 +2079,12 @@
     "assessment_id": "DISC5",
     "name": "Discussion 5: Who owns what: shared responsibility across IaaS, PaaS and SaaS",
     "type": "discussion",
-    "course_id": "CRS5",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "5.2"
+     "3.2"
     ],
     "measured": [
      "S5.2"
@@ -2132,7 +2096,7 @@
     "assessment_id": "DISC6",
     "name": "Discussion 6: When the AI assistant was wrong: checking triage output by hand (participation graded)",
     "type": "discussion",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
@@ -2147,7 +2111,7 @@
     "assessment_id": "DISC7",
     "name": "Discussion 7: Contain now or watch longer: a containment trade-off debate (participation graded)",
     "type": "discussion",
-    "course_id": "CRS7",
+    "course_id": "CRS4",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
@@ -2162,12 +2126,12 @@
     "assessment_id": "DISC8",
     "name": "Discussion 8: Acceptable use of generative AI tools with company data",
     "type": "discussion",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "8.4"
+     "5.4"
     ],
     "measured": [
      "S8.5"
@@ -2198,13 +2162,13 @@
     "assessment_id": "LAB2",
     "name": "Lab 2: Phishing header analysis and ATT&CK mapping",
     "type": "lab",
-    "course_id": "CRS2",
+    "course_id": "CRS1",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "2.3",
-     "6.2"
+     "1.9",
+     "3.8"
     ],
     "measured": [
      "S2.3",
@@ -2219,12 +2183,12 @@
     "assessment_id": "LAB3A",
     "name": "Lab 3a: Group Policy and least-privilege access in Active Directory",
     "type": "lab",
-    "course_id": "CRS3",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "3.2"
+     "2.2"
     ],
     "measured": [
      "S3.1"
@@ -2238,12 +2202,12 @@
     "assessment_id": "LAB3B",
     "name": "Lab 3b: Hashing, key pair, CSR and certificate chain",
     "type": "lab",
-    "course_id": "CRS3",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "3.3"
+     "2.3"
     ],
     "measured": [
      "S3.4",
@@ -2256,12 +2220,12 @@
     "assessment_id": "LAB4",
     "name": "Lab 4: Discovery and vulnerability scan with validation",
     "type": "lab",
-    "course_id": "CRS4",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "4.1"
+     "2.7"
     ],
     "measured": [
      "S4.1",
@@ -2276,12 +2240,12 @@
     "assessment_id": "LAB5A",
     "name": "Lab 5a: Firewall rules and segmentation test",
     "type": "lab",
-    "course_id": "CRS5",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "5.1"
+     "3.1"
     ],
     "measured": [
      "S5.1"
@@ -2295,12 +2259,12 @@
     "assessment_id": "LAB5B",
     "name": "Lab 5b: Linux hardening against a CIS Benchmark",
     "type": "lab",
-    "course_id": "CRS5",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "5.3"
+     "3.3"
     ],
     "measured": [
      "S5.3"
@@ -2312,14 +2276,14 @@
     "assessment_id": "LAB6",
     "name": "Lab 6: SIEM search, tuning and alert triage",
     "type": "lab",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "6.1",
-     "6.2",
-     "6.3"
+     "3.7",
+     "3.8",
+     "3.9"
     ],
     "measured": [
      "S6.1",
@@ -2337,12 +2301,12 @@
     "assessment_id": "LAB7",
     "name": "Forensics lab: evidence preservation and incident timeline",
     "type": "lab",
-    "course_id": "CRS7",
+    "course_id": "CRS4",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "7.3"
+     "4.3"
     ],
     "measured": [
      "S7.3",
@@ -2357,14 +2321,14 @@
     "assessment_id": "VAR",
     "name": "Vulnerability Assessment Report",
     "type": "report",
-    "course_id": "CRS4",
+    "course_id": "CRS2",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 5,
     "objective_ids": [
-     "4.1",
-     "4.2",
-     "4.3"
+     "2.7",
+     "2.8",
+     "2.9"
     ],
     "measured": [
      "S4.1",
@@ -2381,15 +2345,15 @@
     "assessment_id": "IRR",
     "name": "Incident Response Report",
     "type": "report",
-    "course_id": "CRS7",
+    "course_id": "CRS4",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 5,
     "objective_ids": [
-     "7.1",
-     "7.2",
-     "7.4",
-     "8.1"
+     "4.1",
+     "4.2",
+     "4.4",
+     "5.1"
     ],
     "measured": [
      "S7.1",
@@ -2407,12 +2371,12 @@
     "assessment_id": "TKT1",
     "name": "Incident Ticket 1 (hidden true positive scenario)",
     "type": "ticket",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "6.3"
+     "3.9"
     ],
     "measured": [
      "S6.4"
@@ -2427,12 +2391,12 @@
     "assessment_id": "TKT2",
     "name": "Incident Ticket 2 (hidden true positive scenario)",
     "type": "ticket",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "6.3"
+     "3.9"
     ],
     "measured": [
      "S6.4"
@@ -2447,12 +2411,12 @@
     "assessment_id": "TKT3",
     "name": "Incident Ticket 3 (hidden true positive scenario)",
     "type": "ticket",
-    "course_id": "CRS6",
+    "course_id": "CRS3",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "6.3"
+     "3.9"
     ],
     "measured": [
      "S6.4"
@@ -2467,7 +2431,7 @@
     "assessment_id": "PEA",
     "name": "Practice Exam A (Domains 1-2 emphasis; C1-C3)",
     "type": "practice exam",
-    "course_id": "CRS3",
+    "course_id": "CRS2",
     "auto_grade": "score",
     "items_count": 30,
     "rubric_rows": 0,
@@ -2486,13 +2450,13 @@
     "assessment_id": "PEB",
     "name": "Practice Exam B (Domains 1-3; C1-C3, C5)",
     "type": "practice exam",
-    "course_id": "CRS5",
+    "course_id": "CRS3",
     "auto_grade": "score",
     "items_count": 40,
     "rubric_rows": 0,
     "objective_ids": [
-     "2.2",
-     "3.1"
+     "1.8",
+     "2.1"
     ],
     "measured": [
      "S2.2",
@@ -2505,14 +2469,14 @@
     "assessment_id": "PEC",
     "name": "Practice Exam C (full-length, all five domains; Domain 2 weighted at 22 of 90 items)",
     "type": "practice exam",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "score",
     "items_count": 90,
     "rubric_rows": 0,
     "objective_ids": [
-     "5.1",
-     "7.3",
-     "8.2"
+     "3.1",
+     "4.3",
+     "5.2"
     ],
     "measured": [
      "S5.1",
@@ -2526,23 +2490,23 @@
     "assessment_id": "CAPT",
     "name": "Capstone: technical fixes, triage log, analysis, incident handling and timeline (Tidewater SOC)",
     "type": "capstone",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 6,
     "objective_ids": [
      "1.1",
+     "1.8",
+     "1.9",
+     "2.1",
      "2.2",
-     "2.3",
+     "2.8",
      "3.1",
      "3.2",
+     "3.8",
+     "3.9",
      "4.2",
-     "5.1",
-     "5.2",
-     "6.2",
-     "6.3",
-     "7.2",
-     "7.3"
+     "4.3"
     ],
     "measured": [
      "S1.1",
@@ -2575,14 +2539,14 @@
     "assessment_id": "CAPB",
     "name": "Capstone: executive brief",
     "type": "capstone",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 4,
     "objective_ids": [
-     "8.1",
-     "8.2",
-     "8.3"
+     "5.1",
+     "5.2",
+     "5.3"
     ],
     "measured": [
      "S8.2",
@@ -2599,13 +2563,13 @@
     "assessment_id": "CAPR",
     "name": "Capstone: recorded briefing to a non-technical leader",
     "type": "capstone",
-    "course_id": "CRS8",
+    "course_id": "CRS5",
     "auto_grade": "rubric",
     "items_count": 1,
     "rubric_rows": 3,
     "objective_ids": [
-     "7.4",
-     "8.3"
+     "4.4",
+     "5.3"
     ],
     "measured": [
      "S7.5",
@@ -2622,43 +2586,25 @@
     "from_id": "CRS1",
     "to_id": "CRS2",
     "relation_type": "course_sequence",
-    "rationale": "Week 1 content is assumed knowledge in Week 2; courses release in order"
+    "rationale": "Course 1 content is assumed knowledge in Course 2; Courses release in order"
    },
    {
     "from_id": "CRS2",
     "to_id": "CRS3",
     "relation_type": "course_sequence",
-    "rationale": "Week 2 content is assumed knowledge in Week 3; courses release in order"
+    "rationale": "Course 2 content is assumed knowledge in Course 3; Courses release in order"
    },
    {
     "from_id": "CRS3",
     "to_id": "CRS4",
     "relation_type": "course_sequence",
-    "rationale": "Week 3 content is assumed knowledge in Week 4; courses release in order"
+    "rationale": "Course 3 content is assumed knowledge in Course 4; Courses release in order"
    },
    {
     "from_id": "CRS4",
     "to_id": "CRS5",
     "relation_type": "course_sequence",
-    "rationale": "Week 4 content is assumed knowledge in Week 5; courses release in order"
-   },
-   {
-    "from_id": "CRS5",
-    "to_id": "CRS6",
-    "relation_type": "course_sequence",
-    "rationale": "Week 5 content is assumed knowledge in Week 6; courses release in order"
-   },
-   {
-    "from_id": "CRS6",
-    "to_id": "CRS7",
-    "relation_type": "course_sequence",
-    "rationale": "Week 6 content is assumed knowledge in Week 7; courses release in order"
-   },
-   {
-    "from_id": "CRS7",
-    "to_id": "CRS8",
-    "relation_type": "course_sequence",
-    "rationale": "Week 7 content is assumed knowledge in Week 8; courses release in order"
+    "rationale": "Course 4 content is assumed knowledge in Course 5; Courses release in order"
    },
    {
     "from_id": "1.2",
@@ -2668,73 +2614,73 @@
    },
    {
     "from_id": "1.2",
-    "to_id": "2.4",
+    "to_id": "1.10",
     "relation_type": "module_sequence",
     "rationale": "Reading protocol fields precedes reading email headers in Lab 2"
    },
    {
-    "from_id": "2.2",
-    "to_id": "2.4",
+    "from_id": "1.8",
+    "to_id": "1.10",
     "relation_type": "module_sequence",
     "rationale": "Attack indicators before mapping evidence to ATT&CK"
+   },
+   {
+    "from_id": "2.1",
+    "to_id": "2.4",
+    "relation_type": "module_sequence",
+    "rationale": "Authentication and lifecycle concepts before configuring Group Policy"
+   },
+   {
+    "from_id": "2.2",
+    "to_id": "2.6",
+    "relation_type": "module_sequence",
+    "rationale": "Hashing lesson before the cryptography lab"
+   },
+   {
+    "from_id": "2.7",
+    "to_id": "2.10",
+    "relation_type": "module_sequence",
+    "rationale": "Validation method before the scan report clinic"
+   },
+   {
+    "from_id": "2.8",
+    "to_id": "2.11",
+    "relation_type": "module_sequence",
+    "rationale": "CVSS, KEV and asset value before the patch conflict scenario"
    },
    {
     "from_id": "3.1",
     "to_id": "3.4",
     "relation_type": "module_sequence",
-    "rationale": "Authentication and lifecycle concepts before configuring Group Policy"
-   },
-   {
-    "from_id": "3.2",
-    "to_id": "3.6",
-    "relation_type": "module_sequence",
-    "rationale": "Hashing lesson before the cryptography lab"
-   },
-   {
-    "from_id": "4.1",
-    "to_id": "4.4",
-    "relation_type": "module_sequence",
-    "rationale": "Validation method before the scan report clinic"
-   },
-   {
-    "from_id": "4.2",
-    "to_id": "4.5",
-    "relation_type": "module_sequence",
-    "rationale": "CVSS, KEV and asset value before the patch conflict scenario"
-   },
-   {
-    "from_id": "5.1",
-    "to_id": "5.4",
-    "relation_type": "module_sequence",
     "rationale": "Rule design before the firewall clinic"
    },
    {
-    "from_id": "6.2",
-    "to_id": "6.4",
+    "from_id": "3.8",
+    "to_id": "3.10",
     "relation_type": "module_sequence",
     "rationale": "SIEM search syntax before the SIEM clinic"
    },
    {
-    "from_id": "6.3",
-    "to_id": "6.5",
+    "from_id": "3.9",
+    "to_id": "3.11",
     "relation_type": "module_sequence",
     "rationale": "Ticket standard before writing the three scenario tickets"
    },
    {
-    "from_id": "7.3",
-    "to_id": "7.4",
+    "from_id": "4.3",
+    "to_id": "4.4",
     "relation_type": "module_sequence",
     "rationale": "Evidence handling before the forensics timeline clinic"
    },
    {
-    "from_id": "2.6",
-    "to_id": "8.4",
+    "from_id": "1.12",
+    "to_id": "5.4",
     "relation_type": "module_sequence",
-    "rationale": "Week 2 threat brief draft is revised in the executive brief clinic"
+    "rationale": "The threat brief draft is revised in the executive brief clinic"
    },
    {
-    "from_id": "8.4",
-    "to_id": "8.6",
+    "from_id": "5.4",
+    "to_id": "5.6",
     "relation_type": "module_sequence",
     "rationale": "Executive brief clinic before the capstone brief"
    },
@@ -2922,10 +2868,14 @@
    },
    {
     "credential_id": "CRED4",
-    "name": "Partner college Network Security course (3 credits) plus 1 elective lab credit",
-    "type": "academic credit",
-    "next_stack": "Next stack: CompTIA CySA+ mapped to a partner college course"
+    "name": "CompTIA CySA+ (next stack)",
+    "type": "industry certification",
+    "next_stack": ""
    }
   ]
- }
+ },
+ "duration_weeks": 10,
+ "weekly_hours": 5.0,
+ "courses": 5,
+ "start_date": "2027-03-01"
 }

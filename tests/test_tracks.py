@@ -162,7 +162,7 @@ def test_clock_hours_and_pell_range(admin, sample):
 
     P, s = _P(sample)
     ch = clock_hours(P)
-    assert ch["total"] == pytest.approx(180, abs=1) and ch["ok"]
+    assert ch["total"] == pytest.approx(50, abs=1) and not ch["ok"]  # the 50-hour sample sits below the 150 clock-hour Workforce Pell floor
     c0 = ch["rows"][0]["course_id"]
     s.close()
     admin.post(f"/p/{sample}/method/timemap", data={f"{c0}_practice": "100"})
@@ -362,14 +362,14 @@ def test_crosswalk_pairs_sample_with_cmit(admin, as_user, sample, cmit):
     admin.post(f"/p/{sample}/crosswalk/decide", data={"all_suggested": "on"})
     with session() as s:
         a = cw.articulation(s, sample, cmit)
-        assert a["coverage"] >= 80 and a["toward"] == 3 and a["elective"] == 1 and a["all_credits"] == 4
-        assert "Recommended 3 credits toward CMIT 320 plus 1 elective" in a["line"]
+        assert a["coverage"] >= 80 and a["toward"] == 1 and a["elective"] == 0 and a["all_credits"] == 1  # 50 clock hours
+        assert "Recommended 1 credit toward CMIT 320" in a["line"]
     P, s = _P(sample)
     rb = by_id(P)
     assert rb["C2"]["score"] == 3 and rb["A6"]["score"] == 2
     s.close()
     # the credit side sees the same pairing
-    assert "Recommended 3 credits" in admin.get(f"/p/{cmit}/trace?tab=crosswalk").text
+    assert "Recommended 1 credit" in admin.get(f"/p/{cmit}/trace?tab=crosswalk").text
     # reject one, then confirm it again with a different competency
     with session() as s:
         row = cw.match(s, sample, cmit)["rows"][0]
@@ -383,7 +383,7 @@ def test_articulation_packet_outputs(admin, sample, cmit):
     csv_ = admin.get(f"/p/{sample}/crosswalk/articulation.csv")
     assert csv_.status_code == 200 and "Matched outcome" in csv_.text and "CMIT 320" in csv_.text
     doc = admin.get(f"/p/{sample}/doc/attd").text
-    assert "Articulation (Crosswalk)" in doc and "Recommended 3 credits" in doc
+    assert "Articulation (Crosswalk)" in doc and "Recommended 1 credit" in doc
 
 
 def test_library_prefers_paired_program(sample, cmit):

@@ -40,7 +40,7 @@
       <div class="field"><label for="pw">Password</label><input id="pw" type="password" name="password" class="w100" required autocomplete="current-password"></div>
       <button class="w100 sx-go">Sign in<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </form>
-    {% if first and bootstrap %}<p class="note">First sign-in: use username <b>admin</b> and the APP_PASSWORD set in Render. You then create accounts for everyone else in Admin.</p>{% endif %}
+    {% if first and bootstrap %}<p class="note">First sign-in: use username <b>admin</b> and the APP_PASSWORD set in the hosting environment. You then create accounts for everyone else in Admin.</p>{% endif %}
     <p class="sx-help">Forgot your password? Ask your Administrator to reset it.</p>
     {% endif %}
   </div>

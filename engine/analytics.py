@@ -17,7 +17,7 @@ from .db import Statement, get_record, list_records, put_record
 
 PASS = 0.7  # knowledge check pass score
 MASTERY_MIN_ITEMS = 3  # a skill state is shown only with at least this many answered items
-ANALYTICS_VERSION = 3
+ANALYTICS_VERSION = 4
 
 
 def _skill_state(correct: int, total: int) -> str:
@@ -43,7 +43,18 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
     learners = sorted({x.learner for x in st if not x.learner.startswith("preview:")})
     n = len(learners)
     L = {
-        k: {"launched": set(), "completed": set(), "dropped": None, "scores": {}, "items": defaultdict(lambda: [0, 0]), "asked": Counter(), "program_min": None, "minutes": 0.0}
+        k: {
+            "launched": set(),
+            "completed": set(),
+            "dropped": None,
+            "scores": {},
+            "items": defaultdict(lambda: [0, 0]),
+            "asked": Counter(),
+            "program_min": None,
+            "minutes": 0.0,
+            "summative": None,
+            "capstone": False,
+        }
         for k in learners
     }
     exp_total = None
@@ -62,6 +73,10 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
         elif x.verb == "completed" and oid == "PROGRAM":
             d["program_min"] = x.duration_min
             exp_total = (x.extra or {}).get("expected_min", exp_total)
+        elif x.verb == "scored" and oid == "SUMMATIVE":
+            d["summative"] = max(d["summative"] or 0, x.result_score or 0)
+        elif x.verb == "submitted" and oid == "CAPSTONE":
+            d["capstone"] = True
         elif x.verb == "scored" and oid in kc_asset:
             d["scores"][kc_asset[oid]["course_id"]] = x.result_score or 0
         elif x.verb == "answered":
@@ -102,11 +117,14 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
     first = courses[0]["modules"][0]["module_id"] if courses and courses[0]["modules"] else None
     mid = courses[max(0, len(courses) // 2 - 1)] if courses else None
     within150 = sum(1 for d in L.values() if d["program_min"] is not None and d["program_min"] <= 1.5 * exp_total)
+    n_mods = sum(len(c["modules"]) for c in courses) or 1
     funnel = [
         ("Enrolled", n),
         ("Started Course 1", sum(1 for d in L.values() if first in d["launched"])),
         (f"Finished {mid['course_id'] if mid else 'midpoint'}", sum(1 for d in L.values() if mid and {m["module_id"] for m in mid["modules"]} <= d["completed"])),
-        ("Finished every Module", sum(1 for d in L.values() if d["program_min"] is not None)),
+        ("Finished every Module", sum(1 for d in L.values() if len(d["completed"]) >= n_mods)),
+        ("Passed the summative (80 percent)", sum(1 for d in L.values() if (d["summative"] or 0) >= 0.8)),
+        ("Completed (capstone submitted)", sum(1 for d in L.values() if d["program_min"] is not None)),
         ("Completed within 150 percent", within150),
     ]
     funnel = [{"label": a, "n": b, "pct": round(100 * b / n, 1) if n else 0} for a, b in funnel]
@@ -245,6 +263,10 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
         fails = sum(1 for v in d["scores"].values() if v < PASS)
         if d["program_min"] is not None:
             status = "Completed" if d["program_min"] <= 1.5 * exp_total else "Completed late"
+        elif d["summative"] is not None and d["summative"] < 0.8:
+            status = "Summative not passed"
+        elif d["summative"] is not None and not d["capstone"]:
+            status = "Capstone not submitted"
         else:
             status = "Stopped"
         flags = []
@@ -252,6 +274,8 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
             flags.append(f"Stopped at Module {d['dropped']}")
         if fails >= 2:
             flags.append(f"Below the pass mark on {fails} knowledge checks")
+        if d["summative"] is not None and d["summative"] < 0.8:
+            flags.append(f"Summative best {round(100 * d['summative'])}% after 3 attempts (pass mark 80%)")
         if d["program_min"] is not None and d["program_min"] > 1.5 * exp_total:
             flags.append("Finished after the 150 percent window")
         progress = round(100 * len(d["completed"]) / max(1, len(order)))
@@ -261,6 +285,7 @@ def compute(s, pid: int, release: str, metrics: dict) -> dict:
                 "status": status,
                 "progress": progress,
                 "avg_score": round(100 * ability[k]) if d["scores"] else None,
+                "summative": round(100 * d["summative"]) if d["summative"] is not None else None,
                 "flags": flags,
                 "hours": round(d["minutes"] / 60, 1),
                 "asked": sum(d["asked"].values()),

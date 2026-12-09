@@ -1,4 +1,4 @@
-"""The Skills Content Studio web app.
+"""The MagicStudio web app.
 
 `app` is the ASGI entry point (uvicorn engine.web.app:app). The app is assembled in create_app(): middleware, static
 files, one router per product section (engine.web.routes), and error pages. Shared helpers live in engine.web.core.

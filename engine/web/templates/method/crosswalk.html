@@ -2,7 +2,7 @@
 {% if not mv.pair %}
 <div class="card"><h3>Pair with a {{ mv.other_label }}</h3>
 {% if mv.cands %}<form method="post" action="/p/{{ p.id }}/crosswalk/pair" class="row"><label for="oth" class="sr-only">Program</label><select id="oth" name="other">{% for c in mv.cands %}<option value="{{ c.id }}">{{ c.name }} ({{ c.profile }})</option>{% endfor %}</select>{% if can('crosswalk.confirm') %}<button>Pair</button>{% endif %}</form>{% else %}<p class="muted">No {{ mv.other_label }} exists yet.</p>{% endif %}
-{% if mv.is_sample and mv.noncredit and can('program.create') %}<form method="post" action="/p/{{ p.id }}/crosswalk/sample" class="mt"><button class="btn sec">Start CMIT 320 (credit, term-based) and pair it</button></form>{% endif %}</div>
+{% if mv.is_sample and mv.noncredit and can('program.create') %}<form method="post" action="/p/{{ p.id }}/crosswalk/sample" class="mt"><button class="btn sec">Start a sample credit course and pair it</button></form>{% endif %}</div>
 {% else %}{% set m = mv.m %}{% set a = mv.art %}
 <div class="stats">
   <div><div class="v">{{ m.rows|length }}</div><div class="l">credit {{ 'competencies' if m.cr.profile.design_templates.sequence == 'mastery' else 'outcomes' }}</div></div>

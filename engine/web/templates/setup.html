@@ -82,7 +82,7 @@
 <div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th>Account</th><th>Expertise</th><th>Degree and industry credentials</th><th>Years of practice</th><th>Courses</th><th>Location</th><th>Remove</th></tr></thead><tbody>
 {% set rows = team.members + [{}, {}, {}] %}
 {% for m in rows %}{% set i = loop.index0 %}<tr>
-<td><label class="sr-only" for="m{{i}}n">Name</label><input id="m{{i}}n" name="m{{i}}_name" value="{{ m.name }}" style="width:200px"></td>
+<td><label class="sr-only" for="m{{i}}n">Name</label><input id="m{{i}}n" name="m{{i}}_name" value="{{ m.name }}" style="width:200px" {% if m.role %}placeholder="To be named at kickoff"{% endif %}></td>
 <td><label class="sr-only" for="m{{i}}r">Role</label><select id="m{{i}}r" name="m{{i}}_role">{% for r in ROLES[1:] %}<option {{ 'selected' if r == m.role or (not m.role and r == 'Magic SME (vendor-provided)') }}>{{ r }}</option>{% endfor %}</select></td>
 <td><label class="sr-only" for="m{{i}}u">Account</label><select id="m{{i}}u" name="m{{i}}_username"><option value="">none</option>{% for u in users %}<option value="{{ u.username }}" {{ 'selected' if u.username == m.username }}>{{ u.name }}</option>{% endfor %}</select></td>
 <td><label class="sr-only" for="m{{i}}e">Expertise</label><input id="m{{i}}e" name="m{{i}}_expertise" value="{{ m.expertise }}"></td>

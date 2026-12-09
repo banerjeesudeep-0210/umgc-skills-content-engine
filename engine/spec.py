@@ -21,8 +21,8 @@ DEFAULT_ATTRIBUTES = ["Military-affiliated status", "Age band", "State of reside
 def default_spec(brief: dict) -> dict:
     occ = brief.get("occupation", {}) or {}
     sample = brief.get("sample")
-    weeks = brief.get("duration_weeks") or (8 if sample else 5)
-    weekly = brief.get("weekly_hours") or (22.5 if sample else 10)
+    weeks = brief.get("duration_weeks") or (10 if sample else 5)
+    weekly = brief.get("weekly_hours") or (5 if sample else 10)
     start = brief.get("start_date") or (dt.date.today() + dt.timedelta(days=(7 - dt.date.today().weekday()) % 7 or 7)).isoformat()
     return {
         "task_order": {

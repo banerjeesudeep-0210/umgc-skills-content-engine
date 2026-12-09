@@ -278,7 +278,7 @@ def report_rows(s, pid, key, st=None):
         scores = defaultdict(list)
         dropped, mods = set(), Counter()
         for x in st:
-            if x.verb == "scored":
+            if x.verb == "scored" and x.object_id != "SUMMATIVE":
                 scores[x.learner].append(x.result_score or 0)
             if x.verb == "dropped":
                 dropped.add(x.learner)

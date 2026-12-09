@@ -53,7 +53,7 @@ LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "120"))
 LLM_LIVE = bool(ANTHROPIC_API_KEY) and not _bool("FORCE_MOCK_LLM")
 
 # Product
-PRODUCT_NAME = os.getenv("PRODUCT_NAME", "Skills Content Studio").strip()
+PRODUCT_NAME = os.getenv("PRODUCT_NAME", "MagicStudio").strip()
 COMPANY_NAME = os.getenv("COMPANY_NAME", "Magic EdTech").strip()
 DEMO_FEATURES = _bool("DEMO_FEATURES", True)  # Administrator-only demo autopilot; set false in production
 

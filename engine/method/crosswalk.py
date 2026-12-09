@@ -199,7 +199,7 @@ def articulation(s, nc_pid: int, cr_pid: int) -> dict:
         "course_code": code,
         "course_credits": course_credits,
         "line": (
-            f"Recommended {toward} credits toward {code}"
+            f"Recommended {toward} credit{'s' if toward != 1 else ''} toward {code}"
             + (f" plus {all_credits - toward} elective credit(s)" if all_credits - toward > 0 and toward else "")
             + f": {m['coverage']} percent of {code} outcomes matched and confirmed, {total} clock hours."
             if toward

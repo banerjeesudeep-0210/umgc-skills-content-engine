@@ -44,7 +44,7 @@
 <div class="kpis">
   <div><div class="k">Progress to completion</div><div class="v">{{ prog.row.progress }}%</div><div class="l">{{ prog.graph.completed }} of {{ prog.graph.modules }} Modules</div></div>
   <div class="strong"><div class="k">Status</div><div class="v" style="font-size:17px">{{ prog.row.status }}</div><div class="l">window: {{ (pr.duration_weeks * 1.5)|round|int }} weeks</div></div>
-  <div><div class="k">Average score</div><div class="v">{{ prog.row.avg_score if prog.row.avg_score is not none else 'n/a' }}{{ '%' if prog.row.avg_score is not none }}</div><div class="l">pass mark 70% on knowledge checks</div></div>
+  <div><div class="k">Summative best</div><div class="v">{{ prog.row.summative if prog.row.summative is not none else 'n/a' }}{{ '%' if prog.row.summative is not none }}</div><div class="l">pass mark 80%; knowledge check average {{ prog.row.avg_score if prog.row.avg_score is not none else 'n/a' }}{{ '%' if prog.row.avg_score is not none }}</div></div>
 </div>
 <div class="grid2">
   <div class="card"><h2 style="margin-top:0">To complete the program</h2>

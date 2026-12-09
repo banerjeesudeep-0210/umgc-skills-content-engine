@@ -56,7 +56,7 @@ def start_sample(request: Request):
     if r := deny(request, "program.create", "/"):
         return r
     pid = create_program(sample_brief())
-    return back(f"/p/{pid}", msg="Sample Program started (8 weeks, 22.5 learner hours a week). Workers are drafting the skills map.")
+    return back(f"/p/{pid}", msg="Sample Program started (5 Courses, 10 weeks, 5 learner hours a week). Workers are drafting the skills map.")
 
 
 @router.post("/programs/new")

@@ -11,7 +11,7 @@
     <p>{% if cur_week %}You are in week {{ cur_week.n }} of {{ weeks|length }}. {% endif %}Plan about {{ spec.program.weekly_hours }} hours a week; your progress saves as you go.</p>
     <dl class="lx-stats">
       <div><dt>Modules done</dt><dd>{{ n_done }} of {{ n_modules }}</dd></div>
-      <div><dt>Average score</dt><dd>{{ row.avg_score if row and row.avg_score is not none else 'n/a' }}{{ '%' if row and row.avg_score is not none }}</dd></div>
+      <div><dt>Knowledge check average</dt><dd>{{ row.avg_score if row and row.avg_score is not none else 'n/a' }}{{ '%' if row and row.avg_score is not none }}</dd></div>
       <div><dt>Status</dt><dd>{{ row.status if row else 'Not started' }}</dd></div>
     </dl>
   </div>

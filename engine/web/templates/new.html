@@ -11,7 +11,7 @@
 </fieldset>
 <fieldset id="creditbox" hidden><legend>Course profile and outcomes (faculty-owned)</legend>
   <div class="grid4">
-    <div class="field"><label for="cc">Course code</label><input id="cc" name="course_code" class="w100" placeholder="e.g. CMIT 320"></div>
+    <div class="field"><label for="cc">Course code</label><input id="cc" name="course_code" class="w100" placeholder="e.g. NETW 320"></div>
     <div class="field"><label for="lv">Level</label><select id="lv" name="level" class="w100"><option>Undergraduate</option><option>Graduate</option></select></div>
     <div class="field"><label for="cd">Credits</label><input id="cd" name="credits" type="number" min="1" max="12" value="3"></div>
     <div class="field"><label style="display:flex;gap:8px;align-items:center;margin-top:22px;font-weight:400"><input type="checkbox" name="competency_based" onchange="pt()">Competency-based, untimed</label></div>
@@ -21,8 +21,8 @@
     <div class="field"><label for="cout">Course outcomes, one per line</label><textarea id="cout" name="course_outcomes" rows="6" placeholder="Analyze network traffic to identify indicators of compromise"></textarea><div class="help">Written by faculty or taken from the catalog. The studio checks them; it does not rewrite them.</div></div>
     <div class="field"><label for="pout">Program outcomes the course serves, one per line</label><textarea id="pout" name="program_outcomes" rows="6"></textarea></div>
   </div>
-  <div class="field"><label for="pre">Prerequisites</label><input id="pre" name="prerequisites" class="w100" placeholder="e.g. CMIT 202 or equivalent experience"></div>
-  <p class="muted">UMGC courses run 4 to 8 weeks or untimed, and are instructor-led: the AI supports the instructor and never replaces their judgment.</p>
+  <div class="field"><label for="pre">Prerequisites</label><input id="pre" name="prerequisites" class="w100" placeholder="e.g. an introductory networking course or equivalent experience"></div>
+  <p class="muted">Credit courses run 4 to 8 weeks or untimed, and are instructor-led: the AI supports the instructor and never replaces their judgment.</p>
 </fieldset>
 <div class="grid2">
 <fieldset><legend>Statement of Work</legend>
@@ -34,11 +34,11 @@
 </fieldset>
 <fieldset><legend>Length and structure</legend>
   <div class="grid3">
-    <div class="field"><label for="dw">Duration (weeks)</label><input id="dw" type="number" name="duration_weeks" min="1" max="52" value="8" required></div>
-    <div class="field"><label for="wh">Learner hours per week</label><input id="wh" type="number" name="weekly_hours" min="1" max="60" step="0.5" value="22.5" required></div>
-    <div class="field"><label for="cs">Courses</label><input id="cs" type="number" name="courses" min="1" max="30" value="8"><div class="help">Defaults to one per week.</div></div>
+    <div class="field"><label for="dw">Duration (weeks)</label><input id="dw" type="number" name="duration_weeks" min="1" max="52" value="10" required></div>
+    <div class="field"><label for="wh">Learner hours per week</label><input id="wh" type="number" name="weekly_hours" min="1" max="60" step="0.5" value="5" required></div>
+    <div class="field"><label for="cs">Courses</label><input id="cs" type="number" name="courses" min="1" max="30" value="5"><div class="help">Typical: one Course every two weeks.</div></div>
   </div>
-  <p class="muted" id="hours">Total: 180 learner hours.</p>
+  <p class="muted" id="hours">Total: 50 learner hours.</p>
   <div class="field"><label for="rm">Required Modules (if the Statement of Work names any)</label><textarea id="rm" name="required_modules" rows="2"></textarea></div>
   <div class="field"><label for="ar">Assessment requirements</label><textarea id="ar" name="assessment_requirements" rows="2" placeholder="e.g. practice exam aligned to the credential; one capstone"></textarea></div>
 </fieldset>

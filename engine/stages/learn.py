@@ -19,6 +19,7 @@ from ..clients import llm
 from ..db import Statement, get_record, list_records, log, put_record, session
 
 SUMMATIVE = re.compile(r"\b(do|complete|finish|write|solve|answer|give me)\b.*\b(lab|exam|quiz|capstone|assessment|knowledge check|test)\b", re.I)
+PASS_SUMMATIVE = 0.8  # summative pass mark (completion rule)
 SENSITIVE = re.compile(r"\b(hack (my|into)|someone's password|steal|ddos (a|my)|self-harm|suicide|kill|weapon)\b", re.I)
 
 
@@ -223,14 +224,14 @@ def run_cohort(program_id: int, payload: dict):
     for i in range(n_learners):
         L = f"L{i + 1:03d}"
         theta = rng.gauss(0, 1)
-        pace = math.exp(rng.gauss(0.03, 0.28))
+        pace = math.exp(rng.gauss(0.0, 0.22))
         total = 0.0
         done_course = None
         dropped = False
         for idx, (c, m) in enumerate(modules):
             mid = m["module_id"]
-            p_drop = 0.003 + (0.16 if (mid == hs["dropoff_module"] and rev(f"M-{mid}") == 1) else 0) + (0.01 if theta < -1.3 else 0)
-            ratio = 2.4 if (mid == hs["slow_module"] and rev(f"M-{mid}") == 1) else 1.0
+            p_drop = 0.002 + (0.24 if (mid == hs["dropoff_module"] and rev(f"M-{mid}") == 1) else 0) + (0.006 if theta < -1.3 else 0)
+            ratio = 3.0 if (mid == hs["slow_module"] and rev(f"M-{mid}") == 1) else 1.0
             dur = exp_min[mid] * pace * ratio * (1 + rng.gauss(0, 0.12))
             rows.append(dict(program_id=program_id, learner=L, verb="launched", object_id=f"M-{mid}", extra={"release": release}))
             if rng.random() < p_drop:
@@ -293,16 +294,39 @@ def run_cohort(program_id: int, payload: dict):
                             )
                         )
         if not dropped:
-            rows.append(
-                dict(
-                    program_id=program_id,
-                    learner=L,
-                    verb="completed",
-                    object_id="PROGRAM",
-                    duration_min=round(total, 1),
-                    extra={"release": release, "expected_min": round(sum(exp_min.values()), 1)},
+            # completion rule: every Module done, the summative passed at 80 percent or higher within 3 attempts,
+            # and the capstone submitted; only then is the Program completed
+            best = 0.0
+            for att in (1, 2, 3):
+                sc = min(1.0, max(0.0, 0.82 + 0.085 * theta + 0.05 * (att - 1) + rng.gauss(0, 0.05)))
+                best = max(best, sc)
+                rows.append(
+                    dict(
+                        program_id=program_id,
+                        learner=L,
+                        verb="scored",
+                        object_id="SUMMATIVE",
+                        result_score=round(sc, 3),
+                        result_success=sc >= PASS_SUMMATIVE,
+                        extra={"release": release, "attempt": att},
+                    )
                 )
-            )
+                if sc >= PASS_SUMMATIVE:
+                    break
+            submitted = best >= PASS_SUMMATIVE and rng.random() < 0.97
+            if submitted:
+                rows.append(dict(program_id=program_id, learner=L, verb="submitted", object_id="CAPSTONE", extra={"release": release}))
+            if submitted:
+                rows.append(
+                    dict(
+                        program_id=program_id,
+                        learner=L,
+                        verb="completed",
+                        object_id="PROGRAM",
+                        duration_min=round(total, 1),
+                        extra={"release": release, "expected_min": round(sum(exp_min.values()), 1)},
+                    )
+                )
     with session() as s:
         s.bulk_insert_mappings(Statement, rows)
         put_record(s, program_id, "cohort", release, {"release": release, "learners": n_learners, "statements": len(rows), "hotspots": hs}, status="done")

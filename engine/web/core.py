@@ -76,13 +76,14 @@ def program_visible(u, pid: int) -> bool:
 
 
 def visible_program_ids(u) -> set[int] | None:
-    """None means every Program."""
+    """The Programs this person sees in lists: archived Programs are hidden from everyone (still reachable by link)."""
     if u is None:
         return set()
-    if rbac.org_of(u.role) != "Client":
-        return None
     with session() as s:
-        return {m.program_id for m in s.query(ProgramMember).filter(ProgramMember.user_id == u.id)}
+        live = {p.id for p in s.execute(select(Program)).scalars() if not (p.brief or {}).get("archived")}
+        if rbac.org_of(u.role) != "Client":
+            return live
+        return live & {m.program_id for m in s.query(ProgramMember).filter(ProgramMember.user_id == u.id)}
 
 
 SECTIONS = [
