@@ -17,7 +17,7 @@ from .db import Statement, get_record, list_records, put_record
 
 PASS = 0.7  # knowledge check pass score
 MASTERY_MIN_ITEMS = 3  # a skill state is shown only with at least this many answered items
-ANALYTICS_VERSION = 4
+ANALYTICS_VERSION = 5
 
 
 def _skill_state(correct: int, total: int) -> str:
