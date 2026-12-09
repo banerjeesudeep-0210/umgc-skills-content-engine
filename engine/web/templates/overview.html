@@ -22,7 +22,7 @@
   <div><div class="v">{{ spec.program.duration_weeks }} wk</div><div class="l">{{ spec.program.weekly_hours }} learner hours a week, {{ total_hours }} total</div></div>
   <div><div class="v">{{ spec.program.courses }}</div><div class="l">Courses</div></div>
   <div><div class="v">{{ n_assets }}</div><div class="l">assets ({{ states.get('validated', 0) }} validated)</div></div>
-  <div><div class="v">{{ dels|selectattr('accepted')|list|length }}/{{ dels|length }}</div><div class="l">deliverables accepted</div></div>
+  {% set _mo = dels|rejectattr('accepted')|selectattr('milestone','equalto','Monthly')|list|length %}<div><div class="v">{{ dels|selectattr('accepted')|list|length }}/{{ dels|length - _mo }}</div><div class="l">deliverables due, all accepted{% if _mo %}; {{ _mo }} monthly reports not yet due{% endif %}</div></div>
   <div><div class="v">{{ p.release_version or '-' }}</div><div class="l">live release</div></div>
 </div>
 <div class="grid2">

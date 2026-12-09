@@ -41,6 +41,7 @@ PERSONAS = {
     "sme3": "Magic SME, second-SME accuracy review",
     "a11y": "Magic Accessibility Specialist",
     "editor": "Magic Editor",
+    "id_a11y": "Magic Instructional Designer with Accessibility Lead",
     "pm": "Magic Project Manager",
 }
 EMPLOYERS = [
@@ -58,8 +59,10 @@ def who(key: str) -> str:
 def _gate_decider(key: str, kind: str) -> tuple[str, str]:
     if kind == "validation":
         g = key.rsplit(":g", 1)[-1] if ":g" in key else ""
-        by = {"1": "sme1", "2": "qa", "3": "a11y", "4": "editor", "5": "sme3"}.get(g, "qa")
+        by = {"1": "sme1", "2": "id", "3": "a11y", "4": "id_a11y", "5": "editor"}.get(g, "qa")  # owners as in VALIDATION_GATES
         return who(by), "Findings reviewed; no blocking issues."
+    if key == "client.launch":
+        return who("sponsor"), "Approved: launch readiness report accepted."
     if key.startswith("client."):
         return who("client"), {
             "client.skills_map": "Approved: skills map reviewed against the Statement of Work and the employer panel input.",

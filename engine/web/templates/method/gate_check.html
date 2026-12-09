@@ -1,15 +1,16 @@
 {% from "method/_m.html" import st %}
 {% set g = mv.g %}
 <p class="lead">{{ g.gate }}: the release checklist from the {{ profile.name }} profile, each criterion linked to its evidence. The checklist is recorded with every release; a named person signs it off.</p>
-{% set hrs = program_hours or 0 %}{% if 'Pell' in g.gate and hrs and hrs < 150 %}<div class="card tint"><b>This Program is not sized for Workforce Pell.</b> It runs {{ hrs|round(1) }} clock hours; Workforce Pell needs 150 to 599. The check still runs on every noncredit release, so a Program meant for Pell is designed to the criteria from the start and its gaps show here before launch.</div>{% endif %}
+{% set hrs = program_hours or 0 %}{% if not g.pell_sized %}<div class="card tint"><b>This Program is not sized for Workforce Pell.</b> It runs {{ hrs|round(1) }} clock hours; Workforce Pell needs 150 to 599. The noncredit release check below leaves out the Workforce Pell items (clock-hour range, weekly instructor contact, credit crosswalk); the full Pell readiness rubric stays available for a Program meant for Pell.</div>{% endif %}
 <div class="stats"><div><div class="v">{{ g.passed }} of {{ g.total }}</div><div class="l">release criteria met</div></div>
 <div><div class="v">{{ g.checks|selectattr('ok')|list|length }} of {{ g.checks|length }}</div><div class="l">design checks pass</div></div>
-{% if mv.rubric %}<div><div class="v">{{ mv.rubric.total }} of {{ mv.rubric.points }}</div><div class="l">readiness rubric ({{ mv.rubric.pct }} percent)</div></div>{% endif %}
+{% if mv.rubric and g.pell_sized %}<div><div class="v">{{ mv.rubric.total }} of {{ mv.rubric.points }}</div><div class="l">readiness rubric ({{ mv.rubric.pct }} percent)</div></div>{% endif %}
 {% if mv.qr %}<div><div class="v">{{ mv.qr.met }} of {{ mv.qr.total }}</div><div class="l">quality review items met</div></div>{% endif %}</div>
 <div class="card tint">{{ g.note }}</div>
 <div class="grid2 mt">
 <div class="card"><h3>Release checklist</h3><table><thead><tr><th>Criterion</th><th>Evidence</th><th>Status</th></tr></thead><tbody>
-{% for r in g.release %}<tr><td>{{ r.label }}<div class="muted small">{{ r.evidence }}</div></td><td>{{ r.detail }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}</td><td>{{ st(r.ok) }}</td></tr>{% endfor %}</tbody></table></div>
+{% for r in g.release %}<tr><td>{{ r.label }}<div class="muted small">{{ r.evidence }}</div></td><td>{{ r.detail }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}</td><td>{{ st(r.ok) }}</td></tr>{% endfor %}
+{% for r in g.not_applicable %}<tr class="muted"><td>{{ r.label }}</td><td>{{ r.detail }}</td><td><span class="pill soft">Not applicable</span></td></tr>{% endfor %}</tbody></table></div>
 <div class="card"><h3>Design checks</h3><table><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody>
 {% for r in g.checks %}<tr><td>{{ r.label }}<div class="muted small">{{ r.stage|capitalize }}</div></td><td>{{ r.detail }}{% if r.link %} <a href="/p/{{ p.id }}/{{ r.link }}">Open</a>{% endif %}</td><td>{{ st(r.ok) }}</td></tr>{% endfor %}</tbody></table>
 <p class="muted small">Checks suggest; they never rewrite content.</p></div></div>
@@ -17,7 +18,7 @@
 {% if g.signoff %}<p>Signed off by <b>{{ g.signoff.saved_by }}</b> ({{ g.signoff.role }}) on {{ g.signoff.saved_at[:10] }} with {{ g.signoff.passed }} of {{ g.signoff.total }} criteria met.{% if g.signoff.note %} Note: {{ g.signoff.note }}{% endif %}</p>{% else %}<p class="muted">Not signed off. {{ profile.ui.gate1_approver }} or another client approver signs off.</p>{% endif %}
 {% if can('release.signoff') %}<form method="post" action="/p/{{ p.id }}/method/signoff" class="row"><label for="son" class="sr-only">Note</label><input id="son" name="note" placeholder="Note (optional)" style="min-width:320px">{% if g.signoff %}<label style="font-weight:400"><input type="checkbox" name="clear"> Withdraw</label>{% endif %}<button>{{ 'Update sign-off' if g.signoff else 'Sign off' }}</button></form>{% endif %}</div>
 {% if mv.rubric %}{% set rb = mv.rubric %}
-<h2 class="mt">Workforce Pell readiness rubric</h2>
+<h2 class="mt">Workforce Pell readiness rubric</h2>{% if not g.pell_sized %}<p class="muted">For reference only: this Program is not sized for Workforce Pell, so the rubric does not decide its release.</p>{% endif %}
 <p class="muted">38 criteria, 0 to 3 each: 3 Met, 2 Met with action, 1 Designed with proof pending, 0 Not yet met. The studio scores each one from the Program's evidence; a person can set any score with a reason. Readiness, never eligibility.</p>
 <div class="stats">{% for k in [3,2,1,0] %}<div><div class="v">{{ rb.counts[k] }}</div><div class="l">at {{ k }}: {{ mv.scores[k] }}</div></div>{% endfor %}<div><div class="v">{{ 'Yes' if rb.credit_ready else 'Not yet' }}</div><div class="l">credit evaluation ready (C and D at 2+)</div></div></div>
 {% for sec in rb.sections %}<div class="card mt"><div class="row" style="justify-content:space-between"><h3 style="margin:0">{{ sec.key }}. {{ sec.name }}</h3><span class="pill soft">{{ sec.score }} of {{ sec.points }}</span></div><p class="muted small">{{ sec.source }}</p>

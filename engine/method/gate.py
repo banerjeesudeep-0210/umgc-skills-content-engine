@@ -10,16 +10,40 @@ from .shared import Program, memo
 STATUS = {True: "Pass", False: "Gap", None: "Needs evidence"}
 
 
+PELL_ONLY_CRITERIA = {"pell_hours", "pell_interaction", "pell_crosswalk"}
+PELL_ONLY_CHECKS = {"clock_hours", "interaction_plan"}
+
+
+def _pell_sized(P: Program) -> bool:
+    """A Program under the profile's clock-hour floor is not sized for Workforce Pell: the Pell-only items do not apply."""
+    if "clock_hour_min" not in P.profile:
+        return True
+    try:
+        from .pell import by_id
+
+        return by_id(P)["A2"]["score"] >= 2
+    except Exception:
+        return True
+
+
 @memo
 def evaluate(P: Program) -> dict:
     load_all()
+    sized = _pell_sized(P)
+    na = []
     checks = []
     for c in P.profile.get("checks", []):
+        if not sized and c["id"] in PELL_ONLY_CHECKS:
+            na.append(dict(c, status="Not applicable", detail="Workforce Pell item; this Program is not sized for Workforce Pell"))
+            continue
         fn = CHECKS.get(c["id"])
         ok, detail, link = fn(P) if fn else (None, "Not evaluated by the studio; recorded by a person", "")
         checks.append(dict(c, ok=ok, status=STATUS[ok], detail=detail, link=link))
     rel = []
     for c in P.profile.get("release_checklist", []):
+        if not sized and c["id"] in PELL_ONLY_CRITERIA:
+            na.append(dict(c, status="Not applicable", detail="Workforce Pell item; this Program is not sized for Workforce Pell"))
+            continue
         fn = CRITERIA.get(c["id"])
         ok, detail, link = fn(P) if fn else (None, "Recorded by a person", "")
         rel.append(dict(c, ok=ok, status=STATUS[ok], detail=detail, link=link))
@@ -31,8 +55,10 @@ def evaluate(P: Program) -> dict:
         "total": len(rel),
         "signoff": so,
         "all_pass": all(r["ok"] for r in rel),
-        "note": P.profile.get("release_note", ""),
-        "gate": P.profile.get("release_gate", ""),
+        "note": P.profile.get("release_note", "") if sized else "Noncredit release readiness. The Program is under 150 clock hours, so Workforce Pell items are shown as not applicable.",
+        "gate": P.profile.get("release_gate", "") if sized else "Noncredit release readiness check",
+        "not_applicable": na,
+        "pell_sized": sized,
     }
 
 

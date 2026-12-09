@@ -9,7 +9,7 @@
   <div><div class="k">Completed within 100% of time</div><div class="v">{{ m.completion.within_100_pct }}%</div><div class="l">{{ m.completion.expected_hours }} expected hours</div></div>
   <div class="strong"><div class="k">Completed within 150% of time</div><div class="v">{{ m.completion.within_150_pct }}%</div><div class="l">Target {{ m.completion.target_150_pct }}% | {{ 'met' if m.completion.within_150_pct >= m.completion.target_150_pct else 'not met' }}</div></div>
   <div><div class="k">Completed at any pace</div><div class="v">{{ m.completion.completed_pct }}%</div><div class="l">of {{ an.learners }} learners</div></div>
-  <div><div class="k">Likely content issues</div><div class="v">{{ an.summary.issues }}</div><div class="l"><a href="?tab=path">See them on the learning path</a></div></div>
+  <div><div class="k">Content signals</div><div class="v">{{ an.flagged|length }}</div><div class="l">{{ an.summary.issues }} likely issues, the rest to watch. <a href="?tab=path">Learning path</a></div></div>
 </div>
 <div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
   <div class="card"><div class="row" style="margin-bottom:6px"><h2 style="margin:0;flex:1">Course by Course: passed, failed, not attempted</h2>
@@ -22,7 +22,7 @@
   </div>
 </div>
 <div class="grid2 mt">
-  <div class="card"><div class="row"><h2 style="margin:0;flex:1">Likely content issues</h2><a href="?tab=path" class="muted">Learning path</a></div>
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">Content signals</h2><a href="?tab=path" class="muted">Learning path</a></div>
     {% for x in an.flagged[:4] %}{{ hot(x) }}{% else %}<p class="muted">No Module or knowledge check shows more than one signal.</p>{% endfor %}
     <p class="muted mt">A flag shows where problems cluster, not proof of the cause. A subject matter expert reviews before any change.</p></div>
   <div class="card"><h2 style="margin-top:0">Completion by group</h2><p class="muted">Aggregate only, groups under 10 hidden. Never used to flag a learner.</p>

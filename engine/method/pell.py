@@ -140,9 +140,10 @@ def _evaluate(P: Program) -> dict:
         "skills?tab=map",
     )
     dem = sm.get("demand_total_region")
+    alt = pr.get("demand_evidence", "")
     e["B2"] = (
-        2 if dem else 0,
-        f"{dem} Lightcast postings in {sm.get('region_label', 'the region')}" if dem else "No Lightcast postings data",
+        2 if (dem or alt) else 0,
+        f"{dem} Lightcast postings in {sm.get('region_label', 'the region')}" if dem else (f"{alt}; Lightcast postings connect with the client license" if alt else "No Lightcast postings data"),
         "Restate with state labor-market data in the application",
         "skills?tab=map",
     )
