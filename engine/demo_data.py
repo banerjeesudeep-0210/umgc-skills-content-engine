@@ -212,12 +212,12 @@ def _drain(pids: set, budget_s: float) -> int:
     n, t0 = 0, time.time()
     while time.time() - t0 < budget_s:
         with session() as s:
-            mine = s.execute(select(Job.id).where(Job.status.in_(["queued", "running"]), Job.program_id.in_(pids)).limit(1)).first()
+            mine = s.execute(select(Job.id).where(Job.status == "queued", Job.program_id.in_(pids)).limit(1)).first()
             if mine is None:
                 return n
         job = _claim_mine(config.ALL_QUEUES, pids)
-        if job is None:
-            time.sleep(1.0)
+        if job is None:  # queued but not yet available (backoff), or taken by a hosted worker
+            time.sleep(2.0)
             continue
         tok = demo.set_current(job.program_id)
         try:
