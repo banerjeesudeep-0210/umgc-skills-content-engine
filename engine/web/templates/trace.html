@@ -36,6 +36,9 @@
 {% elif tab == 'workbook' %}
 <p class="lead">The requirements traceability matrix as an Excel workbook: occupation, sources, skills with Lightcast IDs and demand, competencies, objectives, Courses and Modules, assessments, prerequisites, seat time, trace matrix, coverage, credentials, declared against observed skills, release scores, defects, provenance, gates, tickets, releases, team and every API call. No blank cells: anything not yet known says why. A Data_Dictionary sheet explains every sheet.</p>
 <div class="row"><a class="btn" href="/p/{{ p.id }}/download/workbook">Download the traceability workbook (.xlsx)</a><a class="btn sec" href="/p/{{ p.id }}/download/trace.json">Trace as JSON</a></div>
+{% if wbp %}<div class="card mt"><h3>Preview: {{ wbp.sheet }}</h3><p class="muted">First {{ wbp.rows|length }} of {{ wbp.total }} rows, read from the workbook the download builds. {{ wbp.sheets|length }} sheets.</p>
+<nav class="tabs" aria-label="Workbook sheets" style="flex-wrap:wrap">{% for n in wbp.sheets %}<a href="?tab=workbook&sheet={{ n }}" {% if n == wbp.sheet %}class="on" aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav>
+<div style="overflow-x:auto"><table class="wbprev" style="font-size:12px"><thead><tr>{% for h in wbp.header %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in wbp.rows %}<tr>{% for v in r %}<td>{{ v[:90] }}{% if v|length > 90 %}...{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>{% endif %}
 
 {% elif tab == 'attd' %}
 <div class="row"><p class="lead">Credit evaluation packet: syllabi, assessments and grading, SME credentials, seat time, credential sample, effective date, prerequisites and on-the-job hours, generated from the approved records.</p><a class="btn right" href="/p/{{ p.id }}/doc/attd.docx">Download Word</a></div>

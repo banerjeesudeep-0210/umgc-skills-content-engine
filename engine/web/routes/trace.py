@@ -12,8 +12,26 @@ from ..core import ppage, tab_of
 router = APIRouter()
 
 
+def _wb_preview(pid: int, sheet: str | None, limit: int = 14):
+    """The first rows of one sheet, read back from the same workbook the download builds."""
+    import io
+
+    from openpyxl import load_workbook
+
+    wb = load_workbook(io.BytesIO(exports.workbook(pid)), read_only=True)
+    names = wb.sheetnames
+    pick = sheet if sheet in names else ("Trace_Matrix" if "Trace_Matrix" in names else names[0])
+    ws = wb[pick]
+    rows, total = [], 0
+    for r in ws.iter_rows(values_only=True):
+        total += 1
+        if len(rows) <= limit:
+            rows.append(["" if v is None else str(v) for v in r])
+    return {"sheets": names, "sheet": pick, "header": rows[0] if rows else [], "rows": rows[1:], "total": max(total - 1, 0)}
+
+
 @router.get("/p/{pid}/trace", response_class=HTMLResponse)
-def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None):
+def trace(request: Request, pid: int, skill: str | None = None, assessment: str | None = None, sheet: str | None = None):
     tab = tab_of(request, "trace")
     with session() as s:
         sm = get_record(s, pid, "skills_map")
@@ -21,8 +39,9 @@ def trace(request: Request, pid: int, skill: str | None = None, assessment: str 
         assets = {r.key: r.data for r in list_records(s, pid, "asset")}
         rels = sorted([r.key for r in list_records(s, pid, "release")], key=lambda k: [int(x) for x in k.split(".")])
     attd = docsgen.build(pid, "attd") if tab == "attd" else None
+    wbp = _wb_preview(pid, sheet) if tab == "workbook" else None
     if not (sm and bp):
-        return ppage(request, pid, "trace", "trace.html", tab=tab, ready=False, attd=attd, rels=rels)
+        return ppage(request, pid, "trace", "trace.html", tab=tab, ready=False, attd=attd, rels=rels, wbp=wbp)
     sm, bp = sm.data, bp.data
     skills_ = {k["skill_id"]: k for k in sm["skills"]}
     comps = {c["competency_id"]: c for c in sm["competencies"]}
@@ -63,7 +82,7 @@ def trace(request: Request, pid: int, skill: str | None = None, assessment: str 
                 "occupation": sm["occupation"],
                 "comps": comps,
             }
-    return ppage(request, pid, "trace", "trace.html", tab=tab, ready=True, sm=sm, bp=bp, down=down, up=up, skill=skill, assessment=assessment, attd=attd, rels=rels)
+    return ppage(request, pid, "trace", "trace.html", tab=tab, ready=True, sm=sm, bp=bp, down=down, up=up, skill=skill, assessment=assessment, attd=attd, rels=rels, wbp=wbp)
 
 
 @router.get("/p/{pid}/download/workbook")
