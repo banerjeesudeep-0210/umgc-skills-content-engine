@@ -42,7 +42,7 @@ def improve_page(request: Request, pid: int):
 
 
 def decision_log(tickets: list[dict]) -> list[dict]:
-    """Decided tickets grouped by release, signal and outcome, newest release first, so a long cohort scan reads as a few decisions."""
+    """Decided tickets grouped by release, signal and outcome, in release order, so a long cohort scan reads as a few decisions."""
     groups: dict = {}
     for t in tickets:
         if t.get("status") == "proposed":
@@ -54,13 +54,13 @@ def decision_log(tickets: list[dict]) -> list[dict]:
         if t.get("target_asset"):
             g["targets"].add(t["target_asset"])
         if dec.get("by"):
-            g["by"].add(f"{dec['by']} ({dec.get('role', '')})" if dec.get("role") else dec["by"])
+            g["by"].add(dec["by"])
         g["at"] = max(g["at"], dec.get("at", "") or "")
     out = list(groups.values())
     for g in out:
         g["targets"] = sorted(g["targets"])
         g["by"] = sorted(g["by"])
-    out.sort(key=lambda g: ([int(x) for x in g["release"].split(".") if x.isdigit()], len(g["tickets"])), reverse=True)
+    out.sort(key=lambda g: ([int(x) for x in g["release"].split(".") if x.isdigit()], len(g["tickets"]), g["signal"]))
     return out
 
 

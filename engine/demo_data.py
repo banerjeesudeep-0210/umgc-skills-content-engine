@@ -355,7 +355,34 @@ def _close_tickets(pid: int) -> None:
     for t in _tickets(pid):
         cls = t.get("change_class") or "routine"
         by, role = (who("client"), "Client") if cls == "material" else (who("lxa"), "Magic")
-        decide_ticket(pid, t["ticket_id"], "reject", by, role, cls, "Deferred to the quarterly review; signal is within tolerance in release 1.1.")
+        decide_ticket(pid, t["ticket_id"], "reject", by, role, cls, _defer_note(t))
+
+
+def _defer_note(t: dict) -> str:
+    if t["signal"].startswith("Item") and "Almost everyone" in t.get("detail", ""):
+        return "Deferred to the quarterly item review: formative knowledge-check item, where high facility is expected."
+    if t["signal"].startswith("Item"):
+        return "Deferred to the quarterly item review with the subject matter expert."
+    return "Deferred to the quarterly review; the signal is within tolerance in release 1.1."
+
+
+def renote_deferred(pid: int) -> int:
+    """Re-word the deferral notes on decided tickets with the reason that applies to each signal."""
+    n = 0
+    with locked(pid) as s:
+        for r in list_records(s, pid, "ticket"):
+            d = dict(r.data)
+            dec = dict(d.get("decision") or {})
+            if d.get("status") != "rejected" or not dec.get("note", "").startswith("Deferred"):
+                continue
+            new = _defer_note(d)
+            old = dec["note"]
+            dec["note"] = new
+            d["decision"] = dec
+            d["ai_proposed_response"] = d.get("ai_proposed_response", "").replace("Reviewer note: " + old, "Reviewer note: " + new)
+            r.data = d
+            n += 1
+    return n
 
 
 def _refresh(pid: int) -> None:
@@ -468,7 +495,12 @@ def main(argv=None) -> None:
     ap.add_argument("--unarchive", nargs="+", type=int)
     ap.add_argument("--redate", type=int, help="put a Program's register submissions on its planned calendar")
     ap.add_argument("--requa", type=int, help="rebuild a Program's QA report")
+    ap.add_argument("--renote", type=int, help="re-word deferral notes on a Program's decided tickets")
     a = ap.parse_args(argv)
+    if a.renote:
+        init_db()
+        print("renoted", renote_deferred(a.renote))
+        return
     if a.redate or a.requa:
         init_db()
         if a.redate:
