@@ -61,6 +61,7 @@ DEMO_FEATURES = _bool("DEMO_FEATURES", True)  # Administrator-only demo autopilo
 ON_RENDER = bool(os.getenv("RENDER"))
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production" if ON_RENDER else "development").strip().lower()
 COOKIE_SECURE = _bool("COOKIE_SECURE", ENVIRONMENT == "production")
+PRODUCT_RELEASE = os.getenv("PRODUCT_RELEASE", "5.1").strip()  # product release shown to users; VERSION is the build
 VERSION = os.getenv("RENDER_GIT_COMMIT", os.getenv("APP_VERSION", "dev"))[:12]
 
 # Web

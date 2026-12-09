@@ -103,7 +103,7 @@ def autopilot_step(program_id: int, who: str = "Demo reviewer") -> int:
                     d = dict(r.data)
                     d["employers"] = d.get("employers") or ["[Demo employer 1]", "[Demo employer 2]", "[Demo employer 3, client nominee]"]
                     r.data = d
-            err = decide_gate(program_id, key, "approve", who, "Approved (demo autopilot)")
+            err = decide_gate(program_id, key, "approve", who, "Approved (sandbox fast-forward)")
         n += not err
     return n
 

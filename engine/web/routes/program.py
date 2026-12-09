@@ -66,10 +66,10 @@ def pause(request: Request, pid: int):
 @router.post("/p/{pid}/autopilot")
 def autopilot(request: Request, pid: int):
     if not config.DEMO_FEATURES:
-        return back(f"/p/{pid}", err="Demo autopilot is turned off on this installation.")
+        return back(f"/p/{pid}", err="Sandbox fast-forward is turned off on this installation.")
     if r := deny(request, "autopilot", f"/p/{pid}"):
         return r
-    n = autopilot_step(pid, f"{who(request)} (demo autopilot)")
+    n = autopilot_step(pid, f"{who(request)} (sandbox fast-forward)")
     return back(f"/p/{pid}", msg=f"Autopilot recorded {n} decision(s). Gates with blocking findings were returned for revision.")
 
 

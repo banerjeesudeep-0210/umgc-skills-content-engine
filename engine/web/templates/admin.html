@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>Admin</h1>
-<p class="lead">Accounts, roles and the system. Every action in the studio checks the signed-in person's role on the server.</p>
+<p class="lead">Accounts, roles and the system. Every action in the studio checks the signed-in person's role on the server. {{ config.PRODUCT_NAME }} release {{ config.PRODUCT_RELEASE }}, build {{ config.VERSION }}.</p>
 <div class="stats">
   <div><div class="v">{{ users|selectattr('active')|list|length }}</div><div class="l">active accounts</div></div>
   <div><div class="v">{{ 'live' if config.LLM_LIVE else 'mock' }}</div><div class="l">Claude API key {{ 'set' if config.LLM_LIVE else 'not set' }}</div></div>

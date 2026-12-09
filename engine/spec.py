@@ -4,6 +4,7 @@ register with acceptance (configurable review window, default 5 business days, u
 from __future__ import annotations
 
 import datetime as dt
+import zlib
 
 from .db import Program, get_record, list_records, locked, log, put_record
 
@@ -26,7 +27,7 @@ def default_spec(brief: dict) -> dict:
     start = brief.get("start_date") or (dt.date.today() + dt.timedelta(days=(7 - dt.date.today().weekday()) % 7 or 7)).isoformat()
     return {
         "task_order": {
-            "number": brief.get("task_order", "SOW-0001"),
+            "number": brief.get("task_order") or f"ENG-{dt.date.today().year}-{zlib.crc32(brief.get('name', '').encode()) % 9000 + 1000}",
             "program_name": brief.get("name", ""),
             "issued": dt.date.today().isoformat(),
             "start_date": start,
@@ -158,26 +159,26 @@ ACCEPT = {
 }
 DELIVERABLES = [
     # code, name, phase, acceptance group, milestone, how it is accepted, evidence page, generated document key
-    ("D1.1", "Project Management Plan", "Discovery and Planning", "planning", "M1", "register", "setup", "pmp"),
-    ("D1.2", "Program Design Blueprint", "Discovery and Planning", "planning", "M1b", "gate:client.blueprint", "design", None),
-    ("D1.3", "Implementation Schedule", "Discovery and Planning", "planning", "M1", "register", "setup", "schedule"),
-    ("D2.1", "Learning Content Modules", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
-    ("D2.2", "Assessments", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
-    ("D2.3", "Interactive Learning Assets", "Content Design and Development", "content", "M2", "gate:client.sprint2", "develop", None),
-    ("D2.4", "Instructor and Learner Guides", "Content Design and Development", "content", "M3", "register", "develop", "guides"),
-    ("D3.1", "Configured Learning Environment", "Platform Configuration", "technology", "M3", "register", "learner", "environment"),
-    ("D3.2", "Analytics Dashboard", "Platform Configuration", "technology", "M3", "register", "insights", None),
-    ("D3.3", "Integration Documentation", "Platform Configuration", "technology", "M3", "register", "learner", "integration"),
-    ("D4.1", "Test Plan", "Testing and Quality Assurance", "testing", "M4", "register", "quality", "testplan"),
-    ("D4.2", "Quality Assurance Report", "Testing and Quality Assurance", "testing", "M4", "gate:client.qa", "quality", None),
-    ("D4.3", "Defect Resolution Log", "Testing and Quality Assurance", "testing", "M4", "gate:client.qa", "quality", None),
-    ("D5.1", "Production Program", "Deployment and Launch", "launch", "M5", "gate:client.launch", "release", None),
-    ("D5.2", "Training Materials", "Deployment and Launch", "launch", "M5", "register", "release", "training"),
-    ("D5.3", "Launch Readiness Report", "Deployment and Launch", "launch", "M5", "gate:client.launch", "release", "readiness"),
-    ("D6.1", "Monthly Performance Reports", "Recurring Support", "recurring", None, "register", "improve", "monthly"),
-    ("D6.2", "Monthly Service Level Reports", "Recurring Support", "recurring", None, "register", "improve", "sla"),
-    ("D6.3", "Continuous Improvement Plans", "Recurring Support", "recurring", None, "register", "improve", "cip"),
-    ("D6.4", "Maintenance Releases", "Recurring Support", "recurring", None, "gate:release", "release", None),
+    ("PLN-01", "Project Management Plan", "Plan", "planning", "M1", "register", "setup", "pmp"),
+    ("PLN-02", "Program Design Blueprint", "Plan", "planning", "M1b", "gate:client.blueprint", "design", None),
+    ("PLN-03", "Implementation Schedule", "Plan", "planning", "M1", "register", "setup", "schedule"),
+    ("BLD-01", "Learning Content Modules", "Build", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("BLD-02", "Assessments", "Build", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("BLD-03", "Interactive Learning Assets", "Build", "content", "M2", "gate:client.sprint2", "develop", None),
+    ("BLD-04", "Instructor and Learner Guides", "Build", "content", "M3", "register", "develop", "guides"),
+    ("CFG-01", "Configured Learning Environment", "Configure", "technology", "M3", "register", "learner", "environment"),
+    ("CFG-02", "Analytics Dashboard", "Configure", "technology", "M3", "register", "insights", None),
+    ("CFG-03", "Integration Documentation", "Configure", "technology", "M3", "register", "learner", "integration"),
+    ("VER-01", "Test Plan", "Verify", "testing", "M4", "register", "quality", "testplan"),
+    ("VER-02", "Quality Assurance Report", "Verify", "testing", "M4", "gate:client.qa", "quality", None),
+    ("VER-03", "Defect Resolution Log", "Verify", "testing", "M4", "gate:client.qa", "quality", None),
+    ("LCH-01", "Production Program", "Launch", "launch", "M5", "gate:client.launch", "release", None),
+    ("LCH-02", "Training Materials", "Launch", "launch", "M5", "register", "release", "training"),
+    ("LCH-03", "Launch Readiness Report", "Launch", "launch", "M5", "gate:client.launch", "release", "readiness"),
+    ("OPS-01", "Monthly Performance Reports", "Operate", "recurring", None, "register", "improve", "monthly"),
+    ("OPS-02", "Monthly Service Level Reports", "Operate", "recurring", None, "register", "improve", "sla"),
+    ("OPS-03", "Continuous Improvement Plans", "Operate", "recurring", None, "register", "improve", "cip"),
+    ("OPS-04", "Maintenance Releases", "Operate", "recurring", None, "gate:release", "release", None),
 ]
 
 

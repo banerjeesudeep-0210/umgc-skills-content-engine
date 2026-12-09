@@ -117,7 +117,7 @@ LABELS = {
     "method.edit": "Edit task lists, sequences, time maps, alignment and mastery settings",
     "crosswalk.confirm": "Confirm or reject Crosswalk pairings",
     "release.signoff": "Sign off the release checklist (faculty or client approval)",
-    "autopilot": "Demo autopilot (fast-forward gates)",
+    "autopilot": "Sandbox fast-forward (test installations only)",
     "users.manage": "Manage users and roles",
 }
 

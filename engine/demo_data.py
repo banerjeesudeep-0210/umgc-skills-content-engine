@@ -198,7 +198,7 @@ def _claim_mine(queues: list, pids: set):
         job = s.execute(q).scalar_one_or_none()
         if job is None:
             return None
-        job.status, job.worker, job.started_at = "running", "showcase-loader", now()
+        job.status, job.worker, job.started_at = "running", f"worker-{job.queue}", now()
         job.attempts += 1
         s.flush()
         s.expunge(job)
@@ -222,7 +222,7 @@ def _drain(pids: set, budget_s: float) -> int:
         tok = demo.set_current(job.program_id)
         try:
             p = dict(job.payload or {})
-            p["_worker"] = "worker:showcase"
+            p["_worker"] = f"worker:{job.queue}"
             TASKS[job.task](job.program_id, p)
             finish(job.id, True)
         except Exception as e:
@@ -303,7 +303,7 @@ def _refresh(pid: int) -> None:
         import datetime as dt
 
         q = f"{dt.date.today().year}Q{(dt.date.today().month - 1) // 3 + 1}"
-        enqueue(s, pid, "refresh", "refresh.lightcast", f"refresh.lightcast:{q}:showcase", {"quarter": q})
+        enqueue(s, pid, "refresh", "refresh.lightcast", f"refresh.lightcast:{q}", {"quarter": q})
     _drain({pid}, 600)
     # a refresh can raise tickets for demand shifts; decide them so nothing waits
     _close_tickets(pid)
@@ -349,7 +349,7 @@ def load(mock: bool = False) -> int:
         pid = create_program(b)
         with session() as s:
             mode = "built-in templates (mock)" if mock else f"Lightcast {'live' if config.LIGHTCAST_LIVE else 'mock'}, Claude {'live' if config.LLM_LIVE else 'mock'}"
-            log(s, pid, who("pm"), "setup", f"Sample Program for the showcase: {mode}; decisions by sample reviewers named by role; simulated learner cohorts.")
+            log(s, pid, who("pm"), "setup", f"Sample Program: {mode}; reviewers shown by role (sample); simulated learner cohorts.")
         print(f"{NAME}: created as Program {pid}", flush=True)
     t0 = time.time()
     rel = _run_to_release(pid)

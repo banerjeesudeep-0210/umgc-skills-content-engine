@@ -40,7 +40,7 @@
   <table><thead><tr><th>Milestone</th><th>Week</th><th>Due</th></tr></thead><tbody>{% for m in ms %}<tr><td>{{ m.name }}</td><td>{{ m.week }}</td><td>{{ m.due }}</td></tr>{% endfor %}</tbody></table>
   <div class="row mt">
     {% if can('program.pause') %}<form method="post" action="/p/{{ p.id }}/pause"><button class="sec">{{ 'Resume' if p.status == 'paused' else 'Pause' }} Program</button></form>{% endif %}
-    {% if config.DEMO_FEATURES and can('autopilot') and not (p.brief or {}).get('showcase_key') and p.status != 'live' %}<form method="post" action="/p/{{ p.id }}/autopilot"><button class="sec" title="Approves every gate that exit criteria allow and returns blocked assets for revision. Administrator only, for demos.">Demo autopilot</button></form>{% endif %}
+    {% if config.DEMO_FEATURES and can('autopilot') and not (p.brief or {}).get('showcase_key') and p.status != 'live' %}<form method="post" action="/p/{{ p.id }}/autopilot"><button class="sec" title="Approves every gate that exit criteria allow and returns blocked assets for revision. Administrator only, on test installations.">Sandbox fast-forward</button></form>{% endif %}
   </div>
 </div>
 <div>

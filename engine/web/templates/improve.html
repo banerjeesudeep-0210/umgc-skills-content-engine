@@ -39,7 +39,7 @@
 
 {% elif tab == 'recurring' %}
 <p class="lead">Recurring support deliverables: generated from live records each month, then submitted and accepted in the deliverables register within 5 business days of month end.</p>
-<div class="grid3">{% for k, t, d in [('monthly','Monthly Performance Report','Outcomes, content effectiveness, tutor, AI quality sample, actions'),('sla','Monthly Service Level Report','Availability, response and resolution against Attachment B'),('cip','Continuous Improvement Plan','Tickets by trigger and status, and the plan for the quarter')] %}
+<div class="grid3">{% for k, t, d in [('monthly','Monthly Performance Report','Outcomes, content effectiveness, tutor, AI quality sample, actions'),('sla','Monthly Service Level Report','Availability, response and resolution against the service level agreement'),('cip','Continuous Improvement Plan','Tickets by trigger and status, and the plan for the quarter')] %}
 <div class="card"><h3>{{ t }}</h3><p class="muted">{{ d }}</p><div class="row"><a class="btn small" href="/p/{{ p.id }}/doc/{{ k }}">View</a><a class="btn small sec" href="/p/{{ p.id }}/doc/{{ k }}.docx">Word</a></div></div>{% endfor %}</div>
 
 {% elif tab == 'releases' %}

@@ -16,19 +16,19 @@ from .db import Gate, Program, get_record, list_records, session
 from .spec import DELIVERABLES, completion_definition, get_spec, milestones, total_hours
 
 DOCS = {
-    "pmp": ("Project Management Plan", "D1.1"),
-    "schedule": ("Implementation Schedule", "D1.3"),
-    "guides": ("Instructor and Learner Guides", "D2.4"),
-    "environment": ("Configured Learning Environment record", "D3.1"),
-    "integration": ("Integration Documentation", "D3.3"),
-    "testplan": ("Test Plan", "D4.1"),
-    "training": ("Training Materials", "D5.2"),
-    "readiness": ("Launch Readiness Report", "D5.3"),
-    "monthly": ("Monthly Performance Report", "D6.1"),
-    "sla": ("Monthly Service Level Report", "D6.2"),
-    "cip": ("Continuous Improvement Plan", "D6.3"),
+    "pmp": ("Project Management Plan", "PLN-01"),
+    "schedule": ("Implementation Schedule", "PLN-03"),
+    "guides": ("Instructor and Learner Guides", "BLD-04"),
+    "environment": ("Configured Learning Environment record", "CFG-01"),
+    "integration": ("Integration Documentation", "CFG-03"),
+    "testplan": ("Test Plan", "VER-01"),
+    "training": ("Training Materials", "LCH-02"),
+    "readiness": ("Launch Readiness Report", "LCH-03"),
+    "monthly": ("Monthly Performance Report", "OPS-01"),
+    "sla": ("Monthly Service Level Report", "OPS-02"),
+    "cip": ("Continuous Improvement Plan", "OPS-03"),
     "attd": ("Credit evaluation packet", "D7.1"),
-    "instructor_kit": ("Instructor kit", "D2.4"),
+    "instructor_kit": ("Instructor kit", "BLD-04"),
 }
 
 

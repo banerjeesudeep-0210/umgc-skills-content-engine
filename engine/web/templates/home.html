@@ -3,7 +3,7 @@
 {% block body %}
 <div class="head-row"><h1>Programs</h1>
   {% if can('program.create') %}<span class="right row"><form method="post" action="/programs/sample"><button class="sec">Start the 50-hour sample</button></form><a class="btn" href="/programs/new">New Program</a></span>{% endif %}</div>
-<p class="lead">Each Program is one Statement of Work, from skills map to release and 12 months of improvement.</p>
+<p class="lead">Every Program runs the same path: skills map, design, build, release, then a year of data-informed improvement.</p>
 
 <section class="queue" aria-labelledby="qh">
   <div class="queue-h"><h2 id="qh">Waiting on you</h2>{% if queue_n %}<span class="badge">{{ queue_n }}</span>{% endif %}{% if queue_n > queue|length %}<a class="right" href="/work">See all {{ queue_n }}</a>{% elif queue_n %}<a class="right" href="/work">Open My work</a>{% endif %}</div>
@@ -21,7 +21,7 @@
 <div class="tablewrap" style="max-height:none"><table class="plist">
 <thead><tr><th>Program</th><th>Stage</th><th>Next step</th><th class="num">Open decisions</th><th>Next milestone</th></tr></thead>
 <tbody>{% for r in rows %}{% set p = r.p %}{% set si = stage_index(p.stage) %}
-<tr><td><a class="pname" href="/p/{{ p.id }}">{{ p.name }}</a><span class="muted">SOW {{ r.spec.task_order.number }} | {{ r.spec.program.duration_weeks }} weeks | {{ r.spec.program.courses }} Courses</span></td>
+<tr><td><a class="pname" href="/p/{{ p.id }}">{{ p.name }}</a><span class="muted">Engagement {{ r.spec.task_order.number }} | {{ r.spec.program.duration_weeks }} weeks | {{ r.spec.program.courses }} Courses</span></td>
 <td class="nowrap">{{ dict(STAGES)[p.stage] if p.stage in dict(STAGES) else p.stage }}<span class="pbar mini" title="Stage {{ si + 1 }} of {{ STAGES|length }}"><i style="width:{{ ((si + 1) / STAGES|length * 100)|round|int }}%"></i></span></td>
 <td style="max-width:420px">{% if r.nxt.yours %}<span class="pill ok">You</span> {% endif %}{{ r.nxt.text }}</td>
 <td class="num">{% if r.client + r.val %}<b>{{ r.client + r.val }}</b>{% else %}<span class="muted">0</span>{% endif %}</td>

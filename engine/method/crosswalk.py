@@ -3,7 +3,7 @@ competencies (competency-based) through shared Lightcast skill IDs.
 
 Exact Lightcast ID matches count in full; a credit skill with no exact match but the same Lightcast subcategory as
 the competency counts half. The studio suggests the best pairing; a named person confirms or rejects it. Confirmed
-pairings produce the articulation packet that goes into the credit-evaluation packet (Attachment D)."""
+pairings produce the articulation packet that goes into the credit-evaluation packet."""
 
 from __future__ import annotations
 
