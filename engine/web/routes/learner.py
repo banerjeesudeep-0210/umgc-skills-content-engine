@@ -29,7 +29,14 @@ def learner(request: Request, pid: int, module: str = "", screen: int = 0):
         lti = rels[-1].data.get("lti_tool_config") if rels else None
         n_st = s.query(Statement).filter(Statement.program_id == pid).count()
         recent = list(s.query(Statement).filter(Statement.program_id == pid).order_by(Statement.id.desc()).limit(25))
-        asked = list(s.query(Statement).filter(Statement.program_id == pid, Statement.verb == "asked").order_by(Statement.id.desc()).limit(10))
+        asked, seen = [], set()
+        for st in s.query(Statement).filter(Statement.program_id == pid, Statement.verb == "asked").order_by(Statement.id.desc()).limit(400):
+            if st.learner in seen:
+                continue  # the latest question from each learner, so one learner does not fill the list
+            seen.add(st.learner)
+            asked.append(st)
+            if len(asked) >= 10:
+                break
         prog = progress_data(s, pid, request.query_params.get("as")) if tab == "progress" else None
         bp = get_record(s, pid, "blueprint")
         sp = specmod.get_spec(s, pid)

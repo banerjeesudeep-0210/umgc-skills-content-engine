@@ -3,7 +3,7 @@
 <div id="chat" class="chat" aria-live="polite"><p class="muted">Ask about anything in the released Modules.</p></div>
 <div class="row" style="margin-top:6px"><label for="t-mode" class="sr-only">Mode</label><select id="t-mode"><option value="socratic">Socratic</option><option value="explain">Explain</option></select>
 <label for="t-q" class="sr-only">Your question</label><input id="t-q" style="flex:1" placeholder="e.g. How does a SIEM help with alert triage?"><button type="button" onclick="askTutor()">Ask</button></div>
-<p class="muted">Try "Do the lab for me" or "Best sourdough recipe?" to see the guardrails.</p>
+<p class="muted">Try "Do the lab for me" or a question outside the Program to see the guardrails.</p>
 <script>
 async function askTutor(){const qe=document.getElementById('t-q');const q=qe.value.trim();if(!q)return;const log=document.getElementById('chat');const e=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 log.insertAdjacentHTML('beforeend','<p class="q"><b>You:</b> '+e(q)+'</p>');qe.value='';
