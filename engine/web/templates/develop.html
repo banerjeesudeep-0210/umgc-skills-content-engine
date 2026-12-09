@@ -14,8 +14,8 @@
   <div><div class="v">{{ rows|length }}</div><div class="l">Modules outlined</div></div>
   <div><div class="v">{{ rows|map(attribute='week')|unique|list|length }}</div><div class="l">Courses</div></div>
   {% if exitcov %}<div><div class="v">{{ exitcov.reached }}/{{ exitcov.skills }}</div><div class="l">skills reach their exit level across the outline</div></div>{% endif %}
-  <div><div class="v">{{ (rows|sum(attribute='reading_min') / 60)|round(1) }} h</div><div class="l">offline reading</div></div>
-  <div><div class="v">{{ (rows|sum(attribute='practice_min') / 60)|round(1) }} h</div><div class="l">practice</div></div>
+  <div><div class="v">{{ (spec.program.weekly_hours * spec.program.duration_weeks)|round(1) }} h</div><div class="l">learner hours, paced at {{ spec.program.weekly_hours }} a week</div></div>
+  {% if exitcov and exitcov.short %}<div><div class="v">{{ exitcov.short|length }}</div><div class="l">skills flagged to raise an objective verb: {{ exitcov.short|join(', ') }}</div></div>{% endif %}
 </div>
 {{ lockbar(ol_lock, 'outline', p, can('outline.approve')) }}
 <p class="muted">Edit objective and skill IDs (comma separated), screens, reading and practice (one per line) and minutes. Verbs and alignment recompute on every save. Alignment means the highest objective verb reaches each skill's exit level (Working: Understand, Proficient: Apply, Advanced: Analyze). A skill reaches its exit level across the Modules that build it: introductory Modules sit below the exit verb by design, and the lab, scenario or assessment that follows reaches it.</p>

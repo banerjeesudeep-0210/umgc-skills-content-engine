@@ -15,7 +15,13 @@
       <div><dt>Status</dt><dd>{{ row.status if row else 'Not started' }}</dd></div>
     </dl>
   </div>
-  {% if cur_mod %}
+  {% if n_modules and n_done >= n_modules %}
+  <div class="lx-continue">
+    <span class="lx-cap">Program complete</span>
+    <div class="lx-cont-row"><span class="lx-tile">{{ ic('check') }}</span><div><b>All {{ n_modules }} Modules done</b><small>Summative and capstone recorded. Review any Module below.</small></div></div>
+    <span class="lx-bar lg"><i style="width:100%"></i></span>
+  </div>
+  {% elif cur_mod %}
   <div class="lx-continue">
     <span class="lx-cap">{{ 'Continue where you left off' if n_done else 'Start here' }}</span>
     <div class="lx-cont-row"><span class="lx-tile">{{ ic('play') }}</span><div><span class="lx-cap lx-purple">Module {{ cur_mod.module_id }}</span><b>{{ cur_mod.title|short_title }}</b><small>{{ cur_mod.minutes or '' }}{{ ' minutes' if cur_mod.minutes }}{% if cur_week %} | Course {{ cur_week.n }}{% endif %}</small></div></div>

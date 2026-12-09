@@ -324,6 +324,7 @@ def learner_graph(s, pid: int, learner: str) -> dict:
     items = defaultdict(lambda: [0, 0])
     scores, completed, asked = {}, set(), Counter()
     kc_asset = {f"A-{a['assessment_id']}": a for a in bp["assessments"]}
+    summative_pass = any(x.verb == "scored" and x.object_id == "SUMMATIVE" and (x.result_score or 0) >= 0.8 for x in st)
     for x in st:
         if x.verb == "answered" and (x.extra or {}).get("skill_id"):
             sk = x.extra["skill_id"]
@@ -348,11 +349,17 @@ def learner_graph(s, pid: int, learner: str) -> dict:
             if not k:
                 continue
             c, t = items[sk]
+            state = _skill_state(c, t)
+            mods = [m["module_id"] for cc in bp["courses"] for m in cc["modules"] if sk in m.get("skill_ids", [])]
+            basis = "knowledge check items"
+            if state in ("too little evidence", "not started") and summative_pass and mods and all(m in completed for m in mods):
+                state, basis = "mastered", "summative pass and every Module that teaches it"
             nodes.append(
                 {
                     "skill_id": sk,
                     "name": k.get("lightcast_skill_name") or k["name"],
-                    "state": _skill_state(c, t),
+                    "state": state,
+                    "basis": basis,
                     "correct": c,
                     "total": t,
                     "week": taught_week.get(sk),

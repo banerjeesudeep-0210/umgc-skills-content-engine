@@ -72,7 +72,7 @@
 {% elif tab == 'deliverables' %}
 <p class="lead">Every deliverable with its acceptance criteria. The client reviews each submission within the review window (5 business days by default); up to two review rounds. Gate-backed deliverables are accepted at their client gate.</p>
 <table><thead><tr><th>Code</th><th>Deliverable</th><th>Due</th><th>Acceptance criteria</th><th>How accepted</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for d in dels %}<tr><td>{{ d.code }}</td><td><b>{{ d.name }}</b><div class="muted">{{ d.phase }}</div>{% if d.doc %}<a href="/p/{{ p.id }}/doc/{{ d.doc }}">Generated draft</a>{% endif %}</td><td>{{ d.due }}<div class="muted">{{ d.milestone }}</div></td>
+{% for d in dels %}<tr><td>{{ d.code }}</td><td><b>{{ d.name }}</b><div class="muted">{{ d.phase }}</div>{% if d.doc %}<a href="/p/{{ p.id }}/doc/{{ d.doc }}">{{ "Accepted document" if d.accepted else "Generated draft" }}</a>{% endif %}</td><td>{{ d.due }}<div class="muted">{{ d.milestone }}</div></td>
 <td><details><summary>{{ d.criteria|length }} criteria</summary><ul>{% for c in d.criteria %}<li>{{ c }}</li>{% endfor %}</ul></details></td><td class="muted">{{ d.mode }}</td>
 <td><span class="pill {{ 'ok' if d.accepted else ('warn' if 'review' in d.status or 'returned' in d.status else '') }}">{{ d.status }}</span>
 {% for r in d.rounds %}<div class="muted">Round {{ r.round }}: submitted {{ r.submitted_at }} by {{ r.submitted_by }}; due {{ r.due }}{% if r.decision %}; {{ r.decision }} by {{ r.decided_by }}{% if r.decision_note %} ({{ r.decision_note }}){% endif %}{% endif %}</div>{% endfor %}</td>

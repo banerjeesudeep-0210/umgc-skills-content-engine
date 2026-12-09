@@ -30,7 +30,7 @@
   {% if checks %}
   <table><thead><tr><th>Severity</th><th>Check</th><th>Gate</th><th>Finding</th></tr></thead><tbody>{% for f in checks.findings %}<tr><td class="sev-{{ f.severity }}">{{ f.severity }}</td><td>{{ f.check }}</td><td>{{ f.gate }}</td><td>{{ f.message }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No findings.</td></tr>{% endfor %}</tbody></table>
   <p>Reading level: grade {{ checks.reading_level.grade }} ({{ checks.reading_level.words }} words). Objective coverage: {% for o in checks.objective_coverage %}<span class="pill soft">{{ o.objective_id }} {{ (o.coverage*100)|int }}%</span> {% endfor %}</p>
-  <h3>Lightcast trace of the built text ({{ checks.skills_trace.lightcast_mode }})</h3>
+  <h3>Lightcast trace of the built text{% if checks.skills_trace.lightcast_mode == "live" %} (live){% else %} (offline extractor until the license connects){% endif %}</h3>
   <div class="kv"><div>Declared and evidenced</div><div>{% for s in checks.skills_trace.declared_evidenced %}<span class="pill ok">{{ s }} {{ (skills.get(s) or {}).get('name') }}</span> {% else %}none{% endfor %}</div>
   <div>Declared, no evidence</div><div>{% for s in checks.skills_trace.declared_not_evidenced %}<span class="pill bad">{{ s }} {{ (skills.get(s) or {}).get('name') }}</span> {% else %}none{% endfor %}</div>
   <div>Evidenced, not declared</div><div>{% for s in checks.skills_trace.evidenced_not_declared %}<span class="pill soft">{{ s }}</span> {% else %}none{% endfor %}</div></div>
