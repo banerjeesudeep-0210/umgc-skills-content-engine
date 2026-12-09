@@ -454,6 +454,31 @@ def _llm_draft(program_id, a, brief, skills, objectives, feedback):
         user += "\nKeep every rationale and screen to two sentences or fewer so the whole JSON fits."
         out = llm.complete(pid_, system, user, program_id=program_id, want_json=True, max_tokens=16000)
     if ok(out):
+        from .qa import _s
+
+        for k in ("title", "summary", "prompt", "scenario_org"):
+            if k in out and not isinstance(out[k], str):
+                out[k] = _s(out[k])
+        if isinstance(out.get("reading"), list):
+            out["reading"] = [_s(x) for x in out["reading"]]
+        for sc in out.get("screens", []) or []:
+            sc["heading"] = _s(sc.get("heading", ""))
+            for bl in sc.get("blocks", []) or []:
+                bl["text"] = _s(bl.get("text", ""))
+                if not isinstance(bl.get("citations"), list):
+                    bl["citations"] = [c for c in [bl.get("citations")] if isinstance(c, str)]
+        for pr in out.get("practice", []) or []:
+            for k in ("prompt", "feedback"):
+                if k in pr:
+                    pr[k] = _s(pr[k])
+        for it in out.get("items", []) or []:
+            it["stem"] = _s(it.get("stem", ""))
+            for o in it.get("options", []) or []:
+                o["text"] = _s(o.get("text", ""))
+                if "rationale" in o:
+                    o["rationale"] = _s(o["rationale"])
+        for r in out.get("rubric", []) or []:
+            r["criterion"] = _s(r.get("criterion", ""))
         for it in out.get("items", []) or []:  # one key per item: the declared key wins, else the first option marked correct
             opts = it.get("options") or []
             ids = [o.get("id") for o in opts]

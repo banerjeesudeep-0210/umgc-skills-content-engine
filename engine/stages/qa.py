@@ -32,6 +32,17 @@ BIAS_TERMS = {
 }
 
 
+def _s(x) -> str:
+    """Text of a field that a model may return as a string, a list or an object."""
+    if isinstance(x, str):
+        return x
+    if isinstance(x, dict):
+        return " ".join(_s(v) for v in x.values())
+    if isinstance(x, list):
+        return " ".join(_s(v) for v in x)
+    return "" if x is None else str(x)
+
+
 def asset_text(content: dict) -> str:
     parts = [content.get("title", "")]
     for sc in content.get("screens", []):
@@ -45,7 +56,7 @@ def asset_text(content: dict) -> str:
     parts.append(content.get("prompt", ""))
     parts.append(content.get("objectives_text", ""))
     parts += [r.get("criterion", "") for r in content.get("rubric", [])]
-    return "\n".join(x for x in parts if x)
+    return "\n".join(_s(x) for x in parts if x)
 
 
 def _syllables(w):
@@ -121,7 +132,7 @@ def run_asset_checks(program_id: int, payload: dict):
         md = sc.get("media")
         if md and not (md.get("alt") or "").strip():
             f("Accessibility", "high", f"Image on screen '{sc.get('heading')}' has no alt text (WCAG 2.1 AA 1.1.1)", 3)
-        if re.search(r"click here", " ".join(b.get("text", "") for b in sc.get("blocks", [])), re.I):
+        if re.search(r"click here", " ".join(_s(b.get("text", "")) for b in sc.get("blocks", [])), re.I):
             f("Accessibility", "moderate", f"Link text 'click here' on '{sc.get('heading')}' (WCAG 2.4.4)", 3)
     for it in content.get("items", []):
         if len(it.get("options", [])) < 3:
