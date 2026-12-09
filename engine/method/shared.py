@@ -165,12 +165,33 @@ def template_rows(P: Program) -> list:
         names = [k.get("lightcast_skill_name") or k["name"] for k in sk]
         row = {"a": a, "skills": names, "objectives": [objs[o]["statement"] for o in a.get("objective_ids", []) if o in objs]}
         if kind == "performance":
-            row["fields"] = [
-                ("Scenario", f"A workplace situation in which an entry-level {P.pr.get('occupation') or 'worker'} must use {', '.join(names[:3]) or 'the target skills'}."),
-                ("Demonstration", "The learner performs the task and submits the work product" + (" with a screen recording" if a.get("performance_task") else "") + "."),
-                ("Rubric levels", "Developing | Approaching | Proficient | Advanced, one row per skill: " + ", ".join(names) + "."),
-                ("Evidence captured", "Work product, rubric scores per skill, time on task (xAPI), reviewer comments."),
-            ]
+            occ = P.pr.get("occupation") or "worker"
+            task = (a.get("name") or "").split(": ", 1)[-1]
+            stmt = row["objectives"][0] if row["objectives"] else ""
+            stmt = (stmt[:1].lower() + stmt[1:]) if stmt else "apply " + (", ".join(names[:3]) or "the target skills")
+            practiced = [skills[x].get("lightcast_skill_name") or skills[x]["name"] for x in a.get("practiced", []) if x in skills]
+            atype = a.get("type", "")
+            if atype == "knowledge check":
+                row["fields"] = [
+                    ("Scenario", f"Short workplace cases an entry-level {occ} meets on the job, one per item, covering {', '.join(names) or 'the target skills'}."),
+                    ("Form", f"{a.get('items_count') or a.get('items') or 10} scenario-based items drawn from the item bank; scored automatically; feedback on every option."),
+                    ("Measures", "; ".join(row["objectives"]) or "The Module objectives it covers"),
+                    ("Evidence captured", "Item responses, score, attempts and time on task (xAPI)."),
+                ]
+            elif atype == "discussion":
+                row["fields"] = [
+                    ("Prompt", f"{task}. The learner takes a position as an entry-level {occ} and replies to two peers."),
+                    ("Rubric", f"{a.get('rubric_rows') or 3} criteria, 4 levels: reasoning, use of evidence and professional tone" + (f"; measures {', '.join(names)}" if names else f"; practice for {', '.join(practiced) or 'the Module skills'}, not measured") + "."),
+                    ("Grading", "Participation graded" if not names else "Rubric graded"),
+                    ("Evidence captured", "Post, replies, rubric scores and reviewer comments."),
+                ]
+            else:
+                row["fields"] = [
+                    ("Scenario", f"{task}: as an entry-level {occ}, the learner must {stmt}."),
+                    ("Demonstration", "The learner completes the task in the lab environment and submits the work product" + (" with a screen recording" if a.get("performance_task") else "") + "."),
+                    ("Rubric levels", f"Developing | Approaching | Proficient | Advanced across {a.get('rubric_rows') or len(names) or 4} criteria; one row per measured skill: " + (", ".join(names) or "the target skills") + (f". Also practices {', '.join(practiced)}" if practiced else "") + "."),
+                    ("Evidence captured", "Work product, rubric scores per skill, time on task (xAPI), reviewer comments."),
+                ]
         elif kind == "graded":
             linked = [o for o in oc if set(x[0] for x in o["skills"]) & set(a.get("measured", []))]
             row["fields"] = [

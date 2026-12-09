@@ -410,7 +410,7 @@ def attd(c):
                     x["course_id"] + " " + x["name"],
                     f"{len(x['modules'])} Modules",
                     x.get("learner_hours"),
-                    ", ".join(sorted({o for m in x["modules"] for o in m.get("objective_ids", [])})),
+                    ", ".join(sorted({o for m in x["modules"] for o in m.get("objective_ids", [])}, key=lambda s: [int(n) if n.isdigit() else n for n in str(s).replace("-", ".").split(".")])),
                 ]
                 for x in bp["courses"]
             ],
