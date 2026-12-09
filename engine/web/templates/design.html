@@ -16,7 +16,7 @@
 {% if mv %}{% include mv.tpl %}
 {% elif tab in ('courses','modules','objectives','assessments') %}
 {{ lockbar(lock, 'blueprint', p, can('blueprint.reopen')) }}
-<p class="muted">{{ {'courses':'One Course per week by default, sized to the weekly learner hours. Course order sets the sequence prerequisites.',
+<p class="muted">{{ {'courses':'Courses are sized from the total learner hours in the Statement of Work. Course order sets the sequence prerequisites.',
  'modules':'Modules belong to a Course. List objective and skill IDs separated by commas; coverage and the trace matrix recompute on every save.',
  'objectives':'Each objective names its Bloom level, competency, skills and the Modules that teach it.',
  'assessments':'Measured skills count toward coverage; a performance task is required for every Core skill. Labs, applied exercises and the capstone keep learner work between sessions; every graded item auto-grades to at least pass/fail.'}[tab] }}</p>
